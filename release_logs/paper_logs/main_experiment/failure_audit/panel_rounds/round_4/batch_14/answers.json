@@ -1,0 +1,79 @@
+[
+  {
+    "key": "filip.016__ocg32__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-grain INNER JOIN to CHF-spend CTE drops channel revenue",
+    "confidence": 0.55,
+    "reason": "The system computed revenue and spend per campaign and INNER JOINed marketing_campaigns to the CHF-spend CTE, so revenue of campaigns without Q4 CHF spend is dropped, although the question puts the 'at least one CHF record' condition at channel level; that campaign-specific loss explains why only google_ads fell (0.11 -> 0.08) while the other channels are unchanged. An extra ca.touchpoint_date BETWEEN Q4 restriction is a secondary error but would depress all channels roughly alike."
+  },
+  {
+    "key": "luka.002__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order between Swiss Post and DPD at p90 = 3.0",
+    "confidence": 0.8,
+    "reason": "Date subtraction is equivalent to the gold's JULIAN difference and the extra NOT NULL guards are no-ops for delivered shipments, so both queries return the same five carriers with identical p50/p90 values. The only difference is the positional order of Swiss Post and DPD, which tie on the p90 sort key that neither the question nor the gold breaks deterministically."
+  },
+  {
+    "key": "marko.008__ocg32__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "suppliers joined on g_products.supplier_id instead of supplier_purchase_orders.supplier_id",
+    "confidence": 0.8,
+    "reason": "The system attached the supplier through the product's default supplier_id (p.supplier_id = s.supplier_id) rather than through the purchase order that was actually delivered (spo.supplier_id), so average shipping days are attributed to the wrong supplier whenever a brand's product was bought from another supplier. This shifts some brand/supplier averages and changes the gap ranking (8/10 positional matches)."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order among departments with change = 1",
+    "confidence": 0.7,
+    "reason": "The two year-end headcount CTEs plus FULL OUTER JOIN reproduce the gold's conditional SUMs, and both queries return the same eight departments with identical headcounts, rates and projections. Only the placement of departments tied at change_24_to_25 = 1 (finance vs marketing) differs, which the ORDER BY of the gold does not disambiguate."
+  },
+  {
+    "key": "marko.012__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "year filtered on ca.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.65,
+    "reason": "The question scopes the margin to non-cancelled orders during 2025, i.e. g_orders.order_date, but the system restricted EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 although order_date was visible in the full-schema dump. That includes 2024 orders with 2025 touchpoints and excludes 2025 orders with 2024 touchpoints, so every audience's margin is off while the spend column matches exactly."
+  },
+  {
+    "key": "marko.015__ocg32__baseline__iter3",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold NTILE has no tie-break; members with 0 lifetime points straddle Q1/Q2",
+    "confidence": 0.55,
+    "reason": "The system's SQL is logically the same as the gold (same LEFT JOIN, same NTILE(4) over lifetime_points_earned, same 90 members and identical min/max per quartile), and the only divergence is which zero-point members land in Q1 versus Q2, since Q1's max and Q2's min are both 0 and neither the question nor the gold defines a tie-break. The gold answer is therefore not uniquely determined; the small avg-order differences (1.03 vs 1.0, 2.06 vs 2.09) follow from that ambiguity rather than from a system mistake."
+  },
+  {
+    "key": "marko.019__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.55,
+    "reason": "The system added a legal_basis LIKE 'gdpr_art_%' predicate on top of the correct 2025 submitted_at filter, dropping 2 of 56 rows of the data_subject_requests table that the gold counts in full. Reading 'GDPR' as a qualifier on legal_basis rather than as a description of the table is a borderline-defensible alternative, hence the low confidence."
+  },
+  {
+    "key": "marko.021__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.85,
+    "reason": "Bucketing, the age >= 20 restriction, the non-cancelled order join and all three numeric columns are identical to the gold for both populated groups. The comparator fails only because the system labelled the buckets '30-50 years' / '50-70 years' instead of '30-50' / '50-70', a cosmetic formatting difference."
+  },
+  {
+    "key": "ratko.007__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' strings",
+    "confidence": 0.85,
+    "reason": "Grouping, counts (2400/600), 4-decimal averages (3.7104/3.6217) and the verified-first ordering all match the gold exactly. The system merely projected verified_purchase through a CASE into text labels, so the mismatch is purely a value-formatting artefact of the comparison."
+  },
+  {
+    "key": "ratko.018__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency = 'CHF' filter; FX-converted all spend and revenue instead",
+    "confidence": 0.6,
+    "reason": "Instead of restricting daily spend to records booked in CHF, the system converted every currency via currency_exchange_rates, which lifted CMP-2025-006 over the 5,000 threshold and put a spurious row at rank 1. It compounded this by also FX-scaling the attributed revenue, which the question defines as plain weight times order gross total, shifting every revenue and ROAS value slightly."
+  },
+  {
+    "key": "ratko.020__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.85,
+    "reason": "The system never joined marketing_campaigns and used ca.utm_source as the channel, so it returns utm labels ('display_network', 'google', 'facebook') instead of the channel values ('display', 'google_ads', 'meta_ads'), and revenue is mis-split wherever one channel covers several utm_sources (e.g. facebook 25011.64). The channel column was visible to the full-schema baseline."
+  }
+]

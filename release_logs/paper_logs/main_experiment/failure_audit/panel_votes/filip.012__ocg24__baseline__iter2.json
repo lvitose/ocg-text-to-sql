@@ -1,0 +1,74 @@
+{
+ "key": "filip.012__ocg24__baseline__iter2",
+ "qid": "filip.012",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + count formatted 4.00",
+    "confidence": 0.9,
+    "reason": "All three values are identical to gold (2.6, 4, 3.4); the system emitted them in the order the question phrased them (median, count, avg) and rounded the count to 4.00, so the mismatch is purely a positional/formatting artefact of the comparator."
+   },
+   "raw": "{\"key\": \"filip.012__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + count formatted 4.00\", \"confidence\": 0.9, \"reason\": \"All three values are identical to gold (2.6, 4, 3.4); the system emitted them in the order the question phrased them (median, count, avg) and rounded the count to 4.00, so the mismatch is purely a positional/formatting artefact of the comparator.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column permutation + count rendered as 4.00",
+    "confidence": 0.85,
+    "reason": "All three computed values are identical to gold (4 incidents, median 2.6 h, avg 3.4 h); the query only emits them in a different column order (median, count, avg) and casts the count to NUMERIC so it prints 4.00. The mismatch is a comparison/formatting artefact, not a different answer."
+   },
+   "raw": "{\"key\": \"filip.012__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column permutation + count rendered as 4.00\", \"confidence\": 0.85, \"reason\": \"All three computed values are identical to gold (4 incidents, median 2.6 h, avg 3.4 h); the query only emits them in a different column order (median, count, avg) and casts the count to NUMERIC so it prints 4.00. The mismatch is a comparison/formatting artefact, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + integer formatted as 4.00",
+    "confidence": 0.92,
+    "reason": "All three values match gold exactly (4, 2.6, 3.4); the only differences are that the columns are emitted in a different order and the count is rounded to 4.00, so the fail is a comparator formatting/positional artefact rather than a different answer."
+   },
+   "raw": "{\"key\": \"filip.012__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + integer formatted as 4.00\", \"confidence\": 0.92, \"reason\": \"All three values match gold exactly (4, 2.6, 3.4); the only differences are that the columns are emitted in a different order and the count is rounded to 4.00, so the fail is a comparator formatting/positional artefact rather than a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + integer formatting artefact",
+    "confidence": 0.9,
+    "reason": "All three values are identical (4/4.00, 2.6, 2.6; 3.4, 3.4) and DATE_DIFF('second')/3600 equals the gold's JULIAN*24; the comparator failed only because the system emitted median before count (matching the question's own phrasing) and rendered the count as 4.00."
+   },
+   "raw": "{\"key\": \"filip.012__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + integer formatting artefact\", \"confidence\": 0.9, \"reason\": \"All three values are identical (4/4.00, 2.6, 2.6; 3.4, 3.4) and DATE_DIFF('second')/3600 equals the gold's JULIAN*24; the comparator failed only because the system emitted median before count (matching the question's own phrasing) and rendered the count as 4.00.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column-order artefact",
+    "confidence": 0.9,
+    "reason": "All three values are identical to gold (4, 2.6, 3.4); the system simply emitted them in the order the question phrases them (median, count, average) while gold puts the count first, so the positional comparator scored 1/3."
+   },
+   "raw": "{\"key\": \"filip.012__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column-order artefact\", \"confidence\": 0.9, \"reason\": \"All three values are identical to gold (4, 2.6, 3.4); the system simply emitted them in the order the question phrases them (median, count, average) while gold puts the count first, so the positional comparator scored 1/3.\"}",
+   "usage": null
+  }
+ ]
+}

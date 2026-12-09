@@ -1,0 +1,74 @@
+{
+ "key": "luka.027__ocg32__agent__iter1",
+ "qid": "luka.027",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 window taken on touchpoint_date instead of order_date",
+    "confidence": 0.65,
+    "reason": "Gold restricts attributed revenue to orders whose order_date falls in 2025; the system filtered on campaign_attributions.touchpoint_date, so a different set of order-attribution pairs is summed and both revenue figures (and hence ROAS) are off while spend matches exactly."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 window taken on touchpoint_date instead of order_date\", \"confidence\": 0.65, \"reason\": \"Gold restricts attributed revenue to orders whose order_date falls in 2025; the system filtered on campaign_attributions.touchpoint_date, so a different set of order-attribution pairs is summed and both revenue figures (and hence ROAS) are off while spend matches exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter on touchpoint_date instead of order_date",
+    "confidence": 0.82,
+    "reason": "Attributed revenue was restricted by EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 rather than the order's order_date, so late-2024 touchpoints/2026 orders shift revenue between channels; spend, which used the right filter, matches gold exactly."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filter on touchpoint_date instead of order_date\", \"confidence\": 0.82, \"reason\": \"Attributed revenue was restricted by EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 rather than the order's order_date, so late-2024 touchpoints/2026 orders shift revenue between channels; spend, which used the right filter, matches gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 window applied to touchpoint_date instead of order_date",
+    "confidence": 0.65,
+    "reason": "Spend matches gold exactly; attributed revenue differs because the system scoped the year with EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 rather than the order's order_date, pulling in/dropping orders at the year boundary and changing both ROAS values."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 window applied to touchpoint_date instead of order_date\", \"confidence\": 0.65, \"reason\": \"Spend matches gold exactly; attributed revenue differs because the system scoped the year with EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 rather than the order's order_date, pulling in/dropping orders at the year boundary and changing both ROAS values.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter on touchpoint_date instead of order_date",
+    "confidence": 0.6,
+    "reason": "Spend matches the gold exactly; attributed revenue does not because the system scoped 2025 with EXTRACT(YEAR FROM ca.touchpoint_date) while the gold scopes it on the order's own order_date (google_ads 115843.31 vs 117078.64). Hedged confidence: the seed's return_on_ad_spend metric tells the agent to match the attribution and spend windows, so aligning revenue to the touchpoint year is a partly defensible reading."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filter on touchpoint_date instead of order_date\", \"confidence\": 0.6, \"reason\": \"Spend matches the gold exactly; attributed revenue does not because the system scoped 2025 with EXTRACT(YEAR FROM ca.touchpoint_date) while the gold scopes it on the order's own order_date (google_ads 115843.31 vs 117078.64). Hedged confidence: the seed's return_on_ad_spend metric tells the agent to match the attribution and spend windows, so aligning revenue to the touchpoint year is a partly defensible reading.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 filter applied to touchpoint_date instead of order_date",
+    "confidence": 0.7,
+    "reason": "Spend matches gold exactly; only attributed revenue differs because the system scoped the revenue CTE with EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 while gold scopes it by the order's own order_date, so touchpoints and orders straddling the year boundary are counted differently (115843.31 vs 117078.64). Everything else \u2014 join path, attribution_weight, is_cancelled filter, ordering \u2014 matches."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 filter applied to touchpoint_date instead of order_date\", \"confidence\": 0.7, \"reason\": \"Spend matches gold exactly; only attributed revenue differs because the system scoped the revenue CTE with EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 while gold scopes it by the order's own order_date, so touchpoints and orders straddling the year boundary are counted differently (115843.31 vs 117078.64). Everything else \\u2014 join path, attribution_weight, is_cancelled filter, ordering \\u2014 matches.\"}",
+   "usage": null
+  }
+ ]
+}

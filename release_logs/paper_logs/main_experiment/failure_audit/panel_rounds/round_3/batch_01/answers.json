@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.013__ocg14__agent__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "missing sign flip on negative return quantities",
+    "confidence": 0.88,
+    "reason": "Return lines store product_quantity as negative (gold negates them with -product_quantity), but the system summed them as-is, so every return rate came out negative and the ranking is inverted. Right tables, right columns, wrong ratio formula."
+  },
+  {
+    "key": "filip.014__ocg14__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.82,
+    "reason": "The question says each review is about one specific product, and the gold joins r.sku = p.sku; the system joined on group_id, which maps a review to every variant/category of the group and changes the per-category rating averages. Both keys were in the seed, so the error is the join choice, not retrieval. The seed describes product_reviews as being at the product group level and marks sku nullable, but the question's explicit 'one specific product' overrides that reading, so this is a join-key error rather than annotation noise."
+  },
+  {
+    "key": "luka.002__ocg14__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "non-deterministic tie order among equal p90 values",
+    "confidence": 0.78,
+    "reason": "MEDIAN/PERCENTILE_CONT and the date subtraction are functionally identical to the gold, and every carrier's p50/p90 values match exactly; only FedEx and UPS (both -2.0 / 0.0) are swapped, an order the gold's ORDER BY does not determine. The mismatch is an artefact of positional comparison on tied rows."
+  },
+  {
+    "key": "luka.005__ocg14__agent__iter1",
+    "category": "LOGIC_OTHER",
+    "subtype": "invalid SQL - GROUP BY binder error, query never executed",
+    "confidence": 0.68,
+    "reason": "The final SELECT projects COALESCE(ps.units_sold_2025, 0) without including it in the GROUP BY, so DuckDB raised a binder error and no rows were produced; the surrounding logic (group_id ratings CTE, 2025 non-cancelled non-return units) otherwise matched the gold. SQL was emitted, so this is not AGENT_CRASH."
+  },
+  {
+    "key": "luka.011__ocg14__agent__iter1",
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal 'Smarttech' instead of 'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The agent corrected 'Digitaledge' to 'DigitalEdge' after an empty-result post_check but left the question's casing 'Smarttech', so the brand IN-list matched only one brand and the SmartTech row is missing. Right column (g_products.brand), wrong literal."
+  },
+  {
+    "key": "luka.013__ocg14__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs from gold (comparator compares positionally)",
+    "confidence": 0.93,
+    "reason": "All three values are identical to the gold (219, 0.5479, 11.0); the system returned rate/count/median in the order the question phrases them while the gold returns count first, so positional comparison scored 1/3. AVG of the 0/1 flag equals the gold's SUM/COUNT and MEDIAN equals PERCENTILE_CONT(0.5)."
+  },
+  {
+    "key": "filip.013__ocg14__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "missing sign flip on negative return quantities (plus an extra is_cancelled filter)",
+    "confidence": 0.85,
+    "reason": "Same root cause as iter1: returned units were summed without negating the negative product_quantity, producing negative return rates and an inverted top-10. An extra o.is_cancelled = FALSE filter not present in the gold shifts the magnitudes slightly but the sign error is what makes the answer wrong."
+  },
+  {
+    "key": "filip.014__ocg14__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The system joined pr.group_id = gp.group_id, fanning each review out over every SKU in the product group, so each review is counted once per variant and the per-category averages drift from the gold's sku-level join. The sku FK was in the seed with an explicit FK annotation. The seed describes product_reviews as being at the product group level and marks sku nullable, but the question's explicit 'one specific product' overrides that reading, so this is a join-key error rather than annotation noise."
+  },
+  {
+    "key": "luka.002__ocg14__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "non-deterministic tie order among equal p90 values",
+    "confidence": 0.78,
+    "reason": "Every carrier's median and P90 match the gold exactly; only Swiss Post and DPD (both -2.0 / 3.0) appear in the opposite order, which the gold's ORDER BY p90 DESC leaves undetermined. The extra IS NOT NULL predicates are redundant given shipment_status = 'delivered' and the 2025 filter."
+  },
+  {
+    "key": "luka.011__ocg14__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "excluded is_return lines from the revenue_net sum",
+    "confidence": 0.72,
+    "reason": "Units, return rate and customer counts all match the gold; only revenue is inflated (175153.46 vs 154532.32) because the system wrapped revenue_net in CASE WHEN is_return = FALSE, dropping the negative return credits that the gold's plain SUM(revenue_net) nets out. That is an extra filter on the right column; the seed documents product_quantity as negative for returns, so the line-level netting was visible."
+  },
+  {
+    "key": "luka.013__ocg14__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs from gold (comparator compares positionally)",
+    "confidence": 0.93,
+    "reason": "The three values are exactly the gold's (0.5479, 219, 11.0) but ordered rate/count/median as the question phrases them instead of count-first, so positional matching reported 1/3. DATE_DIFF-based MEDIAN is equivalent to the gold's JULIAN difference percentile."
+  },
+  {
+    "key": "marko.008__ocg14__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rounded the per-supplier averages before ranking and before computing the gap",
+    "confidence": 0.6,
+    "reason": "The system rounded AVG(shipping_days) to 2 decimals inside the per-supplier CTE and then ranked and subtracted the rounded values, whereas the gold ranks and subtracts unrounded averages and rounds only at the end; the top rows agree and 2 of 10 rows differ, consistent with sub-0.01 gap/tie shifts. Joins, grain and tie-breaks otherwise mirror the gold."
+  },
+  {
+    "key": "filip.014__ocg14__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "A direct join on pr.group_id = gp.group_id multiplies each review by the number of variants in its group, so the category averages differ from the gold's one-review-per-specific-product sku join that the question explicitly describes. The seed describes product_reviews as being at the product group level and marks sku nullable, but the question's explicit 'one specific product' overrides that reading, so this is a join-key error rather than annotation noise."
+  },
+  {
+    "key": "filip.025__ocg14__agent__iter3",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; returned supplier_id instead",
+    "confidence": 0.82,
+    "reason": "The seed contained no columns from the suppliers table at all (only supplier_purchase_orders/_items) and the agent's single get_table_columns call targeted supplier_purchase_orders, so supplier_name was never surfaced and it output SUP-002 style ids; the OTIF rates themselves are correct apart from float32 display noise from the REAL cast."
+  },
+  {
+    "key": "luka.011__ocg14__agent__iter3",
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal 'Smarttech' instead of 'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The IN-list kept the question's casing 'Smarttech' while fixing 'DigitalEdge', so only one of the two brands matched and the SmartTech row is missing; the DigitalEdge row matches the gold on all five measures. Right column, wrong literal value."
+  }
+]

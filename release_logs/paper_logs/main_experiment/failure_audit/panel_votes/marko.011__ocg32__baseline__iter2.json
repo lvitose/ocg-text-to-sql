@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg32__baseline__iter2",
+ "qid": "marko.011",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among departments with equal change",
+    "confidence": 0.6,
+    "reason": "The system's headcount logic, growth formula and ORDER BY are equivalent to gold's, and rows 1-4 matched despite the FLOAT32 representation (22.219999...), so the comparator tolerated that artefact; the mismatch is the arbitrary ordering of departments tied at change=1 (finance vs hr), a tie that neither gold nor the system breaks. The FLOAT cast instead of DOUBLE is a secondary cosmetic issue."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order among departments with equal change\", \"confidence\": 0.6, \"reason\": \"The system's headcount logic, growth formula and ORDER BY are equivalent to gold's, and rows 1-4 matched despite the FLOAT32 representation (22.219999...), so the comparator tolerated that artefact; the mismatch is the arbitrary ordering of departments tied at change=1 (finance vs hr), a tie that neither gold nor the system breaks. The FLOAT cast instead of DOUBLE is a secondary cosmetic issue.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ORDERING",
+    "subtype": "unspecified tie-break among departments with equal change; FLOAT cast also leaves values un-rounded",
+    "confidence": 0.55,
+    "reason": "The computed figures agree with gold (the 22.219999.../80.6699... noise is a single-precision FLOAT cast; the comparator accepts sub-1% numeric gaps elsewhere in this batch, so 1e-8 noise cannot be what failed), so the 3 unmatched positions come from ordering the change=1 ties differently (finance vs hr), which gold's ORDER BY leaves undetermined."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter2\", \"category\": \"LOGIC_ORDERING\", \"subtype\": \"unspecified tie-break among departments with equal change; FLOAT cast also leaves values un-rounded\", \"confidence\": 0.55, \"reason\": \"The computed figures agree with gold (the 22.219999.../80.6699... noise is a single-precision FLOAT cast; the comparator accepts sub-1% numeric gaps elsewhere in this batch, so 1e-8 noise cannot be what failed), so the 3 unmatched positions come from ordering the change=1 ties differently (finance vs hr), which gold's ORDER BY leaves undetermined.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "nondeterministic tie order among equal-change departments; float32 rounding artefact",
+    "confidence": 0.6,
+    "reason": "The system's ORDER BY is identical to gold's (absolute change DESC, no tie-break) and every visible headcount, change and projection agrees, so the 3 positional misses come from arbitrary ordering among departments tied at change=1 (gold finance before hr, system hr before finance). The CAST(... AS FLOAT) float32 residue (22.219999\u2026 for 22.22) was tolerated by the comparator, as rows 1-4 matched."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"nondeterministic tie order among equal-change departments; float32 rounding artefact\", \"confidence\": 0.6, \"reason\": \"The system's ORDER BY is identical to gold's (absolute change DESC, no tie-break) and every visible headcount, change and projection agrees, so the 3 positional misses come from arbitrary ordering among departments tied at change=1 (gold finance before hr, system hr before finance). The CAST(... AS FLOAT) float32 residue (22.219999\\u2026 for 22.22) was tolerated by the comparator, as rows 1-4 matched.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among equal headcount changes (plus float32 precision noise)",
+    "confidence": 0.6,
+    "reason": "The system's headcount logic, projection formula and ORDER BY are the same as gold, and the first four rows agree exactly (the FLOAT-cast noise like 22.2199993 vs 22.22 is evidently within comparator tolerance, since 5/8 rows still matched). The mismatches come from departments tied at the same absolute change (+1: finance vs hr) landing in a different arbitrary order, which the gold's ORDER BY does not pin down."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order among equal headcount changes (plus float32 precision noise)\", \"confidence\": 0.6, \"reason\": \"The system's headcount logic, projection formula and ORDER BY are the same as gold, and the first four rows agree exactly (the FLOAT-cast noise like 22.2199993 vs 22.22 is evidently within comparator tolerance, since 5/8 rows still matched). The mismatches come from departments tied at the same absolute change (+1: finance vs hr) landing in a different arbitrary order, which the gold's ORDER BY does not pin down.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "single-precision FLOAT cast defeats ROUND(...,2)",
+    "confidence": 0.75,
+    "reason": "Logic matches gold, but CAST(... AS FLOAT) makes ROUND(x,2) return float32 noise (22.219999313354492 instead of 22.22, 80.66999816894531 instead of 80.67) where gold casts ::DOUBLE. A secondary tie at change=1 also swaps finance/hr at position 5."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"single-precision FLOAT cast defeats ROUND(...,2)\", \"confidence\": 0.75, \"reason\": \"Logic matches gold, but CAST(... AS FLOAT) makes ROUND(x,2) return float32 noise (22.219999313354492 instead of 22.22, 80.66999816894531 instead of 80.67) where gold casts ::DOUBLE. A secondary tie at change=1 also swaps finance/hr at position 5.\"}",
+   "usage": null
+  }
+ ]
+}

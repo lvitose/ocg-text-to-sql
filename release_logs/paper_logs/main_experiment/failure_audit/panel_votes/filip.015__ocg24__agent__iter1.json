@@ -1,0 +1,74 @@
+{
+ "key": "filip.015__ocg24__agent__iter1",
+ "qid": "filip.015",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "is_cancelled = FALSE inside the first-ever-order derivation; ignored seeded g_customer_analytics.first_order_date",
+    "confidence": 0.6,
+    "reason": "The system derived first_order_date as MIN(order_date) over non-cancelled orders only, so customers whose first-ever order was cancelled land in a later cohort, contradicting 'first-ever recorded order (across the entire history)'. Months with no such customers match gold exactly (April 50266.16) while the rest drift, which isolates the cancelled-order filter as the cause."
+   },
+   "raw": "{\"key\": \"filip.015__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"is_cancelled = FALSE inside the first-ever-order derivation; ignored seeded g_customer_analytics.first_order_date\", \"confidence\": 0.6, \"reason\": \"The system derived first_order_date as MIN(order_date) over non-cancelled orders only, so customers whose first-ever order was cancelled land in a later cohort, contradicting 'first-ever recorded order (across the entire history)'. Months with no such customers match gold exactly (April 50266.16) while the rest drift, which isolates the cancelled-order filter as the cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first-ever order derived from non-cancelled orders only",
+    "confidence": 0.62,
+    "reason": "The agent ignored g_customer_analytics.first_order_date (seed rank 1.0) and recomputed the first-ever order as MIN(order_date) over non-cancelled orders only, so customers whose earliest order was cancelled land in a later cohort month and the per-cohort margins shift (308623.16 vs 289551.18 for 2024-01)."
+   },
+   "raw": "{\"key\": \"filip.015__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first-ever order derived from non-cancelled orders only\", \"confidence\": 0.62, \"reason\": \"The agent ignored g_customer_analytics.first_order_date (seed rank 1.0) and recomputed the first-ever order as MIN(order_date) over non-cancelled orders only, so customers whose earliest order was cancelled land in a later cohort month and the per-cohort margins shift (308623.16 vs 289551.18 for 2024-01).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "is_cancelled=FALSE inside the first-order derivation shifted cohort membership",
+    "confidence": 0.7,
+    "reason": "The question asks for the first-ever recorded order across the entire history, but the system computed MIN(order_date) only over non-cancelled orders, moving customers whose earliest order was cancelled into a later cohort; that is why some months fall (Jan 308623.16 -> 289551.18) while others rise (Feb 149734.74 -> 162302.75) and April, unaffected, matches exactly."
+   },
+   "raw": "{\"key\": \"filip.015__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"is_cancelled=FALSE inside the first-order derivation shifted cohort membership\", \"confidence\": 0.7, \"reason\": \"The question asks for the first-ever recorded order across the entire history, but the system computed MIN(order_date) only over non-cancelled orders, moving customers whose earliest order was cancelled into a later cohort; that is why some months fall (Jan 308623.16 -> 289551.18) while others rise (Feb 149734.74 -> 162302.75) and April, unaffected, matches exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "re-derived MIN(order_date) over non-cancelled orders instead of g_customer_analytics.first_order_date",
+    "confidence": 0.65,
+    "reason": "g_customer_analytics.first_order_date was the top seed hit (1.0), yet the system re-derived each customer's first-ever order as MIN(order_date) over non-cancelled orders only, which reassigns customers across cohorts and shifts the monthly margins (Jan 289551.18 vs 308623.16, Feb 162302.75 vs 149734.74) while unaffected months such as April match exactly. The margin aggregation itself is correct, so the substituted cohort-date column is the root cause."
+   },
+   "raw": "{\"key\": \"filip.015__ocg24__agent__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"re-derived MIN(order_date) over non-cancelled orders instead of g_customer_analytics.first_order_date\", \"confidence\": 0.65, \"reason\": \"g_customer_analytics.first_order_date was the top seed hit (1.0), yet the system re-derived each customer's first-ever order as MIN(order_date) over non-cancelled orders only, which reassigns customers across cohorts and shifts the monthly margins (Jan 289551.18 vs 308623.16, Feb 162302.75 vs 149734.74) while unaffected months such as April match exactly. The margin aggregation itself is correct, so the substituted cohort-date column is the root cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "is_cancelled = FALSE misplaced into the first-ever-order derivation",
+    "confidence": 0.65,
+    "reason": "The question demands the first-ever recorded order across the entire history, but the system computed MIN(order_date) only over non-cancelled orders, moving customers whose first order was cancelled into later cohorts and changing 8 of 12 cohort totals; g_customer_analytics.first_order_date was the top-ranked seed column, and the margin column and date bound otherwise match the gold."
+   },
+   "raw": "{\"key\": \"filip.015__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"is_cancelled = FALSE misplaced into the first-ever-order derivation\", \"confidence\": 0.65, \"reason\": \"The question demands the first-ever recorded order across the entire history, but the system computed MIN(order_date) only over non-cancelled orders, moving customers whose first order was cancelled into later cohorts and changing 8 of 12 cohort totals; g_customer_analytics.first_order_date was the top-ranked seed column, and the margin column and date bound otherwise match the gold.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,920 @@
+- id: ratko.001
+  text: How many product reviews were submitted during 2025?
+  difficulty: easy
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_reviews_2025
+    FROM product_reviews
+    WHERE EXTRACT(YEAR FROM review_date) = 2025
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.002
+  text: Among non-cancelled orders, how many had at least one voucher or discount code applied
+    to them?
+  difficulty: easy
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_orders_with_voucher
+    FROM g_orders
+    WHERE is_cancelled = FALSE
+      AND has_voucher = TRUE
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.003
+  text: For each device category in 2025, what share of browsing sessions that viewed at least
+    one product also resulted in a completed purchase event within the same session? Return
+    the device category, the number of qualifying sessions (those with at least one product
+    view), the number of those that also contained a purchase event, and the share rounded
+    to 4 decimals. Order from highest share to lowest.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    WITH per_session AS (
+        SELECT session_id,
+               ANY_VALUE(device_category) AS device,
+               MAX(CASE WHEN event_name = 'view_item' THEN 1 ELSE 0 END) AS has_view_item,
+               MAX(CASE WHEN event_name = 'purchase'  THEN 1 ELSE 0 END) AS has_purchase
+        FROM silver_google_events_mock
+        WHERE EXTRACT(YEAR FROM event_timestamp) = 2025
+        GROUP BY session_id
+    )
+    SELECT device,
+           SUM(has_view_item) AS sessions_with_view_item,
+           SUM(CASE WHEN has_view_item = 1 AND has_purchase = 1 THEN 1 ELSE 0 END)
+               AS sessions_with_view_and_purchase,
+           ROUND(SUM(CASE WHEN has_view_item = 1 AND has_purchase = 1 THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(SUM(has_view_item), 0), 4) AS conversion_rate
+    FROM per_session
+    WHERE has_view_item = 1
+    GROUP BY device
+    ORDER BY conversion_rate DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.004
+  text: For each shipping carrier, return — in this exact column order — the carrier name,
+    the number of shipments created during 2025, and the total shipping margin earned on those
+    shipments. Shipping margin is defined as the amount paid by the customer for shipping minus
+    the amount the company paid to the carrier. Round the total margin to 2 decimals. Order rows
+    from highest total margin to lowest.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    SELECT carrier,
+           COUNT(*) AS n_shipments,
+           ROUND(SUM(shipping_cost - carrier_cost)::DOUBLE, 2) AS total_shipping_margin
+    FROM shipments
+    WHERE EXTRACT(YEAR FROM created_at) = 2025
+    GROUP BY carrier
+    ORDER BY total_shipping_margin DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.005
+  text: For each store where customers placed non-cancelled orders during 2025, return — in
+    this exact column order — the store name, the number of orders placed, and the average gross
+    order value. Round the average gross order value to 2 decimals. Order rows from highest average
+    to lowest.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    SELECT op.store,
+           COUNT(*) AS n_orders,
+           ROUND(AVG(o.total_amount)::DOUBLE, 2) AS avg_order_value_gross
+    FROM g_orders o
+    JOIN g_order_properties op USING (order_id)
+    WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+      AND o.is_cancelled = FALSE
+    GROUP BY op.store
+    ORDER BY avg_order_value_gross DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.006
+  text: For each customer-facing order language during 2025, considering only non-cancelled
+    orders, return the language code, the number of orders, and the average gross order value
+    rounded to 2 decimals. Order from largest number of orders to smallest.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    SELECT op.language,
+           COUNT(*) AS n_orders,
+           ROUND(AVG(o.total_amount)::DOUBLE, 2) AS avg_order_value_gross
+    FROM g_orders o
+    JOIN g_order_properties op USING (order_id)
+    WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+      AND o.is_cancelled = FALSE
+    GROUP BY op.language
+    ORDER BY n_orders DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.007
+  text: Compare verified product reviews against unverified ones across the whole review history.
+    For each of the two groups, return whether the review was verified, the number of reviews
+    in that group, and the average star rating rounded to 4 decimals. Return the verified
+    group first, the unverified group second.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    SELECT verified_purchase,
+           COUNT(*) AS n_reviews,
+           ROUND(AVG(rating)::DOUBLE, 4) AS avg_rating
+    FROM product_reviews
+    GROUP BY verified_purchase
+    ORDER BY verified_purchase DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.008
+  text: For each top-level product category, how many distinct product SKUs in that category
+    have weekly inventory snapshots, and what fraction of those SKUs were observed to be out
+    of stock during at least one weekly snapshot? Return the category, the number of tracked
+    SKUs, the number of SKUs that were ever out of stock, and the share rounded to 4 decimals.
+    Order from highest share down to lowest, breaking ties alphabetically by category.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    WITH per_sku AS (
+        SELECT sku,
+               MAX(CASE WHEN is_out_of_stock THEN 1 ELSE 0 END) AS ever_oos
+        FROM inventory_snapshots
+        GROUP BY sku
+    )
+    SELECT p.top_category_label,
+           COUNT(*) AS n_skus_tracked,
+           SUM(ever_oos) AS n_skus_ever_oos,
+           ROUND(SUM(ever_oos)::DOUBLE / NULLIF(COUNT(*), 0), 4) AS ever_oos_share
+    FROM per_sku ps
+    JOIN g_products p USING (sku)
+    GROUP BY p.top_category_label
+    ORDER BY ever_oos_share DESC, p.top_category_label
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.009
+  text: For each top-level product category, how many verified product reviews were submitted
+    during 2025 and what was their average star rating? Assign each product group to the alphabetically-earliest
+    category label among its variants if those variants span more than one category. Return
+    the category, the number of verified reviews, and the average rating rounded to 4 decimals.
+    Order from highest average rating to lowest.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    WITH gc AS (
+        SELECT group_id, MIN(top_category_label) AS top_category_label
+        FROM g_products
+        GROUP BY group_id
+    )
+    SELECT gc.top_category_label,
+           COUNT(*) AS n_verified_reviews,
+           ROUND(AVG(r.rating)::DOUBLE, 4) AS avg_rating
+    FROM product_reviews r
+    JOIN gc USING (group_id)
+    WHERE r.verified_purchase = TRUE
+      AND EXTRACT(YEAR FROM r.review_date) = 2025
+    GROUP BY gc.top_category_label
+    ORDER BY avg_rating DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.010
+  text: Take the cohort of customers whose earliest non-cancelled order was placed between
+    January 1 and March 31 of 2024. What fraction of them placed at least one additional non-cancelled
+    order within 90 days of that earliest order? Return the number that re-ordered within
+    90 days, the total cohort size, and the share rounded to 4 decimals.
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    WITH first_order AS (
+        SELECT customer_id, MIN(order_date) AS first_dt
+        FROM g_orders
+        WHERE customer_id IS NOT NULL AND is_cancelled = FALSE
+        GROUP BY customer_id
+    ),
+    cohort AS (
+        SELECT *
+        FROM first_order
+        WHERE first_dt BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'
+    ),
+    repeated AS (
+        SELECT c.customer_id
+        FROM cohort c
+        JOIN g_orders o ON o.customer_id = c.customer_id
+        WHERE o.order_date >  c.first_dt
+          AND o.order_date <= c.first_dt + INTERVAL '90 days'
+          AND o.is_cancelled = FALSE
+        GROUP BY c.customer_id
+    )
+    SELECT COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL) AS n_repeated_within_90d,
+           COUNT(*) AS cohort_size,
+           ROUND(COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS repeat_rate_90d
+    FROM cohort c
+    LEFT JOIN repeated r USING (customer_id)
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.011
+  text: For non-cancelled orders placed during 2025, which 5 brand pairs were most often co-ordered?
+    Treat a pair as unordered so that (BrandX, BrandY) and (BrandY, BrandX) are the same pair,
+    and count each order at most once per pair regardless of how many products of each brand
+    the order contained. Restrict to product line items that were not returned. Return the
+    alphabetically-earlier brand first, the other brand second, and the number of distinct
+    orders containing both. Order from most co-orders down, breaking ties alphabetically by
+    the first brand and then the second. Limit to 5.
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    WITH order_brands AS (
+        SELECT DISTINCT o.order_id, p.brand
+        FROM g_orders o
+        JOIN g_order_items oi USING (order_id)
+        JOIN g_products    p  ON oi.product_sku = p.sku
+        WHERE o.is_cancelled = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+          AND oi.is_return = FALSE
+          AND oi.item_type = 'product'
+          AND p.brand IS NOT NULL
+    )
+    SELECT a.brand AS brand_a,
+           b.brand AS brand_b,
+           COUNT(*) AS co_order_count
+    FROM order_brands a
+    JOIN order_brands b
+      ON a.order_id = b.order_id
+     AND a.brand < b.brand
+    GROUP BY 1, 2
+    ORDER BY co_order_count DESC, brand_a, brand_b
+    LIMIT 5
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.012
+  text: For non-cancelled orders placed during 2025, compare orders that had a voucher or
+    discount code applied against orders that did not. For each of the two groups, return — in
+    this exact column order — the raw boolean voucher flag (TRUE if a voucher was applied,
+    FALSE otherwise; do not relabel as text), the number of orders, the average gross order
+    value, the average net order margin, and the share of those orders that ended up containing
+    at least one returned item. Round monetary averages to 2 decimals and the return share to 4
+    decimals. Return the voucher group (TRUE) first and the non-voucher group (FALSE) second.
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - |-
+    SELECT has_voucher,
+           COUNT(*) AS n_orders,
+           ROUND(AVG(total_amount)::DOUBLE, 2)        AS avg_total_amount,
+           ROUND(AVG(total_margin_net)::DOUBLE, 2)    AS avg_net_margin,
+           ROUND(SUM(CASE WHEN has_return THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4)             AS return_share
+    FROM g_orders
+    WHERE is_cancelled = FALSE
+      AND EXTRACT(YEAR FROM order_date) = 2025
+    GROUP BY has_voucher
+    ORDER BY has_voucher DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.013
+  text: How many marketing campaigns in the catalogue are of the performance-marketing type?
+  difficulty: easy
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_performance_campaigns
+    FROM marketing_campaigns
+    WHERE campaign_type = 'performance'
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.014
+  text: What was the total advertising spend in Swiss Francs during 2025, considering only
+    the daily spend records that were billed in Swiss Francs? Round to 2 decimals.
+  difficulty: easy
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    SELECT ROUND(SUM(spend_amount)::DOUBLE, 2) AS total_spend_chf_2025
+    FROM campaign_daily_spend
+    WHERE spend_currency = 'CHF'
+      AND EXTRACT(YEAR FROM spend_date) = 2025
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.015
+  text: For each advertising platform that reported spend during 2025, compute the click-through
+    rate as total clicks divided by total impressions across all campaigns running on that
+    platform. Return the platform, the total impressions, the total clicks, and the click-through
+    rate rounded to 6 decimals. Order from highest click-through rate to lowest.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    SELECT platform,
+           SUM(impressions) AS total_impressions,
+           SUM(clicks)      AS total_clicks,
+           ROUND(SUM(clicks)::DOUBLE / NULLIF(SUM(impressions), 0), 6) AS click_through_rate
+    FROM campaign_daily_spend
+    WHERE EXTRACT(YEAR FROM spend_date) = 2025
+    GROUP BY platform
+    ORDER BY click_through_rate DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.016
+  text: For each marketing campaign type, what was the total advertising spend during 2025
+    expressed in Swiss Francs? For spend records billed in EUR, convert each daily spend amount
+    to Swiss Francs using the EUR-to-CHF exchange rate matching the spend date; for records
+    already billed in Swiss Francs, use the amount directly. Return the campaign type and
+    the total spend in Swiss Francs rounded to 2 decimals. Order from highest spend to lowest.
+  difficulty: very_hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    WITH spend_chf AS (
+        SELECT mc.campaign_type,
+               CASE WHEN s.spend_currency = 'CHF' THEN s.spend_amount
+                    WHEN s.spend_currency = 'EUR' THEN s.spend_amount * COALESCE(r.rate, 0)
+               END AS spend_chf
+        FROM campaign_daily_spend s
+        JOIN marketing_campaigns mc USING (campaign_id)
+        LEFT JOIN currency_exchange_rates r
+          ON r.from_currency = s.spend_currency
+         AND r.to_currency   = 'CHF'
+         AND r.rate_date     = s.spend_date
+        WHERE EXTRACT(YEAR FROM s.spend_date) = 2025
+    )
+    SELECT campaign_type,
+           ROUND(SUM(spend_chf)::DOUBLE, 2) AS spend_chf_2025
+    FROM spend_chf
+    GROUP BY campaign_type
+    ORDER BY spend_chf_2025 DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.017
+  text: For each marketing campaign target audience, what was the total attributed revenue
+    from non-cancelled orders placed during 2025? Treat each attribution touchpoint's contribution
+    to revenue as its attribution weight multiplied by the order's gross total. Return the
+    target audience and the total attributed revenue rounded to 2 decimals. Order from highest
+    attributed revenue to lowest.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    SELECT mc.target_audience,
+           ROUND(SUM(o.total_amount * ca.attribution_weight)::DOUBLE, 2)
+               AS attributed_revenue
+    FROM campaign_attributions ca
+    JOIN marketing_campaigns mc USING (campaign_id)
+    JOIN g_orders o ON ca.order_id = o.order_id
+    WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+      AND o.is_cancelled = FALSE
+    GROUP BY mc.target_audience
+    ORDER BY attributed_revenue DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.018
+  text: Among campaigns whose total CHF spend during 2025 (summed across all daily-billed records
+    for that year) was at least 5,000 Swiss Francs, which 5 had the highest return on advertising
+    spend? Define return on advertising spend as the sum of attributed revenue from non-cancelled
+    orders placed in 2025 divided by the total CHF spend in 2025, where each attribution touchpoint
+    contributes its weight times the order's gross total. Return the campaign identifier, campaign
+    name, the total CHF spend rounded to 2 decimals, the attributed revenue rounded to 2 decimals,
+    and the return on spend rounded to 4 decimals. Order from highest return on spend down,
+    breaking ties by campaign identifier ascending. Limit to 5.
+  difficulty: very_hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    WITH spend_chf AS (
+        SELECT s.campaign_id, SUM(s.spend_amount) AS spend
+        FROM campaign_daily_spend s
+        WHERE s.spend_currency = 'CHF'
+          AND EXTRACT(YEAR FROM s.spend_date) = 2025
+        GROUP BY s.campaign_id
+        HAVING SUM(s.spend_amount) >= 5000
+    ),
+    rev AS (
+        SELECT ca.campaign_id,
+               SUM(o.total_amount * ca.attribution_weight) AS attributed_revenue
+        FROM campaign_attributions ca
+        JOIN g_orders o ON ca.order_id = o.order_id
+        WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+          AND o.is_cancelled = FALSE
+        GROUP BY ca.campaign_id
+    )
+    SELECT mc.campaign_id,
+           mc.campaign_name,
+           ROUND(s.spend::DOUBLE, 2) AS spend_chf,
+           ROUND(COALESCE(r.attributed_revenue, 0)::DOUBLE, 2) AS attributed_revenue,
+           ROUND((COALESCE(r.attributed_revenue, 0) / NULLIF(s.spend, 0))::DOUBLE, 4)
+               AS return_on_spend
+    FROM spend_chf s
+    JOIN marketing_campaigns mc USING (campaign_id)
+    LEFT JOIN rev r USING (campaign_id)
+    ORDER BY return_on_spend DESC, mc.campaign_id
+    LIMIT 5
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.019
+  text: For non-cancelled orders placed during 2025 that were attributed to at least one marketing
+    touchpoint, bucket the orders by the total number of marketing touchpoints recorded across
+    their journey (taking the maximum touchpoint position as the journey length). Return the
+    bucket label '1', '2', '3', or '4_or_more' and the number of orders in each bucket. Order
+    the buckets alphabetically by label.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    WITH per_order AS (
+        SELECT ca.order_id,
+               MAX(ca.touchpoint_position) AS n_touchpoints
+        FROM campaign_attributions ca
+        JOIN g_orders o ON ca.order_id = o.order_id
+        WHERE ca.order_id IS NOT NULL
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+          AND o.is_cancelled = FALSE
+        GROUP BY ca.order_id
+    )
+    SELECT CASE WHEN n_touchpoints = 1 THEN '1'
+                WHEN n_touchpoints = 2 THEN '2'
+                WHEN n_touchpoints = 3 THEN '3'
+                ELSE '4_or_more' END AS touchpoint_bucket,
+           COUNT(*) AS n_orders
+    FROM per_order
+    GROUP BY touchpoint_bucket
+    ORDER BY touchpoint_bucket
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.020
+  text: For each marketing channel, compare the revenue credited under a first-touch attribution
+    model against the revenue credited under a last-touch attribution model, looking at non-cancelled
+    orders placed in 2025. For each channel, return the channel name, the first-touch attributed
+    revenue rounded to 2 decimals, and the last-touch attributed revenue rounded to 2 decimals.
+    Treat each touchpoint's revenue contribution as its attribution weight times the order's
+    gross total. Order alphabetically by channel.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    SELECT mc.channel,
+           ROUND(SUM(CASE WHEN ca.attribution_type = 'first_touch'
+                          THEN o.total_amount * ca.attribution_weight
+                          ELSE 0 END)::DOUBLE, 2) AS first_touch_revenue,
+           ROUND(SUM(CASE WHEN ca.attribution_type = 'last_touch'
+                          THEN o.total_amount * ca.attribution_weight
+                          ELSE 0 END)::DOUBLE, 2) AS last_touch_revenue
+    FROM campaign_attributions ca
+    JOIN marketing_campaigns mc USING (campaign_id)
+    JOIN g_orders o ON ca.order_id = o.order_id
+    WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+      AND o.is_cancelled = FALSE
+      AND ca.attribution_type IN ('first_touch', 'last_touch')
+    GROUP BY mc.channel
+    ORDER BY mc.channel
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.021
+  text: Among customers whose earliest order ever was placed in 2025 and was not cancelled,
+    compare those whose earliest order had at least one marketing attribution touchpoint against
+    those whose earliest order had no marketing attribution at all. Return the number of these
+    earliest orders that were attributed, the total number of new customers acquired in 2025,
+    the average gross order value of attributed earliest orders rounded to 2 decimals, and
+    the average gross order value of non-attributed earliest orders rounded to 2 decimals.
+  difficulty: very_hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    WITH first_order_2025 AS (
+        SELECT o.order_id, o.customer_id, o.total_amount
+        FROM g_orders o
+        WHERE o.is_cancelled = FALSE
+          AND o.nth_order = 1
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+          AND o.customer_id IS NOT NULL
+    ),
+    attributed AS (
+        SELECT DISTINCT order_id FROM campaign_attributions WHERE order_id IS NOT NULL
+    )
+    SELECT COUNT(*) FILTER (WHERE a.order_id IS NOT NULL) AS n_first_attributed,
+           COUNT(*)                                          AS n_first_time_customers,
+           ROUND(AVG(CASE WHEN a.order_id IS NOT NULL THEN f.total_amount END)::DOUBLE, 2)
+               AS avg_first_order_value_attributed,
+           ROUND(AVG(CASE WHEN a.order_id IS NULL    THEN f.total_amount END)::DOUBLE, 2)
+               AS avg_first_order_value_non_attributed
+    FROM first_order_2025 f
+    LEFT JOIN attributed a USING (order_id)
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.022
+  text: For each marketing campaign type, look at all daily advertising spend records during
+    2025 and report the total impressions, the total clicks, the total platform-reported conversions,
+    the click-through rate as clicks over impressions, and the conversion rate as platform-reported
+    conversions over clicks. Round both rates to 6 decimals. Order from highest click-through
+    rate to lowest.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    SELECT mc.campaign_type,
+           SUM(s.impressions)            AS total_impressions,
+           SUM(s.clicks)                 AS total_clicks,
+           SUM(s.reported_conversions)   AS total_reported_conversions,
+           ROUND(SUM(s.clicks)::DOUBLE / NULLIF(SUM(s.impressions), 0), 6)
+               AS click_through_rate,
+           ROUND(SUM(s.reported_conversions)::DOUBLE / NULLIF(SUM(s.clicks), 0), 6)
+               AS conversion_rate
+    FROM campaign_daily_spend s
+    JOIN marketing_campaigns mc USING (campaign_id)
+    WHERE EXTRACT(YEAR FROM s.spend_date) = 2025
+    GROUP BY mc.campaign_type
+    ORDER BY click_through_rate DESC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.023
+  text: For each calendar month of 2025, what share of gross revenue from non-cancelled orders
+    came from orders that had at least one marketing attribution touchpoint? Return the month
+    as a year-month string formatted YYYY-MM, the total gross revenue from non-cancelled orders
+    rounded to 2 decimals, the gross revenue from non-cancelled orders that were attributed
+    to at least one campaign rounded to 2 decimals, and the attributed share rounded to 4
+    decimals. Order chronologically by month.
+  difficulty: very_hard
+  min_schema_size: 24
+  expected_sql:
+  - |-
+    WITH monthly_revenue AS (
+        SELECT strftime('%Y-%m', o.order_date) AS month_str,
+               SUM(o.total_amount) AS total_revenue
+        FROM g_orders o
+        WHERE o.is_cancelled = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY month_str
+    ),
+    attributed_orders AS (
+        SELECT DISTINCT order_id
+        FROM campaign_attributions
+        WHERE order_id IS NOT NULL
+    ),
+    monthly_attributed AS (
+        SELECT strftime('%Y-%m', o.order_date) AS month_str,
+               SUM(o.total_amount) AS attributed_revenue
+        FROM g_orders o
+        JOIN attributed_orders ao USING (order_id)
+        WHERE o.is_cancelled = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY month_str
+    )
+    SELECT m.month_str,
+           ROUND(m.total_revenue::DOUBLE, 2) AS total_revenue,
+           ROUND(COALESCE(ma.attributed_revenue, 0)::DOUBLE, 2) AS attributed_revenue,
+           ROUND((COALESCE(ma.attributed_revenue, 0) / NULLIF(m.total_revenue, 0))::DOUBLE, 4)
+               AS attributed_share
+    FROM monthly_revenue m
+    LEFT JOIN monthly_attributed ma USING (month_str)
+    ORDER BY m.month_str
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.024
+  text: Among loyalty programme members, how many are currently active and have opted in to
+    receive loyalty programme emails?
+  difficulty: easy
+  min_schema_size: 32
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_active_email_opted_in
+    FROM loyalty_members
+    WHERE status = 'active'
+      AND opt_in_email = TRUE
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.025
+  text: Among customers who enrolled in the loyalty programme during 2025, what is the breakdown
+    across loyalty tiers? Return each tier, the number of members in that tier who enrolled
+    during 2025, and the share of the 2025 enrolment cohort that landed in that tier rounded
+    to 4 decimals. Order rows from largest tier to smallest by member count, breaking ties on
+    member count by tier name alphabetically ascending.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - |-
+    SELECT tier,
+           COUNT(*) AS n_enrolled,
+           ROUND(COUNT(*)::DOUBLE / SUM(COUNT(*)) OVER (), 4) AS share_of_cohort
+    FROM loyalty_members
+    WHERE EXTRACT(YEAR FROM enrollment_date) = 2025
+    GROUP BY tier
+    ORDER BY n_enrolled DESC, tier ASC
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.026
+  text: Compare the volume of sales activities logged against closed-won opportunities versus
+    closed-lost opportunities across the whole history. For each of the two outcomes, return
+    the outcome label, the number of opportunities at that outcome, and the average number
+    of sales activities logged against an opportunity (counting zero for any opportunity with
+    no activities) rounded to 2 decimals. Order alphabetically by outcome label.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - |-
+    WITH closed_opps AS (
+        SELECT opportunity_id, stage
+        FROM crm_opportunities
+        WHERE stage IN ('closed_won', 'closed_lost')
+    ),
+    activities_per_opp AS (
+        SELECT a.related_to_id AS opportunity_id,
+               COUNT(*) AS n_activities
+        FROM crm_activities a
+        WHERE a.related_to_type = 'opportunity'
+        GROUP BY a.related_to_id
+    )
+    SELECT co.stage AS outcome,
+           COUNT(*) AS n_opportunities,
+           ROUND(AVG(COALESCE(apo.n_activities, 0))::DOUBLE, 2)
+               AS avg_activities_per_opportunity
+    FROM closed_opps co
+    LEFT JOIN activities_per_opp apo USING (opportunity_id)
+    GROUP BY co.stage
+    ORDER BY co.stage
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.027
+  text: Of the CRM leads that converted during 2025 and produced a known customer, what fraction
+    had at least one campaign attribution touchpoint recorded against that customer in the
+    campaign attribution log? Return the total number of leads converted in 2025 that linked
+    to a known customer, the number of those whose linked customer had any campaign attribution
+    at all, and the overlap share rounded to 4 decimals.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - |-
+    WITH conv_2025 AS (
+        SELECT lead_id, converted_to_customer_id AS customer_id
+        FROM crm_leads
+        WHERE status = 'converted'
+          AND EXTRACT(YEAR FROM converted_date) = 2025
+          AND converted_to_customer_id IS NOT NULL
+    ),
+    attributed AS (
+        SELECT DISTINCT customer_id
+        FROM campaign_attributions
+        WHERE customer_id IS NOT NULL
+    )
+    SELECT COUNT(*) AS n_converted_leads_2025,
+           COUNT(*) FILTER (WHERE a.customer_id IS NOT NULL) AS n_with_attribution,
+           ROUND(COUNT(*) FILTER (WHERE a.customer_id IS NOT NULL)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS attribution_overlap_share
+    FROM conv_2025 c
+    LEFT JOIN attributed a USING (customer_id)
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.028
+  text: Among sales representatives who personally closed at least 10 opportunities during
+    2025 (counting both wins and losses), how do they rank by win rate? For each such representative,
+    return the employee identifier, the representative's full name as first name and last
+    name joined by a space, the total number of closed opportunities, the number of wins,
+    the win rate as wins over closed opportunities rounded to 4 decimals, and the average
+    deal amount across all their closed opportunities (in the deal currency, no FX adjustment)
+    rounded to 2 decimals. Order from highest win rate down, breaking ties alphabetically
+    by the representative's full name.
+  difficulty: very_hard
+  min_schema_size: 32
+  expected_sql:
+  - |-
+    WITH closed_2025 AS (
+        SELECT owner_id, stage, amount
+        FROM crm_opportunities
+        WHERE stage IN ('closed_won', 'closed_lost')
+          AND EXTRACT(YEAR FROM actual_close_date) = 2025
+    )
+    SELECT e.employee_id,
+           e.first_name || ' ' || e.last_name AS rep_name,
+           COUNT(*) AS n_closed,
+           SUM(CASE WHEN stage = 'closed_won' THEN 1 ELSE 0 END) AS n_won,
+           ROUND(SUM(CASE WHEN stage = 'closed_won' THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS win_rate,
+           ROUND(AVG(amount)::DOUBLE, 2) AS avg_deal_amount
+    FROM closed_2025 c
+    JOIN employees e ON c.owner_id = e.employee_id
+    GROUP BY e.employee_id, rep_name
+    HAVING COUNT(*) >= 10
+    ORDER BY win_rate DESC, rep_name
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.029
+  text: Among customers who enrolled in the loyalty programme during 2025, how quickly did
+    they place their earliest non-cancelled order on or after the enrolment date? Return the
+    total number of customers who enrolled during 2025, the number of those who placed at
+    least one non-cancelled order on or after their enrolment date, and the average number
+    of days from enrolment date to that earliest post-enrolment order across the members who
+    did place one, rounded to 2 decimals.
+  difficulty: very_hard
+  min_schema_size: 32
+  expected_sql:
+  - |-
+    WITH new_2025 AS (
+        SELECT member_id, customer_id, enrollment_date
+        FROM loyalty_members
+        WHERE EXTRACT(YEAR FROM enrollment_date) = 2025
+          AND customer_id IS NOT NULL
+    ),
+    first_order_after AS (
+        SELECT n.member_id,
+               MIN(o.order_date) AS first_dt
+        FROM new_2025 n
+        JOIN g_orders o
+          ON o.customer_id = n.customer_id
+         AND o.order_date >= n.enrollment_date
+         AND o.is_cancelled = FALSE
+        GROUP BY n.member_id
+    )
+    SELECT COUNT(*) AS n_new_members_2025,
+           COUNT(f.member_id) AS n_with_post_enrolment_order,
+           ROUND(AVG(f.first_dt - n.enrollment_date)::DOUBLE, 2)
+               AS avg_days_to_first_order
+    FROM new_2025 n
+    LEFT JOIN first_order_after f USING (member_id)
+  ordered: false
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'
+- id: ratko.030
+  text: Among customers whose first-ever order was placed in 2025 and was not cancelled, and
+    who are listed in the loyalty_members table regardless of their current status (i.e.,
+    'active', 'inactive', and 'suspended' all count as enrolled), compare those whose first
+    order had at least one marketing attribution touchpoint against those whose first order
+    had no attribution. For each of the two cohorts, return the cohort label as a string
+    ('attributed' or 'non_attributed'), the number of customers, the average net revenue from
+    that customer's non-cancelled orders whose order_date falls in the inclusive 366-day window
+    from the first-order date through and including the day exactly 365 calendar days later
+    (rounded to 2 decimals), and the total net revenue across the cohort over that same window
+    (rounded to 2 decimals). Order rows alphabetically ascending by cohort label.
+  difficulty: very_hard
+  min_schema_size: 32
+  expected_sql:
+  - |-
+    WITH first_2025 AS (
+        SELECT o.order_id, o.customer_id, o.order_date
+        FROM g_orders o
+        WHERE o.is_cancelled = FALSE
+          AND o.nth_order = 1
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+          AND o.customer_id IS NOT NULL
+    ),
+    loyal AS (
+        SELECT DISTINCT customer_id
+        FROM loyalty_members
+        WHERE customer_id IS NOT NULL
+    ),
+    attributed AS (
+        SELECT DISTINCT order_id
+        FROM campaign_attributions
+        WHERE order_id IS NOT NULL
+    ),
+    classified AS (
+        SELECT f.customer_id,
+               f.order_date AS first_dt,
+               CASE WHEN a.order_id IS NOT NULL THEN 'attributed'
+                    ELSE 'non_attributed' END AS cohort
+        FROM first_2025 f
+        JOIN loyal l USING (customer_id)
+        LEFT JOIN attributed a USING (order_id)
+    ),
+    spend AS (
+        SELECT c.cohort,
+               c.customer_id,
+               SUM(o.total_amount_net) AS net_12m_revenue
+        FROM classified c
+        JOIN g_orders o
+          ON o.customer_id = c.customer_id
+         AND o.order_date >= c.first_dt
+         AND o.order_date <= c.first_dt + INTERVAL '365 days'
+         AND o.is_cancelled = FALSE
+        GROUP BY c.cohort, c.customer_id
+    )
+    SELECT cohort,
+           COUNT(*) AS n_customers,
+           ROUND(AVG(net_12m_revenue)::DOUBLE, 2) AS avg_12m_net_revenue,
+           ROUND(SUM(net_12m_revenue)::DOUBLE, 2) AS total_12m_net_revenue
+    FROM spend
+    GROUP BY cohort
+    ORDER BY cohort
+  ordered: true
+  notes: ''
+  author: ratko
+  status: draft
+  created_at: '2026-05-11T13:00:00'
+  updated_at: '2026-05-11T13:00:00'

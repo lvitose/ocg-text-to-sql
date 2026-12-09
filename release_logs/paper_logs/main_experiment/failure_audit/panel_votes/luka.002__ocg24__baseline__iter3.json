@@ -1,0 +1,74 @@
+{
+ "key": "luka.002__ocg24__baseline__iter3",
+ "qid": "luka.002",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF argument order inverts the sign of the delay",
+    "confidence": 0.93,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the required actual minus estimated, so the median flips from -2.0 to 2.0 and P90 picks the opposite tail (0-3 vs 5-6 days). Filters, grouping and HAVING are otherwise identical to gold."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF argument order inverts the sign of the delay\", \"confidence\": 0.93, \"reason\": \"DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the required actual minus estimated, so the median flips from -2.0 to 2.0 and P90 picks the opposite tail (0-3 vs 5-6 days). Filters, grouping and HAVING are otherwise identical to gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "reversed DATE_DIFF argument order flips the sign of the delay",
+    "confidence": 0.9,
+    "reason": "Delay is defined as actual minus estimated delivery date, but the system computed DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), which is estimated minus actual, inverting the sign of every observation. That is why the medians are +2.0 instead of -2.0 and the P90s come from the opposite tail (5-6 vs 0-3)."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"reversed DATE_DIFF argument order flips the sign of the delay\", \"confidence\": 0.9, \"reason\": \"Delay is defined as actual minus estimated delivery date, but the system computed DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), which is estimated minus actual, inverting the sign of every observation. That is why the medians are +2.0 instead of -2.0 and the P90s come from the opposite tail (5-6 vs 0-3).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "reversed DATE_DIFF operand order (estimated - actual)",
+    "confidence": 0.9,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the requested delay, so the percentiles are the mirrored quantiles (median -2 becomes 2, P90 3 becomes 6). Filters, grain, HAVING and ordering otherwise match gold."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"reversed DATE_DIFF operand order (estimated - actual)\", \"confidence\": 0.9, \"reason\": \"DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the requested delay, so the percentiles are the mirrored quantiles (median -2 becomes 2, P90 3 becomes 6). Filters, grain, HAVING and ordering otherwise match gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "reversed date subtraction (DATE_DIFF argument order)",
+    "confidence": 0.9,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the required delay, so every percentile flips sign (median -2 becomes +2, P90 3 becomes 6). Filters, grouping and the >=50 threshold are otherwise identical to gold."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"reversed date subtraction (DATE_DIFF argument order)\", \"confidence\": 0.9, \"reason\": \"DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the required delay, so every percentile flips sign (median -2 becomes +2, P90 3 becomes 6). Filters, grouping and the >=50 threshold are otherwise identical to gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF argument order inverts the delay sign",
+    "confidence": 0.9,
+    "reason": "The system computed DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), i.e. estimated minus actual, the negation of the required delay, so every median flips from -2.0 to 2.0 and the P90 becomes the negated P10 (6.0 vs 3.0). Table, filters and grain are otherwise identical to gold."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF argument order inverts the delay sign\", \"confidence\": 0.9, \"reason\": \"The system computed DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), i.e. estimated minus actual, the negation of the required delay, so every median flips from -2.0 to 2.0 and the P90 becomes the negated P10 (6.0 vs 3.0). Table, filters and grain are otherwise identical to gold.\"}",
+   "usage": null
+  }
+ ]
+}

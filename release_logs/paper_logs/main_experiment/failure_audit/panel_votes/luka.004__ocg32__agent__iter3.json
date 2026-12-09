@@ -1,0 +1,74 @@
+{
+ "key": "luka.004__ocg32__agent__iter3",
+ "qid": "luka.004",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from g_products kept SKUs with no 2025 sales in the count",
+    "confidence": 0.65,
+    "reason": "The system built brand SKUs from the full catalogue and LEFT JOINed 2025 revenue, so FashionFirst counted 11 SKUs instead of gold's 10 SKUs that actually sold in 2025; revenue and share values are otherwise identical."
+   },
+   "raw": "{\"key\": \"luka.004__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from g_products kept SKUs with no 2025 sales in the count\", \"confidence\": 0.65, \"reason\": \"The system built brand SKUs from the full catalogue and LEFT JOINed 2025 revenue, so FashionFirst counted 11 SKUs instead of gold's 10 SKUs that actually sold in 2025; revenue and share values are otherwise identical.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN to the full catalog counted SKUs with no 2025 sales",
+    "confidence": 0.65,
+    "reason": "The system built brand SKU lists from g_products LEFT JOINed to 2025 sales, so zero-sales SKUs still count, giving FashionFirst 11 SKUs instead of the gold's 10 SKUs that generated sales in 2025; a single LEFT->INNER change reproduces the gold."
+   },
+   "raw": "{\"key\": \"luka.004__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN to the full catalog counted SKUs with no 2025 sales\", \"confidence\": 0.65, \"reason\": \"The system built brand SKU lists from g_products LEFT JOINed to 2025 sales, so zero-sales SKUs still count, giving FashionFirst 11 SKUs instead of the gold's 10 SKUs that generated sales in 2025; a single LEFT->INNER change reproduces the gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from the full product catalogue kept SKUs with no 2025 sales in the count",
+    "confidence": 0.6,
+    "reason": "The system enumerated SKUs from g_products with a LEFT JOIN onto 2025 revenue and COALESCE 0, so FashionFirst counted 11 catalogue SKUs against gold's 10 SKUs that actually sold in 2025; every other value including the shares matched. LOGIC_FILTER (no restriction to SKUs with 2025 sales) and LOGIC_AGGREGATION (counting at catalogue rather than sales grain) are equally defensible labels for the same defect."
+   },
+   "raw": "{\"key\": \"luka.004__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from the full product catalogue kept SKUs with no 2025 sales in the count\", \"confidence\": 0.6, \"reason\": \"The system enumerated SKUs from g_products with a LEFT JOIN onto 2025 revenue and COALESCE 0, so FashionFirst counted 11 catalogue SKUs against gold's 10 SKUs that actually sold in 2025; every other value including the shares matched. LOGIC_FILTER (no restriction to SKUs with 2025 sales) and LOGIC_AGGREGATION (counting at catalogue rather than sales grain) are equally defensible labels for the same defect.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN keeps catalog SKUs with no 2025 sales",
+    "confidence": 0.6,
+    "reason": "The system built brand SKU sets as g_products LEFT JOIN 2025 revenue, so FashionFirst counted 11 SKUs instead of 10 while its revenue (8176.63) and share (0.2417) matched exactly, proving the extra SKU had zero 2025 sales; an INNER JOIN would reproduce gold. The question's 'SKUs that generated any sales in 2025' is mildly ambiguous, but gold's reading is the natural one."
+   },
+   "raw": "{\"key\": \"luka.004__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN keeps catalog SKUs with no 2025 sales\", \"confidence\": 0.6, \"reason\": \"The system built brand SKU sets as g_products LEFT JOIN 2025 revenue, so FashionFirst counted 11 SKUs instead of 10 while its revenue (8176.63) and share (0.2417) matched exactly, proving the extra SKU had zero 2025 sales; an INNER JOIN would reproduce gold. The question's 'SKUs that generated any sales in 2025' is mildly ambiguous, but gold's reading is the natural one.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from g_products counts catalog SKUs with no 2025 sales",
+    "confidence": 0.62,
+    "reason": "Nine of ten rows match; FashionFirst shows 11 SKUs instead of 10 because the system LEFT JOINed the whole g_products catalog to 2025 sales and counted SKUs whose revenue was zero, whereas gold counts only SKUs that generated sales in 2025. Revenue and share are otherwise identical, so the SKU population from the LEFT JOIN is the sole cause."
+   },
+   "raw": "{\"key\": \"luka.004__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from g_products counts catalog SKUs with no 2025 sales\", \"confidence\": 0.62, \"reason\": \"Nine of ten rows match; FashionFirst shows 11 SKUs instead of 10 because the system LEFT JOINed the whole g_products catalog to 2025 sales and counted SKUs whose revenue was zero, whereas gold counts only SKUs that generated sales in 2025. Revenue and share are otherwise identical, so the SKU population from the LEFT JOIN is the sole cause.\"}",
+   "usage": null
+  }
+ ]
+}

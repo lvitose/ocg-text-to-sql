@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg24__baseline__iter2",
+ "qid": "marko.011",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "float32 print noise + arbitrary ordering within ties",
+    "confidence": 0.75,
+    "reason": "Every headcount, change, rate and projection equals gold once float32 print noise is ignored (22.219999... = 22.22), and the only positional differences are reorderings inside ties on change (sales/engineering, finance/marketing) that gold's ORDER BY leaves undefined; the comparator still matched 4/8 despite the float noise, so the mismatch is tie reshuffling, not a different answer."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"float32 print noise + arbitrary ordering within ties\", \"confidence\": 0.75, \"reason\": \"Every headcount, change, rate and projection equals gold once float32 print noise is ignored (22.219999... = 22.22), and the only positional differences are reorderings inside ties on change (sales/engineering, finance/marketing) that gold's ORDER BY leaves undefined; the comparator still matched 4/8 despite the float noise, so the mismatch is tie reshuffling, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order under an ordered comparator",
+    "confidence": 0.65,
+    "reason": "Headcounts, changes, rates and projections agree with gold (the comparator still matched 4 rows despite the float32 noise from the ::FLOAT cast, e.g. 22.219999 vs 22.22), and the only structural difference is the order of departments tied on the same change value (sales/engineering at +2, finance/marketing at +1), which neither gold nor the question breaks. The single-precision cast is a cosmetic secondary artefact."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order under an ordered comparator\", \"confidence\": 0.65, \"reason\": \"Headcounts, changes, rates and projections agree with gold (the comparator still matched 4 rows despite the float32 noise from the ::FLOAT cast, e.g. 22.219999 vs 22.22), and the only structural difference is the order of departments tied on the same change value (sales/engineering at +2, finance/marketing at +1), which neither gold nor the question breaks. The single-precision cast is a cosmetic secondary artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "single-precision FLOAT cast plus gold's own underspecified tie order",
+    "confidence": 0.62,
+    "reason": "The headcount definitions, growth formula and ORDER BY are identical to gold; the mismatches are 22.22 serialized as 22.219999... because of the ::FLOAT (single-precision) cast, and rows that tie on the sort key (sales/engineering at +2, finance/marketing at +1) landing in a different but equally valid order since gold specifies no tie-break."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"single-precision FLOAT cast plus gold's own underspecified tie order\", \"confidence\": 0.62, \"reason\": \"The headcount definitions, growth formula and ORDER BY are identical to gold; the mismatches are 22.22 serialized as 22.219999... because of the ::FLOAT (single-precision) cast, and rows that tie on the sort key (sales/engineering at +2, finance/marketing at +1) landing in a different but equally valid order since gold specifies no tie-break.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "float32 rounding noise + undefined tie order",
+    "confidence": 0.7,
+    "reason": "The logic matches the gold and all shared values agree to 2 decimals (22.22 vs 22.219999313354492 is only ::FLOAT single precision after ROUND); the remaining difference is the order of departments tied at the same absolute change, and the gold itself has no tie-break (ORDER BY change DESC only), so the system did not actually err on ordering."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"float32 rounding noise + undefined tie order\", \"confidence\": 0.7, \"reason\": \"The logic matches the gold and all shared values agree to 2 decimals (22.22 vs 22.219999313354492 is only ::FLOAT single precision after ROUND); the remaining difference is the order of departments tied at the same absolute change, and the gold itself has no tie-break (ORDER BY change DESC only), so the system did not actually err on ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-order permutation under an underspecified ORDER BY",
+    "confidence": 0.7,
+    "reason": "Headcounts, changes, rates and projections all agree with gold to two decimals (the long decimals are float32 print noise from ::FLOAT, evidently tolerated by the comparator), and the 4/8 positional score is exactly the two swapped tie pairs, engineering/sales at change=2 and finance/marketing at change=1, under an ORDER BY identical to gold's that does not specify a tie-break."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-order permutation under an underspecified ORDER BY\", \"confidence\": 0.7, \"reason\": \"Headcounts, changes, rates and projections all agree with gold to two decimals (the long decimals are float32 print noise from ::FLOAT, evidently tolerated by the comparator), and the 4/8 positional score is exactly the two swapped tie pairs, engineering/sales at change=2 and finance/marketing at change=1, under an ORDER BY identical to gold's that does not specify a tie-break.\"}",
+   "usage": null
+  }
+ ]
+}

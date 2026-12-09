@@ -1,0 +1,74 @@
+{
+ "key": "filip.016__ocg32__baseline__iter1",
+ "qid": "filip.016",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined spend and revenue at campaign grain instead of channel grain",
+    "confidence": 0.65,
+    "reason": "By joining attributed revenue to CHF spend on campaign_id, the system silently drops revenue from campaigns in the channel that have no CHF spend record, shrinking the google_ads numerator (ROAS 0.08 vs gold 0.11); gold aggregates revenue over the whole channel and only the denominator is CHF-restricted."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined spend and revenue at campaign grain instead of channel grain\", \"confidence\": 0.65, \"reason\": \"By joining attributed revenue to CHF spend on campaign_id, the system silently drops revenue from campaigns in the channel that have no CHF spend record, shrinking the google_ads numerator (ROAS 0.08 vs gold 0.11); gold aggregates revenue over the whole channel and only the denominator is CHF-restricted.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-level join drops revenue of campaigns without CHF spend",
+    "confidence": 0.65,
+    "reason": "Gold aggregates revenue and CHF spend independently per channel and then divides, while the system joined the two CTEs on campaign_id starting from spend, so last-touch revenue belonging to campaigns with no CHF spend record never reaches the numerator (google_ads ROAS 0.08 vs 0.11)."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"campaign-level join drops revenue of campaigns without CHF spend\", \"confidence\": 0.65, \"reason\": \"Gold aggregates revenue and CHF spend independently per channel and then divides, while the system joined the two CTEs on campaign_id starting from spend, so last-touch revenue belonging to campaigns with no CHF spend record never reaches the numerator (google_ads ROAS 0.08 vs 0.11).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "attributed revenue restricted to campaigns that had CHF spend",
+    "confidence": 0.7,
+    "reason": "Gold aggregates last-touch revenue over all campaigns of a channel and divides by that channel's CHF spend, but the baseline computed both sides per campaign and LEFT JOINed revenue onto the CHF-spend set on campaign_id, discarding revenue from campaigns of the channel with no CHF spend record in Q4. That lowers google_ads ROAS from 0.11 to 0.08 while the two smaller channels happen to round the same."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"attributed revenue restricted to campaigns that had CHF spend\", \"confidence\": 0.7, \"reason\": \"Gold aggregates last-touch revenue over all campaigns of a channel and divides by that channel's CHF spend, but the baseline computed both sides per campaign and LEFT JOINed revenue onto the CHF-spend set on campaign_id, discarding revenue from campaigns of the channel with no CHF spend record in Q4. That lowers google_ads ROAS from 0.11 to 0.08 while the two smaller channels happen to round the same.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "numerator joined at campaign grain to CHF-spend campaigns only",
+    "confidence": 0.7,
+    "reason": "The system aggregated both sides per campaign and LEFT JOINed revenue onto the CHF-spend campaigns, so attributed revenue from campaigns in the same channel without CHF spend is silently dropped; that is why google_ads ROAS falls from 0.11 to 0.08 while channels whose campaigns all had CHF spend match."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"numerator joined at campaign grain to CHF-spend campaigns only\", \"confidence\": 0.7, \"reason\": \"The system aggregated both sides per campaign and LEFT JOINed revenue onto the CHF-spend campaigns, so attributed revenue from campaigns in the same channel without CHF spend is silently dropped; that is why google_ads ROAS falls from 0.11 to 0.08 while channels whose campaigns all had CHF spend match.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-level LEFT JOIN from spend dropped revenue of campaigns without Q4 CHF spend",
+    "confidence": 0.7,
+    "reason": "By aggregating both sides per campaign and driving the join from the CHF spend CTE, the system counted only attributed revenue of campaigns that had a Q4 CHF spend record, while gold sums all last-touch revenue of the channel; google_ads ROAS therefore falls to 0.08 versus 0.11 while the other two channels, whose campaigns all have CHF spend, match."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"campaign-level LEFT JOIN from spend dropped revenue of campaigns without Q4 CHF spend\", \"confidence\": 0.7, \"reason\": \"By aggregating both sides per campaign and driving the join from the CHF spend CTE, the system counted only attributed revenue of campaigns that had a Q4 CHF spend record, while gold sums all last-touch revenue of the channel; google_ads ROAS therefore falls to 0.08 versus 0.11 while the other two channels, whose campaigns all have CHF spend, match.\"}",
+   "usage": null
+  }
+ ]
+}

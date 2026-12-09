@@ -1,0 +1,22 @@
+{
+ "runs": 9,
+ "seeds": 777,
+ "columns": {
+  "mean": 10.6,
+  "median": 10,
+  "p10": 3,
+  "p90": 19,
+  "min": 0,
+  "max": 29
+ },
+ "metrics": {
+  "mean": 1.8,
+  "median": 1,
+  "p10": 0,
+  "p90": 4,
+  "min": 0,
+  "max": 8
+ },
+ "search_terms_mean": 4.8,
+ "lowest_listed_column_score": 0.45
+}

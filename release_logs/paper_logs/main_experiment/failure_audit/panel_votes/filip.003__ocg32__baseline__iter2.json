@@ -1,0 +1,74 @@
+{
+ "key": "filip.003__ocg32__baseline__iter2",
+ "qid": "filip.003",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "order-grain vs item-grain reading of 'non-returned orders'",
+    "confidence": 0.5,
+    "reason": "The question asks for revenue from 'non-cancelled, non-returned orders', and the system took that literally: order-level total_amount_net filtered by has_return = FALSE, whereas the gold re-reads it at line-item grain (sum of oi.revenue_net with oi.is_return = FALSE, keeping the non-returned lines of partially returned orders). That is a defensible alternative reading of the gold's own wording; WRONG_COLUMN (total_amount_net instead of summed revenue_net) would be the alternative if the item-grain reading is treated as settled."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"order-grain vs item-grain reading of 'non-returned orders'\", \"confidence\": 0.5, \"reason\": \"The question asks for revenue from 'non-cancelled, non-returned orders', and the system took that literally: order-level total_amount_net filtered by has_return = FALSE, whereas the gold re-reads it at line-item grain (sum of oi.revenue_net with oi.is_return = FALSE, keeping the non-returned lines of partially returned orders). That is a defensible alternative reading of the gold's own wording; WRONG_COLUMN (total_amount_net instead of summed revenue_net) would be the alternative if the item-grain reading is treated as settled.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "order-level has_return=FALSE instead of item-level is_return=FALSE",
+    "confidence": 0.5,
+    "reason": "The system measured revenue at order grain (SUM(g_orders.total_amount_net)) and excluded whole orders that contained any return, while gold sums item-level revenue_net for the non-returned lines; this lowers every member's 2025 revenue and drops LM-000221 out of the top 10 entirely."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"order-level has_return=FALSE instead of item-level is_return=FALSE\", \"confidence\": 0.5, \"reason\": \"The system measured revenue at order grain (SUM(g_orders.total_amount_net)) and excluded whole orders that contained any return, while gold sums item-level revenue_net for the non-returned lines; this lowers every member's 2025 revenue and drops LM-000221 out of the top 10 entirely.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "g_orders.total_amount_net with has_return instead of item-level g_order_items.revenue_net",
+    "confidence": 0.6,
+    "reason": "The system took 2025 revenue from the order-level net amount rather than summing g_order_items.revenue_net, which forced the return exclusion to order grain (has_return=FALSE drops whole orders instead of returned lines); every member's revenue comes out lower and the ranking shifts, with LM-000221 falling out of the top 10."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter2\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"g_orders.total_amount_net with has_return instead of item-level g_order_items.revenue_net\", \"confidence\": 0.6, \"reason\": \"The system took 2025 revenue from the order-level net amount rather than summing g_order_items.revenue_net, which forced the return exclusion to order grain (has_return=FALSE drops whole orders instead of returned lines); every member's revenue comes out lower and the ranking shifts, with LM-000221 falling out of the top 10.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "order-level has_return=FALSE instead of item-level is_return=FALSE",
+    "confidence": 0.55,
+    "reason": "The system dropped whole orders that contained any return (go.has_return=FALSE) and took order-grain go.total_amount_net rather than summing non-returned g_order_items.revenue_net, which lowers every member's 2025 revenue and drops LM-000221 out of the top 10. The question's phrase 'non-returned orders' makes the order-level reading arguable, but gold's line-item reading is the plainer one for a revenue sum."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"order-level has_return=FALSE instead of item-level is_return=FALSE\", \"confidence\": 0.55, \"reason\": \"The system dropped whole orders that contained any return (go.has_return=FALSE) and took order-grain go.total_amount_net rather than summing non-returned g_order_items.revenue_net, which lowers every member's 2025 revenue and drops LM-000221 out of the top 10. The question's phrase 'non-returned orders' makes the order-level reading arguable, but gold's line-item reading is the plainer one for a revenue sum.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "return exclusion at order grain (has_return=FALSE) instead of item grain, with order-level total_amount_net",
+    "confidence": 0.55,
+    "reason": "The revenue CTE dropped whole orders containing any return (go.has_return = FALSE) instead of excluding only return line items, lowering every member's revenue and pushing gold's #2 member LM-000221 out of the top 10; the same query uses goi.is_return = FALSE at item grain in its categories CTE, so the order-grain filter is an internal slip rather than a deliberate alternative reading."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"return exclusion at order grain (has_return=FALSE) instead of item grain, with order-level total_amount_net\", \"confidence\": 0.55, \"reason\": \"The revenue CTE dropped whole orders containing any return (go.has_return = FALSE) instead of excluding only return line items, lowering every member's revenue and pushing gold's #2 member LM-000221 out of the top 10; the same query uses goi.is_return = FALSE at item grain in its categories CTE, so the order-grain filter is an internal slip rather than a deliberate alternative reading.\"}",
+   "usage": null
+  }
+ ]
+}

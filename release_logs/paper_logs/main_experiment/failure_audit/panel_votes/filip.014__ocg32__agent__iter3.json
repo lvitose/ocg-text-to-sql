@@ -1,0 +1,74 @@
+{
+ "key": "filip.014__ocg32__agent__iter3",
+ "qid": "filip.014",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id instead of sku (fan-out over variants)",
+    "confidence": 0.9,
+    "reason": "The question says to look up the category of the specific reviewed product, and gold joins product_reviews.sku = g_products.sku; joining on group_id instead multiplies every review across all SKU variants of its product group, which reweights all seven category averages."
+   },
+   "raw": "{\"key\": \"filip.014__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews.group_id instead of sku (fan-out over variants)\", \"confidence\": 0.9, \"reason\": \"The question says to look up the category of the specific reviewed product, and gold joins product_reviews.sku = g_products.sku; joining on group_id instead multiplies every review across all SKU variants of its product group, which reweights all seven category averages.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined on group_id instead of sku, fanning reviews out over variants",
+    "confidence": 0.75,
+    "reason": "The question says each review is about one specific product, and the gold joins product_reviews.sku to g_products.sku; joining on group_id instead multiplies each review across every variant in the group, re-weighting all seven category averages."
+   },
+   "raw": "{\"key\": \"filip.014__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined on group_id instead of sku, fanning reviews out over variants\", \"confidence\": 0.75, \"reason\": \"The question says each review is about one specific product, and the gold joins product_reviews.sku to g_products.sku; joining on group_id instead multiplies each review across every variant in the group, re-weighting all seven category averages.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku -> variant fan-out",
+    "confidence": 0.7,
+    "reason": "Each review is about one specific SKU, but the system joined on group_id, so every review fanned out across all variants of the product group and re-weighted the category averages (3.72/3.71/... vs 3.77/3.73/...). WRONG_COLUMN is a defensible alternative since product_reviews.sku was visible in the seed with an explicit description, but the taxonomy names one-to-many fan-out under LOGIC_JOIN."
+   },
+   "raw": "{\"key\": \"filip.014__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku -> variant fan-out\", \"confidence\": 0.7, \"reason\": \"Each review is about one specific SKU, but the system joined on group_id, so every review fanned out across all variants of the product group and re-weighted the category averages (3.72/3.71/... vs 3.77/3.73/...). WRONG_COLUMN is a defensible alternative since product_reviews.sku was visible in the seed with an explicit description, but the taxonomy names one-to-many fan-out under LOGIC_JOIN.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined on group_id instead of sku, fan-out over variants",
+    "confidence": 0.8,
+    "reason": "The question says to take the category of the specific reviewed product and gold joins product_reviews.sku = g_products.sku, but the system joined on group_id, fanning each review out over every variant of the group and shifting all averages (3.72 vs 3.77 for Electronics). The sku key was visible in the seed, so the wrong-key join, not column visibility, is the defect."
+   },
+   "raw": "{\"key\": \"filip.014__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined on group_id instead of sku, fan-out over variants\", \"confidence\": 0.8, \"reason\": \"The question says to take the category of the specific reviewed product and gold joins product_reviews.sku = g_products.sku, but the system joined on group_id, fanning each review out over every variant of the group and shifting all averages (3.72 vs 3.77 for Electronics). The sku key was visible in the seed, so the wrong-key join, not column visibility, is the defect.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.88,
+    "reason": "The question states each review is about one specific product, and gold joins product_reviews.sku = g_products.sku; the system joined on group_id, which fans each review out across every SKU variant of the group and reweights the per-category averages (3.72/3.71/... vs 3.77/3.73/...)."
+   },
+   "raw": "{\"key\": \"filip.014__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku\", \"confidence\": 0.88, \"reason\": \"The question states each review is about one specific product, and gold joins product_reviews.sku = g_products.sku; the system joined on group_id, which fans each review out across every SKU variant of the group and reweights the per-category averages (3.72/3.71/... vs 3.77/3.73/...).\"}",
+   "usage": null
+  }
+ ]
+}

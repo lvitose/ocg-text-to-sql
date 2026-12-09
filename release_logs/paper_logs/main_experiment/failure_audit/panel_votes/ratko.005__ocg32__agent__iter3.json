@@ -1,0 +1,74 @@
+{
+ "key": "ratko.005__ocg32__agent__iter3",
+ "qid": "ratko.005",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra gop.store <> 'online' exclusion",
+    "confidence": 0.88,
+    "reason": "The system added a filter excluding the 'online' store, so the largest store row (1222 orders, 745.35) is missing; the four physical-store rows match gold exactly, confirming the spurious predicate is the only defect."
+   },
+   "raw": "{\"key\": \"ratko.005__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra gop.store <> 'online' exclusion\", \"confidence\": 0.88, \"reason\": \"The system added a filter excluding the 'online' store, so the largest store row (1222 orders, 745.35) is missing; the four physical-store rows match gold exactly, confirming the spurious predicate is the only defect.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra store <> 'online' exclusion",
+    "confidence": 0.9,
+    "reason": "The system added gop.store <> 'online', dropping the online store row that the gold returns first (1222 orders, 745.35); the four physical-store rows it does return match the gold exactly, so the extra filter is the sole cause."
+   },
+   "raw": "{\"key\": \"ratko.005__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra store <> 'online' exclusion\", \"confidence\": 0.9, \"reason\": \"The system added gop.store <> 'online', dropping the online store row that the gold returns first (1222 orders, 745.35); the four physical-store rows it does return match the gold exactly, so the extra filter is the sole cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra filter store <> 'online' dropped the online row",
+    "confidence": 0.8,
+    "reason": "The four physical stores match gold exactly, but the system added gop.store <> 'online', dropping the 'online' row (1222 orders, 745.35) that the question's 'for each store where customers placed non-cancelled orders' includes. Reading 'store' as physical-only is the rejected alternative; the column's own values treat 'online' as a store."
+   },
+   "raw": "{\"key\": \"ratko.005__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra filter store <> 'online' dropped the online row\", \"confidence\": 0.8, \"reason\": \"The four physical stores match gold exactly, but the system added gop.store <> 'online', dropping the 'online' row (1222 orders, 745.35) that the question's 'for each store where customers placed non-cancelled orders' includes. Reading 'store' as physical-only is the rejected alternative; the column's own values treat 'online' as a store.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra store <> 'online' predicate",
+    "confidence": 0.9,
+    "reason": "The four physical-store rows match gold exactly, but the system added gop.store <> 'online', dropping the online row (1222 orders, 745.35) that the question includes. It had surfaced g_order_properties.store itself via search_schema and find_join_path, so the column was visible and only the spurious filter is at fault."
+   },
+   "raw": "{\"key\": \"ratko.005__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra store <> 'online' predicate\", \"confidence\": 0.9, \"reason\": \"The four physical-store rows match gold exactly, but the system added gop.store <> 'online', dropping the online row (1222 orders, 745.35) that the question includes. It had surfaced g_order_properties.store itself via search_schema and find_join_path, so the column was visible and only the spurious filter is at fault.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra store <> 'online' exclusion",
+    "confidence": 0.92,
+    "reason": "The four physical-store rows match gold exactly, but the system added gop.store <> 'online', dropping the 'online' store row (1222 orders, 745.35) that the question never excludes."
+   },
+   "raw": "{\"key\": \"ratko.005__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra store <> 'online' exclusion\", \"confidence\": 0.92, \"reason\": \"The four physical-store rows match gold exactly, but the system added gop.store <> 'online', dropping the 'online' store row (1222 orders, 745.35) that the question never excludes.\"}",
+   "usage": null
+  }
+ ]
+}

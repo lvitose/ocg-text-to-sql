@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.013__ocg32__agent__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error on return quantities",
+    "confidence": 0.8,
+    "reason": "Return line items store product_quantity as a negative number (gold negates it with -oi.product_quantity), but the system summed it raw, so every return rate came out negative (-7.93, -8.66, ...) and the top-10 ranking inverted. A secondary deviation is the extra go.is_cancelled = FALSE filter taken from the seed's return_rate metric, but the sign flip alone breaks the answer."
+  },
+  {
+    "key": "filip.027__ocg32__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.75,
+    "reason": "Gold divides converted sessions by sessions that had had_view = 1, while the system's all_sessions CTE counts every 2025 session regardless of whether it contained a view_item, inflating the denominator and depressing every rate (13.71 vs 16.96 etc.). The numerator and grouping are otherwise identical."
+  },
+  {
+    "key": "luka.002__ocg32__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal p90 values",
+    "confidence": 0.7,
+    "reason": "MEDIAN/DATE_DIFF vs PERCENTILE_CONT/JULIAN produce exactly the same five carriers with identical p50 and p90 values; the only difference is that FedEx and UPS (both p90 = 0.0, p50 = -2.0) come back in the opposite order, which neither query's ORDER BY determines. The mismatch is an artefact of positional comparison over tied rows, not a different answer."
+  },
+  {
+    "key": "luka.008__ocg32__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN kept lead-less opportunities, adding a NULL-industry group",
+    "confidence": 0.7,
+    "reason": "Gold INNER JOINs crm_leads on lead_id and filters cl.industry IS NOT NULL; the system LEFT JOINed (on converted_opportunity_id) and kept opportunities with no lead, producing a 9th, NULL-industry group that shifts the positional comparison even though all eight real industries have identical counts and win rates."
+  },
+  {
+    "key": "luka.013__ocg32__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order (rate before count)",
+    "confidence": 0.85,
+    "reason": "All three values are identical to gold (219 orders, 0.5479 on-time rate, 11.0 median lead time); the system only emitted the rate before the count, which is in fact the order the question phrases them in, and the comparator's pinned column order scored it 1/3. The SQL is functionally equivalent."
+  },
+  {
+    "key": "luka.027__ocg32__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 filter applied to touchpoint_date instead of order_date",
+    "confidence": 0.7,
+    "reason": "Spend matches gold exactly; only attributed revenue differs because the system scoped the revenue CTE with EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 while gold scopes it by the order's own order_date, so touchpoints and orders straddling the year boundary are counted differently (115843.31 vs 117078.64). Everything else — join path, attribution_weight, is_cancelled filter, ordering — matches."
+  },
+  {
+    "key": "marko.011__ocg32__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal headcount changes",
+    "confidence": 0.6,
+    "reason": "All five visible rows match gold exactly on headcount, change, growth rate and projection, and the rows differ only where the change value ties (sales and engineering both +2), which ORDER BY absolute_change DESC leaves undetermined in both queries; the 4/8 verdict implies two further swapped positions among the unseen rows, consistent with a second tie pair. The three seed-missing employees columns were surfaced by the agent's get_table_columns call and used correctly."
+  },
+  {
+    "key": "marko.015__ocg32__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "NTILE tie assignment at the Q1/Q2 boundary",
+    "confidence": 0.65,
+    "reason": "The system's query is functionally the same as gold (same NTILE(4) ordering, same non-cancelled order count, same 90 members and identical min/max points per quartile); because many members tie at 0 lifetime points across the Q1/Q2 boundary, NTILE splits the tied members differently and only the two boundary quartiles' averages move (1.03/2.06 vs 1.07/2.02). Gold itself is not deterministic here."
+  },
+  {
+    "key": "ratko.021__ocg32__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: attributions not de-duplicated to one row per order",
+    "confidence": 0.9,
+    "reason": "Gold joins a DISTINCT order_id list from campaign_attributions, while the system LEFT JOINed the raw table, so an order with several touchpoints is counted once per touchpoint — the attributed count inflates from 68 to 114 and the attributed average order value is skewed (593.51 vs 586.79). The non-attributed average and the DISTINCT customer count are unaffected, confirming the fan-out."
+  },
+  {
+    "key": "ratko.030__ocg32__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: duplicated attribution rows multiplied the window revenue",
+    "confidence": 0.85,
+    "reason": "campaign_attributions was LEFT JOINed without de-duplicating to one row per order, so each attributed customer appears once per touchpoint in cohort_assignment and their 366-day orders are summed that many times — the attributed cohort's average and total revenue inflate (974.57/38008.14 vs 599.14/23366.40) while the cohort sizes (39/61) and the whole non_attributed row match gold exactly."
+  },
+  {
+    "key": "filip.001__ocg32__agent__iter2",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net never surfaced; agent fell back to revenue_gross",
+    "confidence": 0.75,
+    "reason": "The seed contains no g_order_items columns at all and the agent's only listing call used only_keys = true, so revenue_net was never exposed; after its guess 'net_revenue_gross' failed, the post_check hint steered it to revenue_gross, inflating every warehouse's revenue (734254.53 vs 684805.22). Shift count, worker count and average items picked all match gold exactly, isolating the missing column as the sole cause."
+  },
+  {
+    "key": "filip.003__ocg32__agent__iter2",
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level products_revenue_net instead of line-item revenue_net",
+    "confidence": 0.6,
+    "reason": "The agent had g_order_items in view (it used the table for the category count) but took revenue from g_orders.products_revenue_net, which nets returns out and omits non-product lines, instead of summing g_order_items.revenue_net over non-return lines as gold does; the slightly different revenues (22863.53 vs 22895.34) reshuffle the top-10 composite ranking so only 2/10 rows match."
+  },
+  {
+    "key": "filip.006__ocg32__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "cohort size counted after INNER JOIN to orders; LEFT JOIN to spend added a 12th month",
+    "confidence": 0.65,
+    "reason": "Gold takes the cohort size straight from g_customer_analytics, but the system derived it from a CTE already INNER JOINed to non-cancelled 2025 orders, dropping customers with no qualifying order (Feb 58 vs 59, May 41 vs 43) and hence distorting CAC; its LEFT JOIN to the CHF spend CTE also keeps a month gold's INNER JOIN drops, giving 12 rows instead of 11."
+  },
+  {
+    "key": "filip.008__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "wide single row instead of four labelled rows",
+    "confidence": 0.75,
+    "reason": "All four conversion rates are exactly gold's (88.40, 90.27, 86.72, 82.95, with only single-precision ::FLOAT display noise), but the system pivoted them into one row of four columns while gold returns four labelled rows, which the row-wise comparator scores 0/1. Counting direct from->to transitions produces identical values to gold's ever-reached logic on this data, and the question never fixes the row layout."
+  },
+  {
+    "key": "filip.012__ocg32__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.85,
+    "reason": "Gold computes (JULIAN(resolved_at) - JULIAN(detected_at)) * 24 as a fractional number of hours, while DATE_DIFF('hour', ...) counts whole hour boundaries and discards the minutes, so with only four incidents the median and mean shift (2.5/3.5 vs 2.6/3.4). The filters and the incident count (4) are correct."
+  }
+]

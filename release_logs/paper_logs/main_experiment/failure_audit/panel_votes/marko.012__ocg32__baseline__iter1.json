@@ -1,0 +1,74 @@
+{
+ "key": "marko.012__ocg32__baseline__iter1",
+ "qid": "marko.012",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 window applied to ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.75,
+    "reason": "Spend per audience matches the gold exactly, so the only deviation is the margin CTE, which restricts the year on the attribution touchpoint date rather than on the order date as the question requires. That pulls in/drops orders at the year boundary and shifts every attributed-margin and profit value."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 window applied to ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.75, \"reason\": \"Spend per audience matches the gold exactly, so the only deviation is the margin CTE, which restricts the year on the attribution touchpoint date rather than on the order date as the question requires. That pulls in/drops orders at the year boundary and shifts every attributed-margin and profit value.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 year filter applied to touchpoint_date instead of order_date",
+    "confidence": 0.7,
+    "reason": "Spend matches gold exactly; only the attributed margin differs because the system restricted attributions by EXTRACT(YEAR FROM ca.touchpoint_date)=2025 while the question and gold scope the margin by the order's own date (o.order_date in 2025)."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 year filter applied to touchpoint_date instead of order_date\", \"confidence\": 0.7, \"reason\": \"Spend matches gold exactly; only the attributed margin differs because the system restricted attributions by EXTRACT(YEAR FROM ca.touchpoint_date)=2025 while the question and gold scope the margin by the order's own date (o.order_date in 2025).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window keyed on campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.7,
+    "reason": "Spend matches gold exactly for every audience, so the only divergence is the attributed margin: the system restricted 2025 with EXTRACT(YEAR FROM ca.touchpoint_date) instead of the order's own order_date, pulling a different set of order-touchpoint pairs into the margin sum."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 window keyed on campaign_attributions.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.7, \"reason\": \"Spend matches gold exactly for every audience, so the only divergence is the attributed margin: the system restricted 2025 with EXTRACT(YEAR FROM ca.touchpoint_date) instead of the order's own order_date, pulling a different set of order-touchpoint pairs into the margin sum.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 filter on touchpoint_date instead of order_date",
+    "confidence": 0.6,
+    "reason": "Spend column matches gold exactly; only the attributed margin differs because the system scoped 2025 by ca.touchpoint_date while the question (and gold) scope it by the order's order_date. The right date column was visible in the full-schema dump, so the system picked the wrong one."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 filter on touchpoint_date instead of order_date\", \"confidence\": 0.6, \"reason\": \"Spend column matches gold exactly; only the attributed margin differs because the system scoped 2025 by ca.touchpoint_date while the question (and gold) scope it by the order's order_date. The right date column was visible in the full-schema dump, so the system picked the wrong one.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year scope applied to ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.75,
+    "reason": "Spend totals match gold exactly; only the attributed margin differs because the system restricted the 2025 window with EXTRACT(YEAR FROM ca.touchpoint_date) while the question (and gold) scope the margin by the order's order_date."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year scope applied to ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.75, \"reason\": \"Spend totals match gold exactly; only the attributed margin differs because the system restricted the 2025 window with EXTRACT(YEAR FROM ca.touchpoint_date) while the question (and gold) scope the margin by the order's order_date.\"}",
+   "usage": null
+  }
+ ]
+}

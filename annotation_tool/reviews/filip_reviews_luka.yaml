@@ -1,0 +1,401 @@
+- question_id: luka.001
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.002
+  reviewer: filip
+  author: luka
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    "Order by P90 delay descending" — when two carriers tie on P90 delay there is no rule for the resulting row order, so the answer flips between equally valid orderings.
+  alternative_sql: null
+  comment: |
+    Add a secondary sort to break ties — for example "order by P90 delay descending, breaking ties on P90 by carrier name alphabetically ascending".
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.003
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.004
+  reviewer: filip
+  author: luka
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    The question asks for the top 10 brands by top-SKU share, ordered most-concentrated to least, but it does not say how to break ties. When two or more brands have identical concentration shares, the choice of which one wins the 10th slot — and the order among ties — is undefined.
+  alternative_sql: null
+  comment: |
+    Add a tie-break rule: when two brands tie on top-SKU share, prefer the brand with higher total net revenue; if still tied, break alphabetically by brand name ascending.
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.005
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: |
+    The question is singular ("Which product has the highest…") and the tie-break rule is well-specified. Reads as a single-row answer.
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.006
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.007
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.008
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.009
+  reviewer: filip
+  author: luka
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    The question asks for "one row per tier plus an OVERALL row covering both tiers together" but never says where the OVERALL row should appear — whether it should be the first row, the last row, or simply mixed into the alphabetical order of the tier names (where it lands between "gold" and "platinum").
+  alternative_sql: null
+  comment: |
+    Pin the OVERALL row's position explicitly — e.g. "list the per-tier rows first in alphabetical order, then the OVERALL row at the bottom" (or vice versa).
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.010
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.011
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.012
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.013
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.014
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.015
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.016
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.017
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.018
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: |
+    The "more than 90 days ago" cutoff is explicitly pinned with an absolute date ("i.e. earlier than February 2, 2026") so the boundary semantics are unambiguous.
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.019
+  reviewer: filip
+  author: luka
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    Two small issues. (1) There is a typo in the question — "gross magin" should be "gross margin". (2) "Milano Fashion" appears as both a supplier name and a product brand in the catalogue; the question doesn't say which one it refers to. 
+  alternative_sql: null
+  comment: |
+    Fix the typo issues.
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.020
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.021
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.022
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.023
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.024
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.025
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.026
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.027
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.028
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.029
+  reviewer: filip
+  author: luka
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    "The average number of days the opportunity has spent in the pipeline" is clear for currently open opportunities, but the question groups results across all stages — including closed_won and closed_lost — where "days spent in the pipeline" naturally reads as "days from creation to close". The two readings (still-open vs lifetime-to-close) yield different averages. The treatment of soft-deleted opportunities (is_deleted = TRUE rows) is also not specified.
+  alternative_sql: null
+  comment: |
+    Pin both: state that "days in the pipeline" is measured from creation to close for closed opportunities and from creation to the as-of date for still-open ones, and explicitly say whether is_deleted = TRUE rows should be included or excluded.
+  reviewed_at: '2026-05-19T14:00:00'
+
+- question_id: luka.030
+  reviewer: filip
+  author: luka
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T14:00:00'

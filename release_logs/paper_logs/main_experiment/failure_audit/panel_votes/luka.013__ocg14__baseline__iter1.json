@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg14__baseline__iter1",
+ "qid": "luka.013",
+ "tier": 14,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order artefact",
+    "confidence": 0.92,
+    "reason": "All three values are exactly right (0.5479, 219, 11.0); the sole difference is that the system returned the rate first and the count second, following the question's own phrasing, while the ordered comparator expects gold's column order."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order artefact\", \"confidence\": 0.92, \"reason\": \"All three values are exactly right (0.5479, 219, 11.0); the sole difference is that the system returned the rate first and the count second, following the question's own phrasing, while the ordered comparator expects gold's column order.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order only",
+    "confidence": 0.93,
+    "reason": "Every value matches gold exactly (0.5479, 219, 11.0); only the output column order differs (rate before count), which the positional comparator scores as 1/3."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order only\", \"confidence\": 0.93, \"reason\": \"Every value matches gold exactly (0.5479, 219, 11.0); only the output column order differs (rate before count), which the positional comparator scores as 1/3.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs from gold",
+    "confidence": 0.9,
+    "reason": "The query is functionally identical to gold and returns exactly 0.5479 / 219 / 11.0; it fails only positional column comparison because the rate is placed before the count, following the question's wording rather than the gold's column order."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs from gold\", \"confidence\": 0.9, \"reason\": \"The query is functionally identical to gold and returns exactly 0.5479 / 219 / 11.0; it fails only positional column comparison because the rate is placed before the count, following the question's wording rather than the gold's column order.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order only",
+    "confidence": 0.9,
+    "reason": "The query is functionally identical to gold and returns exactly the same three values (0.5479, 219, 11.0); only the order of the count and rate columns differs from gold's. The 1/3 verdict comes from positional comparison, not from a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order only\", \"confidence\": 0.9, \"reason\": \"The query is functionally identical to gold and returns exactly the same three values (0.5479, 219, 11.0); only the order of the count and rate columns differs from gold's. The 1/3 verdict comes from positional comparison, not from a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order only",
+    "confidence": 0.93,
+    "reason": "The system returns exactly the gold values (0.5479, 219, 11.0) but places the rate in the first position and the count in the second, and the comparator matches columns positionally. The query is otherwise equivalent to the gold."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order only\", \"confidence\": 0.93, \"reason\": \"The system returns exactly the gold values (0.5479, 219, 11.0) but places the rate in the first position and the count in the second, and the comparator matches columns positionally. The query is otherwise equivalent to the gold.\"}",
+   "usage": null
+  }
+ ]
+}

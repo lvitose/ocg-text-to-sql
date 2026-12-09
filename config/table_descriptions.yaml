@@ -1,0 +1,763 @@
+# =============================================================================
+# Table & Column Descriptions for Text-to-SQL Benchmark
+# =============================================================================
+# Single source of truth for all table and column documentation.
+# Used by generate_documentation_catalogs.py to build D0-D3 JSON catalogs.
+#
+# Guidelines:
+#   - Describe WHAT the column contains, not WHERE it joins (joins go in level3)
+#   - Same column across tables should have the same or very similar description
+#   - List allowed values where helpful, but not data distribution percentages
+#   - No PK/FK annotations here (that goes in level3_additional_info.yaml)
+#
+# Structure:
+#   <table_name>:
+#     description: "Table-level description"
+#     columns:
+#       <column_name>: "Column description"
+# =============================================================================
+
+# =============================================================================
+# ORDER ANALYTICS — Core Tables
+# =============================================================================
+
+g_orders:
+  description: "Order-level summary with totals, quantities, returns, cancellations, and vouchers. One row per order."
+  columns:
+    order_id: "Unique identifier for the order"
+    external_order_id: "Original external order ID from the source system, used for behavioral data joins. May differ from order_id depending on account configuration"
+    order_date: "Date when the order was placed"
+    persona_id: "Canonical persona identifier inherited from item-level order records. A single customer can have multiple persona_ids"
+    customer_id: "Unified customer identifier (email-based) that represents a single customer across all interactions"
+    total_amount: "Total order amount gross including tax, calculated as the sum of all line item revenue_gross values (products, vouchers, shipping)"
+    total_amount_net: "Total order amount net excluding tax, calculated as the sum of all line item revenue_net values"
+    total_margin_gross: "Total gross margin for the order, calculated as the sum of all line item margin_gross values"
+    total_margin_net: "Total net margin for the order, calculated as the sum of all line item margin_net values"
+    distinct_products_original: "Number of distinct product SKUs originally ordered before any returns"
+    distinct_products_returned: "Number of distinct product SKUs that were fully returned (net quantity = 0 after returns)"
+    distinct_products_final: "Number of distinct product SKUs remaining after returns (net quantity > 0)"
+    total_quantity: "Net quantity of products after accounting for returns (initially ordered minus returned)"
+    quantity_initially_ordered: "Total quantity of products initially ordered before any returns were processed"
+    quantity_returned: "Total quantity of products returned as a positive number"
+    has_voucher: "TRUE if the order has at least one voucher or discount applied"
+    has_return: "TRUE if the order contains any return line items (negative quantity or price)"
+    last_return_date: "Date of the most recent return processed for this order. NULL if no returns exist"
+    return_type: "Classification of the return status: 'full' (all products returned), 'partial' (some products returned), 'return_only' (contains only return lines with no matching original order), 'none' (no returns)"
+    return_rate: "Ratio of returned quantity to originally ordered quantity, expressed as a decimal between 0.0 and 1.0. NULL if no products were originally ordered"
+    is_cancelled: "TRUE if the order was cancelled. FALSE for accounts without cancellation tracking"
+    cancel_reason: "Reason for cancellation from the source system, such as 'CUSTOMER', 'INVENTORY', 'PAYMENT', 'FRAUD', or 'OTHER'. NULL if the order was not cancelled"
+    voucher_count: "Number of vouchers or discount codes applied to the order"
+    shipping_cost_gross: "Gross shipping cost charged to the customer including tax"
+    shipping_cost_net: "Net shipping cost excluding tax"
+    products_revenue_gross: "Total gross revenue from product line items only (excludes vouchers and shipping)"
+    products_revenue_net: "Total net revenue from product line items only (excludes vouchers and shipping)"
+    products_margin_gross: "Total gross margin from product line items only"
+    products_margin_net: "Total net margin from product line items only"
+    vouchers_revenue_gross: "Total gross value of vouchers applied to the order. Typically negative as vouchers reduce the order total"
+    vouchers_revenue_net: "Total net value of vouchers applied to the order"
+    nth_order: "Sequential order number for this customer across all their orders, including cancelled ones. 1 is their first order, 2 is their second, and so on. Cancelled orders still occupy a position in the sequence"
+    creation_tm: "Technical timestamp used for incremental data processing"
+
+g_order_items:
+  description: "Order line items including products, vouchers, shipping costs, and returns. One row per line item per order. Multiple item types can exist within a single order."
+  columns:
+    order_id: "Unique identifier for the order this line item belongs to"
+    external_order_id: "Original external order ID from the source system, used for behavioral data joins"
+    line_item_number: "Sequential line item number within the order (1, 2, 3...). Together with order_id forms a composite unique identifier"
+    line_item_id: "Descriptive line item ID encoding the type and sequence. Format: {sequence}{type_suffix}{return_flag}. Type suffixes: s=shipping, v=voucher, f=fee, p=product. Suffix 'r' indicates a return. Examples: 1s (first shipping), 2v (second voucher), 3pr (third product return)"
+    order_date: "Date when the order was placed"
+    order_year: "Year extracted from the order date as a string (e.g., '2025')"
+    order_month: "Month extracted from the order date as a zero-padded string (e.g., '01', '02', ..., '12')"
+    order_datetime: "Full timestamp when the order was placed, including time of day"
+    original_date: "Date used for revenue attribution. For regular items this equals the order date; for returns this is the date the return was processed"
+    persona_id: "Canonical persona identifier for the customer who placed the order"
+    customer_id: "Unified customer identifier (email-based) that represents a single customer across all interactions"
+    item_type: "Type of line item: 'product' (purchased items), 'voucher' (discounts/coupons), 'additional_fee' (extra charges), or 'shipping_cost' (delivery fee)"
+    item_id: "Identifier for the specific item within its type, such as a product ID, voucher code, or order ID for shipping"
+    item_description: "Human-readable description of the line item, such as the product name or voucher description"
+    product_sku: "Stock Keeping Unit of the product. NULL for non-product line items (vouchers, shipping, fees)"
+    product_unit_sales_price_gross: "Gross price per unit that the customer actually paid including tax. Always a positive value even for returns — use product_quantity sign for direction. NULL for non-product items"
+    product_unit_list_price_gross: "Original catalog price per unit before any discounts, including tax. Always positive. NULL for non-product items"
+    product_total_list_price_gross: "Total original catalog price for all units in this line (unit list price times quantity). Negative for return lines. NULL for non-product items"
+    product_unit_discount_value: "Discount amount per unit, calculated as list_price minus sales_price. Always zero or positive. NULL for non-product items"
+    product_quantity: "Number of units in this line item. Positive for purchases, negative for returns. NULL for non-product items"
+    is_return: "TRUE if this line item represents a return or refund of a previously purchased item"
+    revenue_gross: "Gross revenue contribution of this line item including tax. Positive for purchases and shipping, negative for returns and vouchers"
+    revenue_net: "Net revenue contribution of this line item excluding tax"
+    margin_gross: "Gross profit margin for this line item. NULL for vouchers and fee line items"
+    margin_net: "Net profit margin for this line item. NULL for vouchers and fee line items"
+    voucher_source: "Origin of the voucher discount: 'explicit' (customer-applied promo code), 'implicit' (system-calculated automatic discount), or NULL for non-voucher items"
+    order_sys_cd: "Order channel or system code identifying the sales channel, such as 'ECM' for e-commerce, 'ERP' for enterprise system, or 'Mobile App'"
+    data_source_system: "Source system that originated this record, such as 'magento', 'erp', 'shopify', or 'custom'"
+    string_attributes: "Array of additional string attributes from the source system in structured format"
+    creation_tm: "Technical timestamp used for incremental data processing"
+
+g_order_properties:
+  description: "Order-level attributes and properties. One row per order containing payment, shipping, language, currency, and store information."
+  columns:
+    order_id: "Unique identifier for the order"
+    external_order_id: "Original external order ID from the source system"
+    order_date: "Date when the order was placed"
+    store: "Store or sales channel where the order was placed, such as 'online', 'store_zurich', 'store_bern', 'store_basel', or 'store_geneva'"
+    payment_method: "Payment method used for the order, such as 'credit_card', 'paypal', 'invoice', 'sofort', 'apple_pay', or 'google_pay'"
+    shipping_method: "Shipping method selected for the order: 'standard' (3-5 days), 'express' (1-2 days), 'overnight' (next day), or 'pickup' (in-store collection)"
+    shipping_description: "Human-readable description of the selected shipping method with estimated delivery timeframe"
+    language: "Language code of the order, indicating the customer's language preference: 'en', 'de', 'fr', or 'it'"
+    currency_code: "Currency in which the order was placed: 'CHF', 'EUR', or 'USD'"
+    order_sys_cd: "Order channel or system code identifying the sales channel, such as 'ECM', 'ERP', or 'Mobile App'"
+
+# =============================================================================
+# PRODUCT CATALOG
+# =============================================================================
+
+g_products:
+  description: "Product catalog with pricing, categories, stock levels, and lifetime performance metrics. One row per product SKU."
+  columns:
+    sku: "Stock Keeping Unit — unique product variant code that identifies a specific purchasable item"
+    product_id: "Internal product identifier from the product catalog system"
+    group_id: "Product group identifier that groups product variants together (e.g., same shirt in different sizes). Standalone products without variants have their own unique group_id"
+    title: "Product display name as shown to the customer"
+    brand: "Product brand or manufacturer name"
+    stock: "Current inventory stock level (number of units available)"
+    current_price: "Current catalog list price of the product. This is the present-day price, not the historical price at which it was ordered"
+    current_discount_price: "Current catalog sale/discount price. NULL if the product is not currently on sale. Not a historical order price"
+    link: "Relative URL path to the product detail page"
+    is_active: "Product availability status: 1 if the product is enabled and available, 0 if disabled or delisted"
+    color: "Product color. NULL for products where color is not applicable"
+    top_category_id: "Identifier for the broadest product category level"
+    medium_category_id: "Identifier for the mid-level product category"
+    sub_category_id: "Identifier for the most specific product sub-category"
+    top_category_label: "Human-readable name of the broad product category, such as 'Electronics', 'Clothing', 'Home & Garden', 'Sports & Outdoors', 'Books & Media', 'Health & Beauty', 'Toys & Games'"
+    medium_category_label: "Human-readable name of the mid-level category within the top category (e.g., 'Laptops' under 'Electronics', 'Men' under 'Clothing')"
+    sub_category_label: "Human-readable name of the most specific sub-category (e.g., 'Gaming Laptops', 'T-Shirts', 'Headphones')"
+    supplier_id: "Identifier of the supplier that provides this product"
+    total_orders_count: "Total number of distinct orders that contain this product SKU across all time"
+    total_quantity_ordered: "Cumulative number of units ordered across all orders, excluding returns"
+    total_quantity_returned: "Cumulative number of units returned across all orders, expressed as a positive number"
+    return_rate: "Proportion of ordered units that were returned, expressed as a decimal between 0.0 and 1.0. NULL if the product has never been ordered"
+    first_order_date: "Date of the earliest order that included this product"
+    last_order_date: "Date of the most recent order that included this product"
+    days_since_last_order: "Number of days between the most recent order and the reference date. NULL if never ordered"
+    total_revenue_gross: "Cumulative gross revenue generated by this product across all orders, including tax"
+    total_revenue_net: "Cumulative net revenue generated by this product across all orders, excluding tax"
+    total_margin_gross: "Cumulative gross margin generated by this product across all orders"
+    total_margin_net: "Cumulative net margin generated by this product across all orders"
+    margin_rate: "Average margin rate calculated as total_margin_gross divided by total_revenue_gross. NULL if the product has no revenue"
+    unique_customers_count: "Number of distinct customers who have ordered this product at least once"
+    avg_quantity_per_order: "Average number of units of this product per order"
+    is_active_last_30_days: "1 if the product was ordered at least once in the last 30 days, 0 otherwise"
+    is_active_last_90_days: "1 if the product was ordered at least once in the last 90 days, 0 otherwise"
+    is_active_last_365_days: "1 if the product was ordered at least once in the last 365 days, 0 otherwise"
+    avg_order_price: "Average unit price at which this product was sold historically, excluding returns"
+    min_order_price: "Lowest unit price at which this product was sold historically"
+    max_order_price: "Highest unit price at which this product was sold historically"
+
+product_property_optimized:
+  description: "Product attributes stored in a key-value format. Each product has multiple rows, one per property (e.g., size, material, weight). Useful for filtering and faceted search."
+  columns:
+    product_id: "Internal product identifier that this property belongs to"
+    property_name: "Name of the product attribute, such as 'size', 'material', or 'weight'"
+    property_value: "Value of the product attribute, such as 'XL', 'Cotton', '500g', or '42' (shoe size)"
+    property_ts: "Timestamp when this property was created or last updated"
+    creation_tm: "Technical timestamp used for incremental data processing"
+    client_id: "Client or tenant identifier for multi-tenant environments"
+    src_sys_id: "Source system identifier indicating where the property data originated"
+    group_id: "Product group identifier that groups related product variants together"
+    pg_products: "Number of products in the same product group that share this property value"
+
+# =============================================================================
+# CUSTOMER ANALYTICS
+# =============================================================================
+
+g_customer_analytics:
+  description: "Customer profile combining demographics, contact information, and lifetime purchase metrics. One row per customer."
+  columns:
+    customer_id: "Unified customer identifier (email-based) that represents a single customer across all interactions"
+    subscriber_id: "Subscriber or account ID from the registration system. NULL for guest customers"
+    primary_persona_id: "Primary canonical persona identifier used to link behavioral data to this customer"
+    email: "Primary email address of the customer"
+    emails: "Array of all email addresses associated with this customer"
+    customer_source: "How the customer was acquired: 'registered' (created an account), 'guest' (checked out without registering), or 'erp' (imported from enterprise system)"
+    firstname: "Customer's first name"
+    lastname: "Customer's last name"
+    salutation: "Customer's salutation or title (e.g., 'Herr', 'Frau')"
+    gender: "Customer's gender: 'M' (male), 'F' (female), or 'O' (other)"
+    date_of_birth: "Customer's date of birth"
+    account_creation: "Date when the customer account was created"
+    language: "Customer's preferred language, derived from the language most frequently used in their orders: 'en', 'de', 'fr', or 'it'"
+    phone: "Customer's landline phone number"
+    mobile_phone: "Customer's mobile phone number"
+    verified_mobile_phone: "Mobile phone number validated and normalized to E.164 international format. NULL if the number could not be verified"
+    customer_card: "Customer loyalty card or membership card identifier"
+    address: "Customer's street address"
+    city: "Customer's city of residence"
+    zipcode: "Customer's postal or ZIP code"
+    countryiso: "Customer's country as an ISO code, such as 'CH' (Switzerland), 'DE' (Germany), 'US' (United States), or 'GB' (United Kingdom)"
+    latitude: "Geographic latitude of the customer's location, derived from their postal code"
+    longitude: "Geographic longitude of the customer's location, derived from their postal code"
+    region_cd: "Customer's region or canton code within their country"
+    lifetime_orders: "Total number of orders the customer has placed across all time"
+    lifetime_orders_regular: "Number of orders that had no returns at all"
+    lifetime_orders_with_returns: "Number of orders that contained at least one returned item"
+    lifetime_quantity: "Total product quantity after subtracting all returns"
+    lifetime_quantity_ordered: "Total product quantity originally ordered before any returns"
+    lifetime_quantity_returned: "Total product quantity that was returned"
+    lifetime_revenue_gross: "Cumulative gross revenue from all orders including tax"
+    lifetime_revenue_net: "Cumulative net revenue from all orders excluding tax"
+    lifetime_margin_gross: "Cumulative gross profit margin from all orders"
+    lifetime_margin_net: "Cumulative net profit margin from all orders"
+    avg_order_value_gross: "Average gross order value including tax, calculated as lifetime_revenue_gross divided by lifetime_orders"
+    avg_order_value_net: "Average net order value excluding tax"
+    avg_order_margin_gross: "Average gross margin per order"
+    avg_order_margin_net: "Average net margin per order"
+    avg_order_size: "Average number of product items per order after returns"
+    avg_order_size_before_returns: "Average number of product items per order before any returns were processed"
+    first_order_date: "Date of the customer's earliest purchase"
+    last_order_date: "Date of the customer's most recent purchase"
+    order_dates: "JSON array of all order dates sorted chronologically"
+    customer_lifetime_days: "Number of days between the customer's first and last order. 0 if the customer has only one order"
+    avg_days_between_orders: "Average number of days between consecutive orders, indicating purchase frequency. NULL if the customer has only one order"
+    days_since_last_order: "Number of days since the customer's most recent purchase, indicating recency"
+    is_active: "1 if the customer placed an order within the last 90 days, 0 otherwise"
+    is_repeat_customer: "1 if the customer has placed more than one order, 0 for single-order customers"
+    return_rate_percent: "Percentage of ordered items that were returned, on a scale from 0 to 100"
+
+# =============================================================================
+# WEB ANALYTICS
+# =============================================================================
+
+silver_google_events_mock:
+  description: "Google Analytics 4 style web events tracking user behavior on the website. Each row represents a single user interaction such as viewing a page, adding a product to cart, or completing a purchase."
+  columns:
+    event_timestamp: "Timestamp when the user interaction occurred"
+    customer_id: "Unified customer identifier (email-based) for logged-in users. NULL for anonymous browsing sessions"
+    user_pseudo_id: "Anonymous client identifier assigned by Google Analytics, used to track users who are not logged in"
+    session_id: "Session identifier that groups all events occurring within a single browsing session"
+    event_name: "Type of user interaction: 'page_view' (visited a page), 'view_item' (viewed a product), 'add_to_cart', 'remove_from_cart', 'view_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase' (completed an order), 'search' (searched for a product)"
+    device_category: "Type of device used for the interaction: 'desktop', 'mobile', or 'tablet'"
+    product_sku: "Stock Keeping Unit of the product involved in the event. NULL for events not related to a specific product (e.g., page_view, search)"
+
+# =============================================================================
+# PRODUCT REVIEWS
+# =============================================================================
+
+product_reviews:
+  description: "Customer product reviews at the product group level. Each row is one review. Only one review per customer per product group is allowed. Reviews can be verified (linked to an actual purchase) or unverified."
+  columns:
+    review_id: "Unique identifier for the review"
+    group_id: "Product group identifier for the reviewed product. All variants of a product (e.g., different sizes) share the same reviews"
+    customer_id: "Unified customer identifier (email-based) of the person who wrote the review"
+    sku: "Stock Keeping Unit of the specific product variant the reviewer purchased. NULL for unverified reviews where no purchase record exists"
+    rating: "Star rating on a scale from 1 (worst) to 5 (best)"
+    review_title: "Short summary headline of the review, such as 'Great product!' or 'Disappointed'"
+    review_text: "Full text body of the review describing the customer's experience"
+    review_date: "Date when the review was published. For verified reviews this is typically 7 to 90 days after the purchase date"
+    verified_purchase: "TRUE if the reviewer has a confirmed purchase of this product in the order history, FALSE for reviews without a matching purchase"
+    helpful_votes: "Number of times other customers marked this review as helpful"
+    unhelpful_votes: "Number of times other customers marked this review as unhelpful"
+
+# =============================================================================
+# INVENTORY
+# =============================================================================
+
+inventory_snapshots:
+  description: "Weekly inventory snapshots per product SKU. Each row captures the stock level, sales activity, and restocking for one product at one warehouse on a specific Monday. Covers approximately one year of weekly data."
+  columns:
+    snapshot_date: "Date of the inventory snapshot, always a Monday. Snapshots are taken weekly"
+    sku: "Stock Keeping Unit of the product this snapshot describes"
+    stock_quantity: "Number of units in stock at the time of the snapshot. A value of 0 indicates an out-of-stock situation"
+    is_out_of_stock: "TRUE when the stock quantity is zero, indicating the product is currently unavailable"
+    units_sold_last_7_days: "Number of units sold during the seven days preceding this snapshot"
+    units_received_last_7_days: "Number of units received from supplier restocking during the seven days preceding this snapshot. 0 if no restocking occurred"
+    warehouse_location: "Identifier of the warehouse holding this inventory: 'WH-ZURICH', 'WH-BERN', or 'WH-BASEL'"
+    warehouse_name: "Full descriptive name of the warehouse, such as 'Zurich Central Warehouse', 'Bern Distribution Center', or 'Basel Logistics Hub'"
+    warehouse_zipcode: "Swiss postal code of the warehouse location"
+
+# =============================================================================
+# SUPPLIERS
+# =============================================================================
+
+suppliers:
+  description: "Supplier master data containing company information, contract terms, and performance ratings. Each supplier serves one or more product categories."
+  columns:
+    supplier_id: "Unique identifier for the supplier, formatted as SUP-001, SUP-002, etc."
+    supplier_name: "Legal company name of the supplier, such as 'TechSource GmbH' or 'Alpine Textiles AG'"
+    primary_category: "Main product category that this supplier provides, such as 'Electronics', 'Clothing', or 'Home & Garden'"
+    country: "Country where the supplier is located, as an ISO code: 'CH', 'DE', 'CN', 'IT', 'SE', or 'US'"
+    city: "City where the supplier's office or warehouse is located"
+    zipcode: "Postal code of the supplier's location"
+    contact_name: "Name of the primary contact person at the supplier"
+    contact_email: "Email address of the primary contact person"
+    payment_terms: "Agreed payment terms for purchase orders: 'NET30' (pay within 30 days), 'NET45', 'NET60', or 'NET90'"
+    lead_time_days: "Average number of days between placing a purchase order and receiving the goods. Varies by supplier country and logistics capabilities"
+    min_order_value: "Minimum order value required by the supplier for a purchase order, in the supplier's currency"
+    currency: "Currency used for transactions with this supplier: 'CHF', 'EUR', or 'USD'. Determined by the supplier's country"
+    supplier_rating: "Internal quality and reliability rating of the supplier on a scale from 1.0 (poor) to 5.0 (excellent)"
+    is_active: "TRUE if the supplier currently has an active contract, FALSE if the contract has ended"
+    contract_start_date: "Date when the contractual relationship with the supplier began"
+    contract_end_date: "Date when the contract with the supplier ended. NULL for suppliers with active, ongoing contracts"
+
+supplier_purchase_orders:
+  description: "Inbound purchase orders placed with suppliers to replenish inventory. Each row represents one purchase order with delivery tracking and fulfillment status."
+  columns:
+    purchase_order_id: "Unique identifier for the purchase order, formatted as PO-YYYYMMDD-xxxxxxxx"
+    supplier_id: "Identifier of the supplier this purchase order was placed with"
+    order_date: "Date when the purchase order was submitted to the supplier"
+    expected_delivery_date: "Estimated delivery date based on the supplier's lead time and the order date"
+    actual_delivery_date: "Date when the goods were actually received. NULL for orders that have not yet been delivered (pending, confirmed, in transit, or cancelled)"
+    status: "Current fulfillment status of the purchase order: 'delivered', 'partially_delivered', 'in_transit', 'confirmed', 'pending', or 'cancelled'"
+    total_amount: "Total monetary value of the purchase order in the supplier's currency, calculated as the sum of all line item costs"
+    currency: "Currency of the purchase order, matching the supplier's preferred currency"
+    num_items: "Number of distinct product SKUs included in this purchase order"
+
+supplier_purchase_order_items:
+  description: "Individual line items within supplier purchase orders. Each row represents one product SKU ordered from a supplier, with quantity, pricing, and quality inspection results."
+  columns:
+    purchase_order_id: "Identifier of the purchase order this line item belongs to"
+    line_item_number: "Sequential position of this line item within the purchase order (1, 2, 3...)"
+    sku: "Stock Keeping Unit of the product being ordered from the supplier"
+    quantity_ordered: "Number of units ordered from the supplier. Purchase orders are typically bulk orders ranging from 10 to 200 units"
+    quantity_received: "Number of units actually received and counted at the warehouse. NULL for orders not yet delivered. May be less than quantity_ordered due to damage, defects, or short shipments"
+    unit_cost: "Cost per unit paid to the supplier, representing the wholesale acquisition cost of the product"
+    total_cost: "Total cost for this line item, calculated as quantity_ordered multiplied by unit_cost"
+    quality_status: "Result of the quality inspection upon receiving goods: 'accepted' (all units pass), 'partial_reject' (some units rejected), 'rejected' (entire batch rejected), or 'pending' (not yet inspected)"
+
+# =============================================================================
+# SHIPPING & LOGISTICS
+# =============================================================================
+
+shipments:
+  description: "Physical shipments for customer orders. One order can be split into multiple shipments when items ship from different warehouses or at different times. Tracks carrier assignment, warehouse origin, delivery estimates, actual delivery, and shipping costs."
+  columns:
+    shipment_id: "Unique identifier for the shipment"
+    order_id: "Identifier of the customer order this shipment fulfills. Multiple shipments can exist for a single order in case of split shipping"
+    customer_id: "Unified customer identifier (email-based) of the recipient"
+    carrier: "Name of the shipping carrier handling the delivery: 'Swiss Post', 'DHL', 'DPD', 'UPS', or 'FedEx'"
+    carrier_tracking_number: "Tracking number assigned by the carrier for shipment tracking, with carrier-specific prefixes (e.g., 'CH...' for Swiss Post, 'JJD...' for DHL)"
+    shipping_method: "Shipping speed selected for this shipment: 'standard' (3-5 business days), 'express' (1-2 business days), or 'overnight' (next business day)"
+    origin_warehouse: "Identifier of the warehouse from which the shipment was dispatched: 'WH-ZURICH', 'WH-BERN', or 'WH-BASEL'"
+    destination_country: "Country ISO code of the delivery address"
+    destination_city: "City of the delivery address"
+    destination_zipcode: "Postal code of the delivery address"
+    weight_kg: "Total weight of the shipment in kilograms"
+    package_count: "Number of physical packages in this shipment (1 to 3)"
+    estimated_delivery_date: "Expected delivery date provided by the carrier at time of dispatch"
+    actual_delivery_date: "Date when the shipment was actually delivered to the customer. NULL if the shipment has not been delivered or was returned to sender"
+    shipping_cost: "Shipping fee charged to the customer in CHF"
+    carrier_cost: "Actual cost paid to the carrier for this shipment in CHF. Represents the company's logistics expense"
+    shipment_status: "Final delivery outcome of the shipment: 'delivered' (successfully received by customer) or 'returned_to_sender' (could not be delivered after multiple attempts)"
+    created_at: "Timestamp when the shipment record was created in the system"
+    items_count: "Number of distinct product SKUs included in this shipment"
+
+shipment_events:
+  description: "Chronological tracking event log for shipments. Each shipment progresses through a sequence of events from creation in the warehouse to final delivery or return. Events include warehouse processing, carrier handoff, hub transit, customs clearance for international shipments, delivery attempts, and final outcome."
+  columns:
+    event_id: "Unique identifier for this tracking event"
+    shipment_id: "Identifier of the shipment this event belongs to"
+    event_type: "Type of tracking event in the delivery sequence: 'created' (shipment initiated), 'picking' (items being picked from shelves), 'picked' (all items collected), 'packed' (packaged for shipping), 'label_printed' (shipping label generated), 'handed_to_carrier' (given to shipping carrier), 'in_transit' (moving between locations), 'at_sorting_hub' (arrived at a distribution center), 'customs_clearance' (undergoing customs processing for international shipments), 'out_for_delivery' (on the delivery vehicle), 'delivered' (received by customer), 'delivery_attempted' (delivery tried but failed), 'failed_delivery' (delivery permanently failed after multiple attempts), 'return_initiated' (return shipment started), 'returned_to_sender' (package returned to origin warehouse)"
+    event_timestamp: "Timestamp when this tracking event occurred. Events within a shipment are in chronological order"
+    event_date: "Date portion of the event timestamp"
+    location: "Name of the location where the event occurred, such as a warehouse city name, sorting hub name, or delivery city"
+    location_type: "Category of the event location: 'warehouse' (origin facility), 'sorting_hub' (distribution center), 'customs' (customs processing facility), 'local_hub' (local delivery depot), 'destination' (customer's address area), or 'in_transit' (between locations)"
+    notes: "Additional context for the event. Populated for delivery attempts (e.g., 'Customer not home', 'Wrong address'), customs processing, and return completion"
+    is_exception: "TRUE if this event represents an abnormal situation in the delivery process, such as a failed delivery attempt, delivery failure, or return"
+
+# =============================================================================
+# FINANCE
+# =============================================================================
+
+payment_transactions:
+  description: "Payment processor transactions for customer orders. Each order can have multiple transactions (authorization, capture, refund, chargeback, adjustment) handled by different payment processors such as Stripe, PayPal, Datatrans, Adyen, or Klarna."
+  columns:
+    transaction_id: "Unique identifier for the transaction, formatted as TXN-YYYYMMDD-xxxxxxxx"
+    order_id: "Identifier of the customer order this transaction belongs to"
+    transaction_type: "Type of payment transaction: 'authorization' (initial card auth hold), 'capture' (funds moved to merchant), 'refund' (full or partial refund to customer), 'chargeback' (customer disputed charge), or 'adjustment' (reconciliation correction)"
+    payment_processor: "Third-party payment processor handling the transaction: 'stripe', 'paypal', 'datatrans' (Swiss-specific), 'adyen', or 'klarna' (buy-now-pay-later)"
+    amount: "Transaction amount in the transaction currency. Positive for captures and authorizations, negative for refunds and chargebacks"
+    currency: "Currency of the transaction amount, matching the order currency: 'CHF', 'EUR', or 'USD'"
+    processor_fee: "Fee charged by the payment processor for handling this transaction. Typically calculated as a percentage of the amount plus a fixed fee (e.g., 2.9% + 0.30 for Stripe). Zero for refunds and adjustments"
+    processor_fee_currency: "Currency in which the processor fee is charged, usually matching the transaction currency"
+    processed_at: "Timestamp when the payment processor returned a final response for this transaction"
+    settlement_date: "Date when the funds were actually settled into the merchant's bank account. Typically 2 business days after processed_at for cards, same-day for PayPal"
+    settlement_status: "Current state of fund settlement: 'pending' (not yet settled), 'settled' (funds received), 'reconciled' (settlement matched to bank statement), or 'failed' (settlement attempt failed)"
+    processor_reference_id: "External identifier assigned by the payment processor, used for reconciliation against processor reports"
+    risk_score: "Fraud risk score assigned by the processor on a scale from 0.0 (very low risk) to 1.0 (very high risk). NULL if the processor did not return a score"
+
+currency_exchange_rates:
+  description: "Daily foreign exchange rates used to convert amounts between currencies for financial reporting. Sourced from the Swiss National Bank (SNB), European Central Bank (ECB), or internal treasury desk rates."
+  columns:
+    rate_date: "Date for which this exchange rate is valid. Rates are published once per business day"
+    from_currency: "Source currency of the conversion, as a three-letter ISO code: 'EUR', 'USD', 'GBP', or 'CHF'"
+    to_currency: "Target currency of the conversion: 'CHF' (primary reporting currency), 'EUR', 'USD'"
+    rate: "Exchange rate: multiplying an amount in from_currency by this rate yields the amount in to_currency"
+    source: "Source of the rate: 'snb' (Swiss National Bank), 'ecb' (European Central Bank), or 'internal' (treasury desk override)"
+
+gl_entries:
+  description: "General ledger entries implementing double-entry bookkeeping. Each business event (order, payment, refund, inventory adjustment, payroll) generates multiple GL entries that sum to zero per transaction. Entries are posted to account codes following standard chart of accounts conventions."
+  columns:
+    entry_id: "Unique identifier for the ledger entry"
+    entry_date: "Business date when the transaction occurred"
+    posting_date: "Date when the entry was actually posted to the ledger, which may lag entry_date by a few days for month-end closes"
+    source_document_type: "Type of source document that triggered this entry: 'order' (sales order), 'payment' (payment transaction), 'refund' (customer refund), 'inventory_adjustment' (stock write-off), 'expense' (operational expense), or 'payroll' (salary payment)"
+    source_document_id: "Identifier of the source document (e.g., order_id, transaction_id, purchase_order_id). This is a polymorphic foreign key — its meaning depends on source_document_type"
+    account_code: "Standard chart-of-accounts code following format N000-NAME-CATEGORY. Examples: '4000-REVENUE-PRODUCT', '5000-COGS', '2200-VAT-PAYABLE', '1100-ACCOUNTS-RECEIVABLE', '6100-PAYMENT-PROCESSING-FEES', '1000-CASH-CHF'"
+    account_name: "Human-readable name of the account, such as 'Product Revenue', 'Cost of Goods Sold', or 'VAT Payable'"
+    debit_amount: "Debit amount for this entry. Either debit_amount or credit_amount is non-zero, never both"
+    credit_amount: "Credit amount for this entry. Either debit_amount or credit_amount is non-zero, never both"
+    currency: "Currency of the debit/credit amount, typically CHF for Swiss reporting"
+    cost_center: "Cost center tag for managerial accounting: 'SALES', 'OPS', 'MARKETING', 'ADMIN', 'WAREHOUSE-ZURICH', 'WAREHOUSE-BERN', 'WAREHOUSE-BASEL'"
+    description: "Free-text description of the entry, typically a short summary of the transaction"
+
+# =============================================================================
+# MARKETING
+# =============================================================================
+
+marketing_campaigns:
+  description: "Marketing campaign master data. Each row represents one campaign run by the marketing department across various channels and platforms. Campaigns have defined start and end dates, budgets, and target audiences."
+  columns:
+    campaign_id: "Unique identifier for the campaign, formatted as CMP-YYYY-NNN"
+    campaign_name: "Human-readable campaign name, such as 'Spring Sale 2025' or 'Black Friday Electronics'"
+    campaign_type: "Type of marketing campaign: 'brand' (awareness), 'performance' (direct response), 'retargeting' (re-engagement), 'newsletter' (email), 'influencer' (creator partnerships)"
+    channel: "Primary marketing channel: 'google_ads', 'meta_ads', 'tiktok_ads', 'email', 'display', 'affiliate', 'organic_social', or 'direct_mail'"
+    start_date: "First date the campaign was active"
+    end_date: "Last date the campaign was active. NULL for ongoing campaigns"
+    total_budget: "Total budget allocated to the campaign in the budget currency"
+    budget_currency: "Currency of the total_budget, typically 'CHF' or 'EUR'"
+    target_audience: "Intended audience segment: 'new_customers', 'lapsed' (inactive customers), 'vip', 'b2b', 'geo_ch', 'geo_de', or 'all'"
+    status: "Current campaign state: 'draft', 'active', 'paused', 'completed', or 'cancelled'"
+    owner_department: "Department running the campaign: 'brand', 'performance', or 'crm'"
+
+campaign_daily_spend:
+  description: "Daily advertising spend per campaign per platform. One row per (campaign, platform, date) combination. Populated nightly from platform reporting APIs (Google Ads, Meta, TikTok, email provider)."
+  columns:
+    spend_date: "Date for which spend is reported"
+    campaign_id: "Identifier of the campaign this spend belongs to"
+    platform: "Specific ad platform that billed the spend: 'google_search', 'google_display', 'meta_facebook', 'meta_instagram', 'tiktok', 'linkedin', or 'email_sendgrid'"
+    impressions: "Number of ad impressions served on that date for that campaign on that platform"
+    clicks: "Number of clicks the ads received"
+    spend_amount: "Amount spent in spend_currency for that day, platform, and campaign"
+    spend_currency: "Currency in which spend was billed, typically 'CHF' or 'EUR'"
+    reported_conversions: "Number of conversions as reported by the platform itself. These are typically inflated compared to first-party attribution"
+
+campaign_attributions:
+  description: "Multi-touch attribution linking web sessions and orders to marketing campaigns. Each row represents one attributed touchpoint. One conversion (order) typically has multiple attribution rows if the customer interacted with multiple campaigns before purchasing. Attribution weight sums to 1.0 across all touchpoints for a given order."
+  columns:
+    attribution_id: "Unique identifier for the attribution record"
+    session_id: "Identifier of the web session where the touchpoint occurred"
+    customer_id: "Unified customer identifier if the session was logged in. NULL for anonymous touchpoints"
+    order_id: "Identifier of the order this touchpoint contributed to. NULL for pre-purchase touchpoints that did not convert"
+    campaign_id: "Identifier of the marketing campaign attributed"
+    touchpoint_date: "Date of the touchpoint interaction"
+    touchpoint_position: "Position of this touchpoint in the customer journey: 1 for the first interaction, 2 for the second, and so on"
+    attribution_type: "Attribution model used to assign weight: 'first_touch', 'last_touch', 'linear' (equal weight across touchpoints), 'time_decay' (more weight to recent touchpoints), or 'position_based' (40% first, 40% last, 20% middle)"
+    attribution_weight: "Fractional weight assigned to this touchpoint under the chosen attribution model, between 0.0 and 1.0. Sum of weights for all touchpoints of a single order equals 1.0"
+    utm_source: "UTM source parameter: 'google', 'facebook', 'tiktok', 'newsletter', 'affiliate', or 'direct'"
+    utm_medium: "UTM medium parameter: 'cpc' (paid search), 'cpm' (display), 'social', 'email', 'organic', or 'referral'"
+    utm_campaign: "UTM campaign parameter, typically mirrors marketing_campaigns.campaign_name"
+
+# =============================================================================
+# HUMAN RESOURCES & OPERATIONS
+# =============================================================================
+
+employees:
+  description: "Company employees including warehouse workers, customer support agents, sales representatives, and corporate staff. Includes employment status, role, department, manager hierarchy, and compensation."
+  columns:
+    employee_id: "Unique identifier for the employee, formatted as EMP-NNNNN"
+    first_name: "Employee first name"
+    last_name: "Employee last name"
+    email: "Corporate email address"
+    role: "Specific job role: 'warehouse_picker', 'warehouse_packer', 'warehouse_loader', 'warehouse_supervisor', 'customer_support_agent', 'customer_support_lead', 'sales_rep', 'account_manager', 'engineer', 'data_analyst', 'finance_analyst', 'hr_specialist', 'marketing_manager', 'executive'"
+    department: "Organizational department: 'operations', 'customer_service', 'sales', 'engineering', 'finance', 'hr', 'marketing', or 'management'"
+    employment_type: "Type of employment contract: 'full_time', 'part_time', 'contractor', or 'intern'"
+    primary_location: "Primary work location: 'WH-ZURICH', 'WH-BERN', 'WH-BASEL' (warehouses), 'HQ-ZURICH' (headquarters), or 'REMOTE'"
+    hire_date: "Date when the employee was hired"
+    termination_date: "Date when the employee left the company. NULL for currently employed staff"
+    manager_id: "Identifier of this employee's direct manager, a self-reference to employees.employee_id. NULL for the CEO or top-level executives"
+    base_salary_annual: "Base annual salary in the salary currency, before bonuses or overtime"
+    salary_currency: "Currency of the salary, typically 'CHF' for Swiss employees"
+
+warehouse_shifts:
+  description: "Shift schedule and work log for warehouse staff. Each row represents one employee's shift at one warehouse on one date. Includes actual hours worked, items handled, and error counts for productivity analysis."
+  columns:
+    shift_id: "Unique identifier for the shift record"
+    employee_id: "Identifier of the employee who worked this shift"
+    warehouse_location: "Warehouse where the shift took place: 'WH-ZURICH', 'WH-BERN', or 'WH-BASEL'"
+    shift_date: "Date of the shift"
+    shift_start: "Timestamp when the shift started (actual clock-in time)"
+    shift_end: "Timestamp when the shift ended (actual clock-out time)"
+    shift_type: "Type of shift: 'morning' (06:00-14:00), 'afternoon' (14:00-22:00), 'night' (22:00-06:00), 'weekend', or 'overtime'"
+    hours_worked: "Actual hours worked during the shift, including overtime"
+    items_picked: "Number of product units picked from shelves during the shift. Zero for non-picker roles"
+    items_packed: "Number of product units packed into shipment boxes during the shift. Zero for non-packer roles"
+    items_loaded: "Number of shipment boxes loaded onto carrier vehicles during the shift. Zero for non-loader roles"
+    errors_reported: "Number of errors reported during the shift, such as picking wrong SKU, damage, or missed items"
+    overtime_hours: "Portion of hours_worked that counts as overtime (beyond standard 8-hour day)"
+
+# =============================================================================
+# IT & COMPLIANCE
+# =============================================================================
+
+application_incidents:
+  description: "Production application incidents tracking system outages, degradations, and operational issues. Populated from the incident management system (PagerDuty / OpsGenie) and augmented with post-mortem findings including revenue impact estimates."
+  columns:
+    incident_id: "Unique internal identifier for the incident"
+    incident_number: "Human-readable incident number in format INC-YYYY-NNNN"
+    affected_system: "Name of the impacted system or service: 'checkout', 'product_search', 'payment', 'inventory', 'shipping', 'email', 'auth', 'homepage', or 'cart'"
+    severity: "Severity classification: 'sev1_critical' (full outage, revenue impact), 'sev2_major' (degraded service, user impact), 'sev3_minor' (limited impact), or 'sev4_low' (cosmetic, no user impact)"
+    started_at: "Timestamp when the incident actually began (determined from logs, not detection time)"
+    detected_at: "Timestamp when the monitoring alert first fired"
+    resolved_at: "Timestamp when the incident was fully resolved and service restored. NULL for open incidents"
+    duration_minutes: "Total duration of the incident in minutes, from started_at to resolved_at"
+    root_cause_category: "High-level root cause category from post-mortem: 'deployment' (bad release), 'database' (DB issue), 'third_party' (external provider outage), 'network' (connectivity), 'capacity' (resource exhaustion), 'config_change', or 'human_error'"
+    root_cause_summary: "Short free-text summary of the root cause, typically one or two sentences"
+    incident_commander: "Identifier of the employee who led the incident response"
+    orders_impacted: "Estimated number of orders that were impacted by the incident, populated after post-mortem"
+    revenue_impact_chf: "Estimated lost revenue in CHF due to the incident, based on normal order volume during the affected window"
+    postmortem_url: "URL to the detailed post-mortem document. NULL for incidents that did not require a formal post-mortem"
+
+data_subject_requests:
+  description: "Data subject requests submitted by customers under GDPR (European Union) or the Swiss Federal Act on Data Protection (FADP). Tracks privacy compliance workflow including access, erasure, rectification, and portability requests."
+  columns:
+    request_id: "Unique identifier for the data subject request"
+    request_type: "Type of request: 'access' (GDPR Art. 15 — send my data), 'erasure' (Art. 17 — right to be forgotten), 'rectification' (Art. 16 — correct my data), 'portability' (Art. 20 — export my data), 'objection' (Art. 21), or 'restriction' (Art. 18)"
+    legal_basis: "Legal framework under which the request was submitted: 'gdpr_art_15', 'gdpr_art_17', 'gdpr_art_20', 'swiss_fadp', or 'ccpa' (California)"
+    customer_id: "Identifier of the customer making the request, if the customer_id could be verified. NULL for requests from anonymous or unverified individuals"
+    submitter_email: "Email address of the person submitting the request, used for verification and communication"
+    submitted_at: "Timestamp when the request was first received"
+    received_channel: "Channel through which the request was received: 'email', 'web_form', 'postal_mail', or 'phone'"
+    status: "Current processing state: 'received', 'verified' (identity confirmed), 'in_progress', 'completed' (fulfilled), 'rejected' (invalid or fraudulent), or 'pending_verification'"
+    due_date: "Legal deadline for responding to the request. GDPR requires response within 30 calendar days"
+    completed_at: "Timestamp when the request was fully processed and the customer was notified"
+    assigned_to: "Identifier of the employee handling this request, typically an HR specialist or privacy officer"
+    rejection_reason: "Reason if the request was rejected, such as 'identity_not_verified', 'no_matching_data', 'legal_exception_applies', or 'duplicate_request'"
+    records_affected: "Number of database records created, modified, or deleted as a result of fulfilling the request"
+
+# =============================================================================
+# CRM / SALES (Salesforce-style)
+# =============================================================================
+
+crm_leads:
+  description: "Sales leads representing potential customers before conversion. Each lead captures a person or company that has shown interest through marketing channels, events, or outbound prospecting. Leads can be converted into customers and opportunities when they are qualified."
+  columns:
+    lead_id: "Unique identifier for the lead, formatted as LEAD-NNNNN"
+    first_name: "Lead contact's first name"
+    last_name: "Lead contact's last name"
+    email: "Lead contact's email address"
+    company: "Company or organization the lead represents"
+    title: "Lead contact's job title, such as 'CTO', 'Head of Procurement', 'Marketing Director'"
+    phone: "Lead contact's phone number"
+    industry: "Industry sector of the lead's company: 'Technology', 'Retail', 'Manufacturing', 'Healthcare', 'Financial Services', 'Education', 'Media', 'Hospitality'"
+    annual_revenue_estimate: "Estimated annual revenue of the lead's company in CHF. Used for lead scoring and prioritization"
+    company_size: "Estimated number of employees at the lead's company: 'SMB' (1-50), 'Mid-Market' (51-500), 'Enterprise' (501+)"
+    country: "Country of the lead's company as ISO code: 'CH', 'DE', 'AT', 'FR', 'IT', 'US', 'GB'"
+    lead_source: "Channel through which the lead was acquired: 'web' (website form), 'referral' (customer referral), 'event' (trade show or conference), 'partner' (channel partner), 'cold_call' (outbound sales), 'social_media', 'trade_show'"
+    status: "Current status in the lead lifecycle: 'new' (just created), 'contacted' (first outreach made), 'qualified' (meets qualification criteria), 'converted' (became a customer/opportunity), 'lost' (disqualified or unresponsive), 'nurturing' (long-term follow-up)"
+    lead_score: "Numeric score from 0 to 100 indicating the lead's likelihood to convert, based on engagement signals and fit criteria"
+    owner_id: "Identifier of the sales representative responsible for this lead"
+    converted_date: "Date when the lead was converted to a customer and/or opportunity. NULL if not yet converted"
+    converted_to_customer_id: "Customer identifier created upon lead conversion. NULL if not converted"
+    converted_opportunity_id: "Opportunity identifier created upon lead conversion. NULL if not converted"
+    utm_source: "UTM source parameter from the lead's first website visit, used for marketing attribution"
+    utm_medium: "UTM medium parameter: 'cpc', 'organic', 'social', 'email', 'referral'"
+    utm_campaign: "UTM campaign name from the lead's first website visit"
+    sf_record_id: "External Salesforce record identifier (18-character alphanumeric). Used for CRM system integration and deduplication"
+    is_deleted: "Soft delete flag. TRUE if the lead record has been marked as deleted in the CRM but retained for audit purposes"
+    record_type: "CRM record type classification: 'standard', 'partner_referred', 'marketing_qualified', 'sales_qualified'"
+    created_date: "Date when the lead record was first created in the CRM system"
+    created_by: "Identifier of the user who created this lead record"
+    last_modified_date: "Date when the lead record was last updated"
+    last_modified_by: "Identifier of the user who last modified this lead record"
+    email_bounced_date: "Date when an email sent to this lead bounced back as undeliverable. NULL if no bounce occurred"
+    photo_url: "URL to the lead contact's profile photo, typically imported from LinkedIn or CRM enrichment. NULL if not available"
+
+crm_opportunities:
+  description: "Sales opportunities representing active deals in the pipeline. Each opportunity tracks a potential sale from initial prospecting through negotiation to close (won or lost). Contains deal value, probability, stage progression, and ownership information."
+  columns:
+    opportunity_id: "Unique identifier for the opportunity, formatted as OPP-NNNNN"
+    opportunity_name: "Descriptive name of the deal, typically including the customer name and product/service, such as 'Acme Corp - Enterprise License 2025'"
+    customer_id: "Identifier of the customer (account) this opportunity is associated with"
+    stage: "Current stage in the sales pipeline: 'prospecting' (initial research), 'qualification' (assessing fit), 'proposal' (solution presented), 'negotiation' (terms discussion), 'closed_won' (deal signed), 'closed_lost' (deal lost)"
+    amount: "Expected deal value in the deal currency. Updated as the deal progresses and pricing is refined"
+    currency: "Currency of the deal amount: 'CHF', 'EUR', 'USD'"
+    probability: "Estimated probability of winning the deal as a percentage (0-100). Typically auto-set based on stage but can be manually overridden"
+    forecast_category: "Forecast bucket for revenue planning: 'pipeline' (early stage, low confidence), 'best_case' (possible but not committed), 'commit' (high confidence, verbally agreed), 'closed' (deal is done)"
+    expected_close_date: "Target date for closing the deal, set by the sales rep and updated during the sales process"
+    actual_close_date: "Date when the deal was actually closed (won or lost). NULL for open opportunities"
+    deal_type: "Type of sales motion: 'new_business' (first deal with this customer), 'upsell' (expanding existing relationship), 'renewal' (contract renewal), 'cross_sell' (selling different product line)"
+    owner_id: "Identifier of the sales representative who owns this opportunity"
+    lead_id: "Identifier of the original lead that was converted into this opportunity. NULL if the opportunity was created directly without a lead"
+    lead_source: "Original source of the lead that generated this opportunity: 'web', 'referral', 'event', 'partner', 'cold_call', 'social_media'"
+    competitor_name: "Name of the primary competitor in this deal. NULL if no known competitor or solo evaluation"
+    loss_reason: "Reason the deal was lost, populated only for closed_lost opportunities: 'price' (too expensive), 'feature' (missing functionality), 'timing' (not ready to buy), 'competitor' (chose alternative), 'no_decision' (prospect went silent)"
+    next_step_description: "Free-text description of the next action needed to advance the deal, such as 'Schedule demo with CTO' or 'Send revised proposal'"
+    contract_term_months: "Proposed contract duration in months: 12, 24, or 36 for subscriptions; NULL for one-time purchases"
+    payment_terms: "Proposed payment terms: 'NET30', 'NET60', 'annual_upfront', 'quarterly'"
+    days_in_pipeline: "Number of days since the opportunity was created. Computed as current_date minus created_date for open deals, or actual_close_date minus created_date for closed deals"
+    days_since_last_activity: "Number of days since the last logged activity (call, email, meeting) on this opportunity. High values may indicate stalled deals"
+    sf_record_id: "External Salesforce record identifier for CRM integration"
+    is_deleted: "Soft delete flag for CRM audit trail"
+    record_type_id: "CRM record type: 'standard', 'partner_deal', 'channel_deal'"
+    created_date: "Date when the opportunity was created in the CRM"
+    created_by: "User who created this opportunity record"
+    last_modified_date: "Date of the most recent update to this opportunity"
+    last_modified_by: "User who last modified this opportunity"
+    system_modstamp: "System-generated modification timestamp used for CRM synchronization"
+    last_activity_date: "Date of the most recent activity (call, email, meeting) logged against this opportunity"
+    fiscal_quarter: "Fiscal quarter in which the expected close date falls: 'Q1', 'Q2', 'Q3', 'Q4'"
+    fiscal_year: "Fiscal year of the expected close date, e.g. '2025'"
+    has_open_activity: "TRUE if there is at least one scheduled (not yet completed) activity on this opportunity"
+    last_referenced_date: "Date when a user last viewed this opportunity record in the CRM interface"
+
+crm_activities:
+  description: "Sales activities logged by representatives, including calls, emails, meetings, product demos, and follow-ups. Each activity is associated with a lead, opportunity, or customer and tracks the type, duration, outcome, and ownership of every sales interaction."
+  columns:
+    activity_id: "Unique identifier for the activity, formatted as ACT-NNNNNN"
+    activity_type: "Type of sales interaction: 'call' (phone call), 'email' (email sent/received), 'meeting' (in-person or video meeting), 'demo' (product demonstration), 'follow_up' (scheduled follow-up task), 'site_visit' (on-site visit to customer), 'webinar' (online presentation)"
+    subject: "Short summary of the activity, such as 'Discovery call with CTO' or 'Follow-up on proposal questions'"
+    description: "Detailed notes about the activity content and outcomes"
+    related_to_type: "Type of record this activity is associated with: 'lead', 'opportunity', or 'customer'"
+    related_to_id: "Identifier of the related record. This is a polymorphic foreign key — its meaning depends on related_to_type (lead_id, opportunity_id, or customer_id)"
+    owner_id: "Identifier of the employee who performed or is responsible for this activity"
+    activity_date: "Date when the activity occurred or is scheduled to occur"
+    start_time: "Start timestamp of the activity. NULL for emails and tasks without a specific time"
+    end_time: "End timestamp of the activity. NULL for emails and open-ended tasks"
+    duration_minutes: "Duration of the activity in minutes. Typical values: calls 15-45 min, meetings 30-60 min, demos 45-90 min"
+    status: "Completion status: 'completed' (done), 'scheduled' (upcoming), 'cancelled' (was scheduled but cancelled), 'no_show' (counterpart did not attend)"
+    priority: "Priority level: 'high' (urgent follow-up), 'normal' (standard), 'low' (informational)"
+    outcome: "Result of the activity: 'positive' (moved deal forward), 'neutral' (no change), 'negative' (objection or setback), 'no_answer' (could not reach contact)"
+    is_deleted: "Soft delete flag for CRM audit trail"
+    created_date: "Date when the activity was logged in the CRM"
+    created_by: "User who created this activity record"
+    last_modified_date: "Date of the most recent update to this activity"
+    reminder_set: "TRUE if a reminder notification was configured for this activity"
+    reminder_datetime: "Timestamp when the reminder should fire. NULL if no reminder is set"
+    is_recurring: "TRUE if this is part of a recurring activity series (e.g., weekly check-in calls)"
+    call_recording_url: "URL to the call recording in the telephony system. NULL for non-call activities or unrecorded calls"
+
+crm_quotes:
+  description: "Formal price quotes generated for sales opportunities. Each quote contains pricing details, discount information, validity period, and approval status. An opportunity can have multiple quote versions, with one marked as primary."
+  columns:
+    quote_id: "Unique identifier for the quote, formatted as QT-NNNNN"
+    quote_number: "Human-readable quote number for customer-facing documents, formatted as Q-YYYY-NNNNN"
+    opportunity_id: "Identifier of the sales opportunity this quote is associated with"
+    customer_id: "Identifier of the customer receiving this quote"
+    subtotal: "Sum of all line items before discounts and taxes"
+    discount_percent: "Percentage discount applied to the subtotal (0-30 typical range)"
+    discount_amount: "Absolute discount amount in the quote currency, calculated as subtotal times discount_percent"
+    tax_amount: "Tax amount (Swiss VAT at 7.7%) applied after discount"
+    shipping_cost: "Estimated shipping or delivery cost included in the quote. Zero for service-only quotes"
+    total_amount: "Final quote amount: subtotal minus discount_amount plus tax_amount plus shipping_cost"
+    currency: "Quote currency: 'CHF', 'EUR', 'USD'"
+    status: "Quote lifecycle status: 'draft' (being prepared), 'sent' (delivered to customer), 'accepted' (customer agreed), 'rejected' (customer declined), 'expired' (validity period passed)"
+    quote_date: "Date the quote was created"
+    sent_date: "Date the quote was sent to the customer. NULL if still in draft"
+    accepted_date: "Date the customer accepted the quote. NULL if not accepted"
+    expiry_date: "Date after which the quote is no longer valid"
+    valid_days: "Number of days the quote remains valid from sent_date. Typically 30, 60, or 90 days"
+    version_number: "Version of this quote for the opportunity. Starts at 1, increments when a revised quote is created"
+    is_primary_quote: "TRUE if this is the active/primary quote for the opportunity. Only one quote per opportunity should be primary"
+    contact_name: "Name of the customer contact who should receive the quote"
+    contact_email: "Email address for quote delivery"
+    payment_terms: "Payment terms specified in the quote: 'NET30', 'NET60', 'annual_upfront', 'quarterly'"
+    notes: "Additional notes or special conditions included in the quote"
+    owner_id: "Identifier of the sales rep who created this quote"
+    sf_record_id: "External Salesforce record identifier for CRM integration"
+    is_deleted: "Soft delete flag for CRM audit trail"
+    created_date: "Date when the quote record was created in the CRM"
+    last_modified_date: "Date of the most recent update to this quote"
+    created_by: "User who created this quote record"
+    pdf_generated_url: "URL to the PDF version of this quote. NULL if PDF has not been generated"
+
+crm_contracts:
+  description: "Signed contracts and service agreements with customers. Each contract represents a binding agreement resulting from a won sales opportunity. Tracks contract terms, billing details, renewal information, and signature status."
+  columns:
+    contract_id: "Unique identifier for the contract, formatted as CTR-NNNNN"
+    contract_number: "Human-readable contract number for legal reference, formatted as C-YYYY-NNNNN"
+    customer_id: "Identifier of the customer who signed this contract"
+    opportunity_id: "Identifier of the won sales opportunity that produced this contract"
+    start_date: "Date when the contract term begins and services are activated"
+    end_date: "Date when the contract term expires. NULL for open-ended contracts"
+    value_annual: "Annualized contract value in the contract currency. For multi-year deals, this is the yearly portion"
+    value_total: "Total contract value across all years of the term"
+    currency: "Contract currency: 'CHF', 'EUR', 'USD'"
+    billing_frequency: "How often the customer is invoiced: 'monthly', 'quarterly', 'annual', 'one_time'"
+    status: "Contract lifecycle status: 'draft' (not yet signed), 'active' (currently in effect), 'expired' (term ended), 'terminated' (ended early), 'renewed' (replaced by a new contract)"
+    signed_date: "Date when all parties signed the contract"
+    signed_by_customer: "Name of the customer representative who signed"
+    signed_by_employee_id: "Identifier of the company employee (typically account manager or sales VP) who signed on behalf of the company"
+    activated_date: "Date when the contract was activated and services began. May differ from signed_date for future-dated contracts"
+    auto_renew: "TRUE if the contract automatically renews at the end of the term unless cancelled"
+    renewal_date: "Date when the next renewal is due. NULL for non-renewing or one-time contracts"
+    renewal_term_months: "Duration of the renewal term in months. Typically matches the original term"
+    termination_notice_days: "Number of days notice required before terminating or non-renewing. Typically 30, 60, or 90 days"
+    billing_street: "Street address for invoice delivery"
+    billing_city: "City for invoice delivery"
+    billing_zip: "Postal code for invoice delivery"
+    billing_country: "Country ISO code for invoice delivery: 'CH', 'DE', 'AT', 'FR'"
+    sf_record_id: "External Salesforce record identifier for CRM integration"
+    is_deleted: "Soft delete flag for CRM audit trail"
+    created_date: "Date when the contract record was created in the CRM"
+    last_modified_date: "Date of the most recent update to this contract"
+    created_by: "User who created this contract record"
+    special_terms: "Free-text field for any special contractual terms or conditions negotiated outside the standard template"
+
+crm_pipeline_history:
+  description: "Historical record of stage changes for sales opportunities. Each row captures one stage transition, enabling pipeline velocity analysis — how long opportunities spend in each stage before advancing or being lost."
+  columns:
+    history_id: "Unique identifier for the history record"
+    opportunity_id: "Identifier of the opportunity whose stage changed"
+    from_stage: "Stage the opportunity was in before the change. NULL for the first entry when the opportunity was created"
+    to_stage: "Stage the opportunity moved to: 'prospecting', 'qualification', 'proposal', 'negotiation', 'closed_won', 'closed_lost'"
+    changed_date: "Date when the stage change occurred"
+    changed_by_id: "Identifier of the employee who changed the stage (typically the opportunity owner)"
+    days_in_previous_stage: "Number of days the opportunity spent in the from_stage before this transition. NULL for the first entry"
+    amount_at_change: "Deal amount at the time of the stage change. Useful for tracking how deal size evolves through the pipeline"
+    probability_at_change: "Win probability at the time of the stage change"
+    sf_record_id: "External Salesforce record identifier for CRM integration"
+    created_date: "Date when this history record was created (usually same as changed_date)"
+    is_deleted: "Soft delete flag for CRM audit trail"
+
+# =============================================================================
+# LOYALTY PROGRAM
+# =============================================================================
+
+loyalty_members:
+  description: "Customer loyalty program membership. Each row represents one customer's membership in the loyalty program with their current tier, points balance, and enrollment status. Tiers are based on annual spending thresholds."
+  columns:
+    member_id: "Unique identifier for the loyalty membership, formatted as LM-NNNNNN"
+    customer_id: "Identifier of the customer who holds this membership"
+    tier: "Current loyalty tier based on annual spending: 'bronze' (0-500 CHF), 'silver' (501-2000 CHF), 'gold' (2001-5000 CHF), 'platinum' (5001+ CHF)"
+    points_balance: "Current available points that can be redeemed. 1 point = 0.01 CHF in redemption value"
+    lifetime_points_earned: "Total points earned across the entire membership history, including already redeemed and expired points"
+    lifetime_points_redeemed: "Total points redeemed for rewards or discounts across the entire membership"
+    enrollment_date: "Date when the customer first enrolled in the loyalty program"
+    tier_upgrade_date: "Date of the most recent tier upgrade. NULL if the customer has never been upgraded from bronze"
+    tier_expiry_date: "Date when the current tier status expires and will be re-evaluated based on recent spending"
+    status: "Membership status: 'active' (enrolled and participating), 'inactive' (no activity in 12+ months), 'suspended' (temporarily frozen due to policy violation)"
+    preferred_reward_type: "Customer's preferred reward category: 'discount' (percentage off next order), 'free_shipping', 'gift_card', 'product_sample', 'exclusive_access'"
+    referral_code: "Unique referral code assigned to this member for refer-a-friend promotions"
+    opt_in_email: "TRUE if the member has opted in to receive loyalty program emails"
+    opt_in_sms: "TRUE if the member has opted in to receive loyalty SMS notifications"
+    last_activity_date: "Date of the most recent loyalty transaction (earn, redeem, or bonus)"
+    annual_spend_current_year: "Total spending in the current calendar year, used for tier qualification. Resets on January 1"
+    created_date: "Date when the membership record was created"
+    last_modified_date: "Date when the membership record was last updated"
+
+loyalty_transactions:
+  description: "Point transactions in the loyalty program. Each row represents one event that changes a member's point balance — earning points from purchases, redeeming points for rewards, expiring unused points, manual adjustments, or bonus awards."
+  columns:
+    transaction_id: "Unique identifier for the loyalty transaction, formatted as LT-NNNNNNNN"
+    member_id: "Identifier of the loyalty membership this transaction belongs to"
+    customer_id: "Identifier of the customer (denormalized from loyalty_members for query convenience)"
+    order_id: "Identifier of the order that triggered this transaction. NULL for non-purchase transactions (bonuses, expirations, adjustments)"
+    transaction_type: "Type of point transaction: 'earn' (points from purchase), 'redeem' (points spent on reward), 'expire' (unused points expired after 24 months), 'adjust' (manual correction by support), 'bonus' (promotional or birthday bonus)"
+    points_amount: "Number of points involved. Positive for earn/bonus, negative for redeem/expire"
+    monetary_value: "CHF equivalent of the points. For earn: order amount that generated the points. For redeem: discount value applied. 1 point = 0.01 CHF"
+    description: "Human-readable description such as 'Purchase earn (Order ORD-...)', 'Birthday bonus', 'Points expiration (24-month policy)', 'Tier upgrade bonus'"
+    transaction_date: "Date when the transaction occurred"
+    channel: "Channel where the transaction took place: 'online', 'store_zurich', 'store_bern', 'store_basel', 'app', 'system' (for automated expiration/bonus)"
+    store_location: "Store identifier if the transaction occurred in a physical store. NULL for online and system transactions"
+    campaign_id: "Identifier of the marketing campaign that triggered a bonus. NULL for non-campaign transactions"
+    points_balance_after: "Member's total points balance immediately after this transaction"
+    created_date: "Date when the transaction record was created"
+    is_deleted: "Soft delete flag for audit trail"

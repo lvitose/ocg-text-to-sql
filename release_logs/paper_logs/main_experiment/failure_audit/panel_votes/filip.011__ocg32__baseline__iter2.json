@@ -1,0 +1,74 @@
+{
+ "key": "filip.011__ocg32__baseline__iter2",
+ "qid": "filip.011",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra tier_upgrade_date <= 2025-12-31 condition on the top-tier count",
+    "confidence": 0.6,
+    "reason": "Cohort size and member count/rate match exactly; only the top-tier count drops (75 -> 53) because the system additionally required the tier upgrade to have happened by 2025-12-31, a condition the gold applies to enrollment only. The temporal reading is arguably defensible, but the implementation over-excludes (a member who reached gold in 2025 and was later upgraded again is dropped), which keeps this a system-side filter error rather than pure annotation noise."
+   },
+   "raw": "{\"key\": \"filip.011__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra tier_upgrade_date <= 2025-12-31 condition on the top-tier count\", \"confidence\": 0.6, \"reason\": \"Cohort size and member count/rate match exactly; only the top-tier count drops (75 -> 53) because the system additionally required the tier upgrade to have happened by 2025-12-31, a condition the gold applies to enrollment only. The temporal reading is arguably defensible, but the implementation over-excludes (a member who reached gold in 2025 and was later upgraded again is dropped), which keeps this a system-side filter error rather than pure annotation noise.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra tier_upgrade_date <= 2025-12-31 condition on top tier",
+    "confidence": 0.65,
+    "reason": "Cohort size, member count and member rate match gold; only the top-tier figures differ (53 vs 75) because the system additionally required the tier upgrade to have happened by the cutoff, while the question attaches 'on or before December 31, 2025' to enrollment only."
+   },
+   "raw": "{\"key\": \"filip.011__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra tier_upgrade_date <= 2025-12-31 condition on top tier\", \"confidence\": 0.65, \"reason\": \"Cohort size, member count and member rate match gold; only the top-tier figures differ (53 vs 75) because the system additionally required the tier upgrade to have happened by the cutoff, while the question attaches 'on or before December 31, 2025' to enrollment only.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra tier_upgrade_date <= 2025-12-31 condition on the top-tier count",
+    "confidence": 0.5,
+    "reason": "Cohort size (417) and member count (237) match gold; the top-tier count falls from 75 to 53 because the system additionally required the tier upgrade to have occurred by 2025-12-31, a cutoff the question attaches only to enrollment. The point-in-time reading is arguable, so this sits close to annotation noise."
+   },
+   "raw": "{\"key\": \"filip.011__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra tier_upgrade_date <= 2025-12-31 condition on the top-tier count\", \"confidence\": 0.5, \"reason\": \"Cohort size (417) and member count (237) match gold; the top-tier count falls from 75 to 53 because the system additionally required the tier upgrade to have occurred by 2025-12-31, a cutoff the question attaches only to enrollment. The point-in-time reading is arguable, so this sits close to annotation noise.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra tier_upgrade_date <= 2025-12-31 condition on top-tier members",
+    "confidence": 0.6,
+    "reason": "Cohort size, member count and member rate match exactly; only the top-tier count differs (75 vs 53) because the system additionally required tier_upgrade_date IS NULL OR <= 2025-12-31, while gold just checks tier IN ('gold','platinum') with enrollment before the cutoff. The phrase 'had reached' gives the extra temporal check some support, but the date qualifier in the question attaches to enrollment."
+   },
+   "raw": "{\"key\": \"filip.011__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra tier_upgrade_date <= 2025-12-31 condition on top-tier members\", \"confidence\": 0.6, \"reason\": \"Cohort size, member count and member rate match exactly; only the top-tier count differs (75 vs 53) because the system additionally required tier_upgrade_date IS NULL OR <= 2025-12-31, while gold just checks tier IN ('gold','platinum') with enrollment before the cutoff. The phrase 'had reached' gives the extra temporal check some support, but the date qualifier in the question attaches to enrollment.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "'had reached gold/platinum' read as as-of 2025-12-31 (tier_upgrade_date) vs gold's current-tier snapshot",
+    "confidence": 0.5,
+    "reason": "Cohort size, member count and member rate match gold exactly; the top-tier figures differ (53 vs 75) only because the system required the tier upgrade to have happened by the 2025-12-31 anchor, a defensible reading of 'had reached the gold or platinum tier' in a sentence anchored on that date, whereas gold counts today's snapshot tier including upgrades made after 2025."
+   },
+   "raw": "{\"key\": \"filip.011__ocg32__baseline__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"'had reached gold/platinum' read as as-of 2025-12-31 (tier_upgrade_date) vs gold's current-tier snapshot\", \"confidence\": 0.5, \"reason\": \"Cohort size, member count and member rate match gold exactly; the top-tier figures differ (53 vs 75) only because the system required the tier upgrade to have happened by the 2025-12-31 anchor, a defensible reading of 'had reached the gold or platinum tier' in a sentence anchored on that date, whereas gold counts today's snapshot tier including upgrades made after 2025.\"}",
+   "usage": null
+  }
+ ]
+}

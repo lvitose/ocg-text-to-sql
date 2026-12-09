@@ -1,0 +1,74 @@
+{
+ "key": "ratko.018__ocg24__baseline__iter1",
+ "qid": "ratko.018",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN to currency_exchange_rates drops CHF-native spend rows",
+    "confidence": 0.6,
+    "reason": "Instead of filtering spend_currency = 'CHF', the system INNER JOINs campaign_daily_spend to currency_exchange_rates on from_currency and converts everything, so records already booked in CHF (which have no CHF->CHF rate row) are silently dropped and only converted foreign spend survives the >= 5000 HAVING; the result is an entirely different set of five campaigns."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"INNER JOIN to currency_exchange_rates drops CHF-native spend rows\", \"confidence\": 0.6, \"reason\": \"Instead of filtering spend_currency = 'CHF', the system INNER JOINs campaign_daily_spend to currency_exchange_rates on from_currency and converts everything, so records already booked in CHF (which have no CHF->CHF rate row) are silently dropped and only converted foreign spend survives the >= 5000 HAVING; the result is an entirely different set of five campaigns.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN to currency_exchange_rates drops all CHF-booked spend",
+    "confidence": 0.6,
+    "reason": "Converting every currency to CHF is a defensible reading of this question's wording, but the system's INNER JOIN to currency_exchange_rates on from_currency = spend_currency has no CHF->CHF row, so all CHF-denominated spend is silently discarded; the surviving spend totals change which campaigns clear 5,000 CHF and the entire top-5 (0/5 matches)."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"INNER JOIN to currency_exchange_rates drops all CHF-booked spend\", \"confidence\": 0.6, \"reason\": \"Converting every currency to CHF is a defensible reading of this question's wording, but the system's INNER JOIN to currency_exchange_rates on from_currency = spend_currency has no CHF->CHF row, so all CHF-denominated spend is silently discarded; the surviving spend totals change which campaigns clear 5,000 CHF and the entire top-5 (0/5 matches).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN to currency_exchange_rates drops all CHF-booked spend",
+    "confidence": 0.55,
+    "reason": "The system INNER-joins campaign_daily_spend to currency_exchange_rates on from_currency = spend_currency with to_currency = 'CHF'; since no CHF-to-CHF rate row exists (the same model uses COALESCE(rate,1.0) and CASE guards elsewhere), every CHF-booked record is silently dropped and only converted foreign spend survives, which is wrong under any reading and replaces the whole top-5 campaign set. The missing spend_currency = 'CHF' filter is a secondary cause, less clear-cut here because this question omits the 'do not convert' clause."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"INNER JOIN to currency_exchange_rates drops all CHF-booked spend\", \"confidence\": 0.55, \"reason\": \"The system INNER-joins campaign_daily_spend to currency_exchange_rates on from_currency = spend_currency with to_currency = 'CHF'; since no CHF-to-CHF rate row exists (the same model uses COALESCE(rate,1.0) and CASE guards elsewhere), every CHF-booked record is silently dropped and only converted foreign spend survives, which is wrong under any reading and replaces the whole top-5 campaign set. The missing spend_currency = 'CHF' filter is a secondary cause, less clear-cut here because this question omits the 'do not convert' clause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency = 'CHF'; converted via INNER JOIN to exchange rates",
+    "confidence": 0.6,
+    "reason": "The question restricts spend to daily records already booked in CHF, but the system instead converts every record through an INNER JOIN on currency_exchange_rates, which both changes the amounts and silently drops the CHF-booked rows that have no CHF->CHF rate; the resulting >= 5000 campaign set is completely disjoint from gold's (weighed LOGIC_JOIN, but the misread currency restriction is the first error in the chain)."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing spend_currency = 'CHF'; converted via INNER JOIN to exchange rates\", \"confidence\": 0.6, \"reason\": \"The question restricts spend to daily records already booked in CHF, but the system instead converts every record through an INNER JOIN on currency_exchange_rates, which both changes the amounts and silently drops the CHF-booked rows that have no CHF->CHF rate; the resulting >= 5000 campaign set is completely disjoint from gold's (weighed LOGIC_JOIN, but the misread currency restriction is the first error in the chain).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency = 'CHF' restriction; FX rate inner join",
+    "confidence": 0.55,
+    "reason": "Instead of summing the CHF-booked daily spend records the system converted every currency through an INNER JOIN on currency_exchange_rates, which both admits foreign spend and drops CHF rows lacking a CHF-to-CHF rate, so the >= 5000 threshold selects an entirely different set of campaigns than gold."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing spend_currency = 'CHF' restriction; FX rate inner join\", \"confidence\": 0.55, \"reason\": \"Instead of summing the CHF-booked daily spend records the system converted every currency through an INNER JOIN on currency_exchange_rates, which both admits foreign spend and drops CHF rows lacking a CHF-to-CHF rate, so the >= 5000 threshold selects an entirely different set of campaigns than gold.\"}",
+   "usage": null
+  }
+ ]
+}

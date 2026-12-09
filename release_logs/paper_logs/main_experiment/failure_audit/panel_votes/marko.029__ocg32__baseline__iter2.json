@@ -1,0 +1,74 @@
+{
+ "key": "marko.029__ocg32__baseline__iter2",
+ "qid": "marko.029",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and is_return=FALSE filters",
+    "confidence": 0.8,
+    "reason": "The system restricts g_order_items to item_type='product' AND is_return=FALSE, restrictions gold does not apply, so both yearly net-revenue legs change and the ratios move (SmartTech 0.82 vs 0.65, HealthPlus 0.78 vs 0.75), yielding a different worst-three set."
+   },
+   "raw": "{\"key\": \"marko.029__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and is_return=FALSE filters\", \"confidence\": 0.8, \"reason\": \"The system restricts g_order_items to item_type='product' AND is_return=FALSE, restrictions gold does not apply, so both yearly net-revenue legs change and the ratios move (SmartTech 0.82 vs 0.65, HealthPlus 0.78 vs 0.75), yielding a different worst-three set.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and is_return=FALSE filters",
+    "confidence": 0.8,
+    "reason": "Gold sums revenue_net over all non-cancelled order items with a product_sku, while the system additionally excluded return lines and non-product line types, changing every brand's yearly revenue and hence the ratios and the top-3 set (HealthPlus 0.78 vs 0.75, ElectroMax entering)."
+   },
+   "raw": "{\"key\": \"marko.029__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and is_return=FALSE filters\", \"confidence\": 0.8, \"reason\": \"Gold sums revenue_net over all non-cancelled order items with a product_sku, while the system additionally excluded return lines and non-product line types, changing every brand's yearly revenue and hence the ratios and the top-3 set (HealthPlus 0.78 vs 0.75, ElectroMax entering).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and is_return=FALSE filters on revenue_net",
+    "confidence": 0.8,
+    "reason": "Gold sums revenue_net over all line items with a product_sku, while the system restricted to item_type='product' AND is_return=FALSE, inflating each year's net revenue base and changing every ratio (SmartTech 0.82 vs 0.65) and hence the top-3 membership and order. No other structural difference explains the shift."
+   },
+   "raw": "{\"key\": \"marko.029__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and is_return=FALSE filters on revenue_net\", \"confidence\": 0.8, \"reason\": \"Gold sums revenue_net over all line items with a product_sku, while the system restricted to item_type='product' AND is_return=FALSE, inflating each year's net revenue base and changing every ratio (SmartTech 0.82 vs 0.65) and hence the top-3 membership and order. No other structural difference explains the shift.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and is_return=FALSE filters on line items",
+    "confidence": 0.8,
+    "reason": "The system restricted both year CTEs to item_type='product' AND is_return=FALSE, which the gold does not do (it only requires product_sku IS NOT NULL), so returns no longer offset net revenue and every ratio shifts upward (HealthPlus 0.78 vs 0.75), changing the top-3 membership and order. The join structure and the 2024/2025 pivot are otherwise equivalent."
+   },
+   "raw": "{\"key\": \"marko.029__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and is_return=FALSE filters on line items\", \"confidence\": 0.8, \"reason\": \"The system restricted both year CTEs to item_type='product' AND is_return=FALSE, which the gold does not do (it only requires product_sku IS NOT NULL), so returns no longer offset net revenue and every ratio shifts upward (HealthPlus 0.78 vs 0.75), changing the top-3 membership and order. The join structure and the 2024/2025 pivot are otherwise equivalent.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and is_return=FALSE predicates",
+    "confidence": 0.8,
+    "reason": "Gold sums every non-cancelled line with a product_sku, while the system restricted to product, non-return lines, so returns no longer offset 2024/2025 net revenue; ratios shift (SmartTech 0.65 -> 0.82, HealthPlus 0.75 -> 0.78) and ElectroMax displaces GardenPro in the top 3."
+   },
+   "raw": "{\"key\": \"marko.029__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and is_return=FALSE predicates\", \"confidence\": 0.8, \"reason\": \"Gold sums every non-cancelled line with a product_sku, while the system restricted to product, non-return lines, so returns no longer offset 2024/2025 net revenue; ratios shift (SmartTech 0.65 -> 0.82, HealthPlus 0.75 -> 0.78) and ElectroMax displaces GardenPro in the top 3.\"}",
+   "usage": null
+  }
+ ]
+}

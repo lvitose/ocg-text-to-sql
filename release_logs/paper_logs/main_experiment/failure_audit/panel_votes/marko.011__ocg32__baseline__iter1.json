@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg32__baseline__iter1",
+ "qid": "marko.011",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break on equal headcount change",
+    "confidence": 0.7,
+    "reason": "Every headcount, change, rate and projection matches; only rows tied on the change value (sales vs engineering, both +2) come out in a different order, and neither the question nor gold's ORDER BY specifies a tie-break."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break on equal headcount change\", \"confidence\": 0.7, \"reason\": \"Every headcount, change, rate and projection matches; only rows tied on the change value (sales vs engineering, both +2) come out in a different order, and neither the question nor gold's ORDER BY specifies a tie-break.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "undetermined tie order under ORDER BY change DESC",
+    "confidence": 0.65,
+    "reason": "Headcounts, changes, growth rates and projections are identical to gold row for row, and the system's ORDER BY is the same single key as the gold's; the mismatches are departments tied on absolute change (sales vs engineering, both 2) landing in a different order because neither the question nor the gold defines a tie-break."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"undetermined tie order under ORDER BY change DESC\", \"confidence\": 0.65, \"reason\": \"Headcounts, changes, growth rates and projections are identical to gold row for row, and the system's ORDER BY is the same single key as the gold's; the mismatches are departments tied on absolute change (sales vs engineering, both 2) landing in a different order because neither the question nor the gold defines a tie-break.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among departments with equal change",
+    "confidence": 0.8,
+    "reason": "Every department's six values are identical to gold; the only difference is the relative order of rows tied on absolute change (e.g. sales and engineering both at +2), and both queries use the same ORDER BY change DESC with no tie-break, which the question also never specifies. The 4/8 positional score is engine nondeterminism exposed by positional comparison, not a different answer."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order among departments with equal change\", \"confidence\": 0.8, \"reason\": \"Every department's six values are identical to gold; the only difference is the relative order of rows tied on absolute change (e.g. sales and engineering both at +2), and both queries use the same ORDER BY change DESC with no tie-break, which the question also never specifies. The 4/8 positional score is engine nondeterminism exposed by positional comparison, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break among equal headcount changes",
+    "confidence": 0.6,
+    "reason": "All visible values are identical and the system's ORDER BY clause is the same as gold's; only tied rows (sales and engineering, both change = 2) sit in a different position, which an ordered comparator counts as a miss. Rows 6-8 are not shown, so I infer the remaining positional misses are also ties."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break among equal headcount changes\", \"confidence\": 0.6, \"reason\": \"All visible values are identical and the system's ORDER BY clause is the same as gold's; only tied rows (sales and engineering, both change = 2) sit in a different position, which an ordered comparator counts as a miss. Rows 6-8 are not shown, so I infer the remaining positional misses are also ties.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary order among rows tied on the change value",
+    "confidence": 0.7,
+    "reason": "Every computed value matches gold and the system's ORDER BY is the same single key as gold's; the four positional mismatches are pairs of departments tied on absolute change (sales/engineering at +2) whose relative order neither the question nor the gold SQL pins down."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary order among rows tied on the change value\", \"confidence\": 0.7, \"reason\": \"Every computed value matches gold and the system's ORDER BY is the same single key as gold's; the four positional mismatches are pairs of departments tied on absolute change (sales/engineering at +2) whose relative order neither the question nor the gold SQL pins down.\"}",
+   "usage": null
+  }
+ ]
+}

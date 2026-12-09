@@ -1,0 +1,74 @@
+{
+ "key": "marko.012__ocg24__baseline__iter2",
+ "qid": "marko.012",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra ca.touchpoint_date BETWEEN 2025 filter",
+    "confidence": 0.9,
+    "reason": "Spend matches gold exactly for every audience and only the margin leg differs, caused by the additional ca.touchpoint_date BETWEEN '2025-01-01' AND '2025-12-31' condition that drops attributions on 2025 orders whose touchpoint fell outside 2025."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra ca.touchpoint_date BETWEEN 2025 filter\", \"confidence\": 0.9, \"reason\": \"Spend matches gold exactly for every audience and only the margin leg differs, caused by the additional ca.touchpoint_date BETWEEN '2025-01-01' AND '2025-12-31' condition that drops attributions on 2025 orders whose touchpoint fell outside 2025.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra ca.touchpoint_date BETWEEN 2025 restriction",
+    "confidence": 0.8,
+    "reason": "Spend matches gold exactly for every audience, and the margin column is uniformly lower because the system adds a touchpoint-date-in-2025 condition that drops 2024 touchpoints attached to 2025 orders (geo_de 57550.17 vs 59339.68). That single extra filter changes the margins, the profits and hence the ranking."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra ca.touchpoint_date BETWEEN 2025 restriction\", \"confidence\": 0.8, \"reason\": \"Spend matches gold exactly for every audience, and the margin column is uniformly lower because the system adds a touchpoint-date-in-2025 condition that drops 2024 touchpoints attached to 2025 orders (geo_de 57550.17 vs 59339.68). That single extra filter changes the margins, the profits and hence the ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra ca.touchpoint_date BETWEEN 2025 filter on attributions",
+    "confidence": 0.85,
+    "reason": "Spend matches gold to the cent for every audience, but the margin side adds a touchpoint_date-in-2025 restriction that gold does not have, dropping attribution rows whose touchpoint fell outside 2025 and lowering every attributed margin and hence the profit ranking."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra ca.touchpoint_date BETWEEN 2025 filter on attributions\", \"confidence\": 0.85, \"reason\": \"Spend matches gold to the cent for every audience, but the margin side adds a touchpoint_date-in-2025 restriction that gold does not have, dropping attribution rows whose touchpoint fell outside 2025 and lowering every attributed margin and hence the profit ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra ca.touchpoint_date BETWEEN 2025 filter",
+    "confidence": 0.85,
+    "reason": "Spend matches the gold to the cent for every audience, so the only divergence is in attributed margin, where the system added a touchpoint_date-in-2025 restriction the gold does not have, dropping 2024 touchpoints of 2025 orders and lowering the margin for most audiences (geo_de 57550 vs 59340)."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra ca.touchpoint_date BETWEEN 2025 filter\", \"confidence\": 0.85, \"reason\": \"Spend matches the gold to the cent for every audience, so the only divergence is in attributed margin, where the system added a touchpoint_date-in-2025 restriction the gold does not have, dropping 2024 touchpoints of 2025 orders and lowering the margin for most audiences (geo_de 57550 vs 59340).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date BETWEEN 2025 filter",
+    "confidence": 0.85,
+    "reason": "Spend matches gold exactly for every audience, and only the attributed margin differs because the system added 'ca.touchpoint_date BETWEEN 2025-01-01 AND 2025-12-31', discarding 2025 orders whose touchpoints fall outside the year."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra touchpoint_date BETWEEN 2025 filter\", \"confidence\": 0.85, \"reason\": \"Spend matches gold exactly for every audience, and only the attributed margin differs because the system added 'ca.touchpoint_date BETWEEN 2025-01-01 AND 2025-12-31', discarding 2025 orders whose touchpoints fall outside the year.\"}",
+   "usage": null
+  }
+ ]
+}

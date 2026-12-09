@@ -1,0 +1,74 @@
+{
+ "key": "luka.011__ocg14__baseline__iter3",
+ "qid": "luka.011",
+ "tier": 14,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "case-sensitive brand literal 'Digitaledge' vs 'DigitalEdge'",
+    "confidence": 0.95,
+    "reason": "The system filtered brand IN ('Digitaledge', 'SmartTech'), copying the question's casing for the first brand while correcting the second, so the DigitalEdge row matched nothing and only one row came back; the SmartTech row it did return matches gold exactly, confirming the remaining logic is sound."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__baseline__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"case-sensitive brand literal 'Digitaledge' vs 'DigitalEdge'\", \"confidence\": 0.95, \"reason\": \"The system filtered brand IN ('Digitaledge', 'SmartTech'), copying the question's casing for the first brand while correcting the second, so the DigitalEdge row matched nothing and only one row came back; the SmartTech row it did return matches gold exactly, confirming the remaining logic is sound.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal 'Digitaledge' vs 'DigitalEdge'",
+    "confidence": 0.95,
+    "reason": "The IN-list copied the question's casing ('Digitaledge') instead of the stored brand value 'DigitalEdge', so the DigitalEdge row disappeared entirely and only SmartTech was returned; SmartTech's numbers match gold exactly."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__baseline__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literal 'Digitaledge' vs 'DigitalEdge'\", \"confidence\": 0.95, \"reason\": \"The IN-list copied the question's casing ('Digitaledge') instead of the stored brand value 'DigitalEdge', so the DigitalEdge row disappeared entirely and only SmartTech was returned; SmartTech's numbers match gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "'Digitaledge' instead of 'DigitalEdge'",
+    "confidence": 0.95,
+    "reason": "The system copied the question's casing into the brand literal, and the case-sensitive IN ('Digitaledge', 'SmartTech') matched no DigitalEdge rows, so only the SmartTech row was returned; the SmartTech figures are otherwise exactly right."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__baseline__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"'Digitaledge' instead of 'DigitalEdge'\", \"confidence\": 0.95, \"reason\": \"The system copied the question's casing into the brand literal, and the case-sensitive IN ('Digitaledge', 'SmartTech') matched no DigitalEdge rows, so only the SmartTech row was returned; the SmartTech figures are otherwise exactly right.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "'Digitaledge' instead of 'DigitalEdge'",
+    "confidence": 0.93,
+    "reason": "The system filtered gp.brand IN ('Digitaledge', 'SmartTech'), copying the question's casing instead of the stored brand value 'DigitalEdge', so the DigitalEdge row disappeared entirely and only 1 of the 2 expected rows was returned. The SmartTech row matches gold exactly, confirming the rest of the logic is right and only the literal is wrong."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__baseline__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"'Digitaledge' instead of 'DigitalEdge'\", \"confidence\": 0.93, \"reason\": \"The system filtered gp.brand IN ('Digitaledge', 'SmartTech'), copying the question's casing instead of the stored brand value 'DigitalEdge', so the DigitalEdge row disappeared entirely and only 1 of the 2 expected rows was returned. The SmartTech row matches gold exactly, confirming the rest of the logic is right and only the literal is wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal case: 'Digitaledge' vs stored 'DigitalEdge'",
+    "confidence": 0.92,
+    "reason": "The system copied the question's casing into the IN-list ('Digitaledge') instead of the stored value 'DigitalEdge', so that brand matched no rows and only the SmartTech row was returned. The SmartTech row itself matches gold exactly, confirming the rest of the logic is sound."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__baseline__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literal case: 'Digitaledge' vs stored 'DigitalEdge'\", \"confidence\": 0.92, \"reason\": \"The system copied the question's casing into the IN-list ('Digitaledge') instead of the stored value 'DigitalEdge', so that brand matched no rows and only the SmartTech row was returned. The SmartTech row itself matches gold exactly, confirming the rest of the logic is sound.\"}",
+   "usage": null
+  }
+ ]
+}

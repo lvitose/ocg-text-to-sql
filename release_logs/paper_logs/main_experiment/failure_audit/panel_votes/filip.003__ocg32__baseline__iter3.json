@@ -1,0 +1,74 @@
+{
+ "key": "filip.003__ocg32__baseline__iter3",
+ "qid": "filip.003",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level total_amount_net instead of item-level revenue_net",
+    "confidence": 0.7,
+    "reason": "Gold sums g_order_items.revenue_net with is_return=FALSE; with the full schema visible the system instead summed g_orders.total_amount_net, which shifts every member's revenue (22891.45 vs 22895.34) and pushes LM-000221 out of the top 10 entirely."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level total_amount_net instead of item-level revenue_net\", \"confidence\": 0.7, \"reason\": \"Gold sums g_order_items.revenue_net with is_return=FALSE; with the full schema visible the system instead summed g_orders.total_amount_net, which shifts every member's revenue (22891.45 vs 22895.34) and pushes LM-000221 out of the top 10 entirely.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level g_orders.total_amount_net instead of item-level SUM(revenue_net) with is_return=FALSE",
+    "confidence": 0.7,
+    "reason": "Gold defines 2025 revenue as the sum of non-returned order-item revenue_net, but the system summed the order-level total_amount_net column, which nets returns differently and changes the composite scores (LM-000337 13663.46 vs 13957.17) and drops LM-000221 out of the top 10. The correct column was visible in the full-schema dump."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level g_orders.total_amount_net instead of item-level SUM(revenue_net) with is_return=FALSE\", \"confidence\": 0.7, \"reason\": \"Gold defines 2025 revenue as the sum of non-returned order-item revenue_net, but the system summed the order-level total_amount_net column, which nets returns differently and changes the composite scores (LM-000337 13663.46 vs 13957.17) and drops LM-000221 out of the top 10. The correct column was visible in the full-schema dump.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level total_amount_net instead of item-level SUM(revenue_net) with is_return=FALSE",
+    "confidence": 0.7,
+    "reason": "Gold sums g_order_items.revenue_net over non-returned lines, but the system summed the order header column g_orders.total_amount_net (explicitly reasoning it 'already accounts for returns'), giving slightly different revenue per member (22891.45 vs 22895.34) and a different top-10 ranking. The correct item-level column was visible in the full-schema dump, so this is a wrong-column pick, not a filter slip."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level total_amount_net instead of item-level SUM(revenue_net) with is_return=FALSE\", \"confidence\": 0.7, \"reason\": \"Gold sums g_order_items.revenue_net over non-returned lines, but the system summed the order header column g_orders.total_amount_net (explicitly reasoning it 'already accounts for returns'), giving slightly different revenue per member (22891.45 vs 22895.34) and a different top-10 ranking. The correct item-level column was visible in the full-schema dump, so this is a wrong-column pick, not a filter slip.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level g_orders.total_amount_net instead of item-level SUM(g_order_items.revenue_net) with is_return=FALSE",
+    "confidence": 0.7,
+    "reason": "The gold sums revenue_net over non-returned line items, while the system took g_orders.total_amount_net at order grain, which nets returns back in; revenues drift (22891.45 vs 22895.34) and LM-000221 drops out of the top 10 entirely. Both columns were visible in the full-schema dump, so this is a wrong-column choice rather than a missing filter."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level g_orders.total_amount_net instead of item-level SUM(g_order_items.revenue_net) with is_return=FALSE\", \"confidence\": 0.7, \"reason\": \"The gold sums revenue_net over non-returned line items, while the system took g_orders.total_amount_net at order grain, which nets returns back in; revenues drift (22891.45 vs 22895.34) and LM-000221 drops out of the top 10 entirely. Both columns were visible in the full-schema dump, so this is a wrong-column choice rather than a missing filter.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-grain total_amount_net instead of item-grain SUM(revenue_net)",
+    "confidence": 0.7,
+    "reason": "The question defines revenue as net revenue from non-cancelled, non-returned orders; the system took g_orders.total_amount_net at order grain instead of summing g_order_items.revenue_net with is_return=FALSE. Totals drift (22895.34 -> 22891.45, 15974.28 -> 15889.26) and LM-000221 is displaced from position 2."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-grain total_amount_net instead of item-grain SUM(revenue_net)\", \"confidence\": 0.7, \"reason\": \"The question defines revenue as net revenue from non-cancelled, non-returned orders; the system took g_orders.total_amount_net at order grain instead of summing g_order_items.revenue_net with is_return=FALSE. Totals drift (22895.34 -> 22891.45, 15974.28 -> 15889.26) and LM-000221 is displaced from position 2.\"}",
+   "usage": null
+  }
+ ]
+}

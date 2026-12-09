@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg32__baseline__iter3",
+ "qid": "marko.011",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break among departments with equal headcount change",
+    "confidence": 0.6,
+    "reason": "Every shared department carries identical headcounts, change, rate and projection; finance and marketing both have change = 1 and the question defines no tie-break, so their order (and a further permutation among tied rows) is arbitrary. This holds assuming no department has a zero 2024 headcount - if one does, the system's CASE returning 100.00 where gold returns NULL would be a genuine value difference rather than an ordering artefact."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break among departments with equal headcount change\", \"confidence\": 0.6, \"reason\": \"Every shared department carries identical headcounts, change, rate and projection; finance and marketing both have change = 1 and the question defines no tie-break, so their order (and a further permutation among tied rows) is arbitrary. This holds assuming no department has a zero 2024 headcount - if one does, the system's CASE returning 100.00 where gold returns NULL would be a genuine value difference rather than an ordering artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order among departments with equal change",
+    "confidence": 0.7,
+    "reason": "Headcounts, growth rates and projections agree for all visible rows; the mismatched positions are departments tied at change = 1 (finance vs marketing), and gold orders only by change DESC with no tie-break, leaving that block's order arbitrary."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie order among departments with equal change\", \"confidence\": 0.7, \"reason\": \"Headcounts, growth rates and projections agree for all visible rows; the mismatched positions are departments tied at change = 1 (finance vs marketing), and gold orders only by change DESC with no tie-break, leaving that block's order arbitrary.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break among departments with equal change",
+    "confidence": 0.75,
+    "reason": "Both queries return the same eight departments with the same headcounts, rates and projections; the divergence starts at row 5 inside the group of departments that all have change_24_to_25 = 1 (finance, marketing, ...), which the gold's ORDER BY change DESC leaves unordered. The FULL OUTER JOIN formulation is equivalent to the gold's SUM(CASE ...) since no department has a zero headcount in either year."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break among departments with equal change\", \"confidence\": 0.75, \"reason\": \"Both queries return the same eight departments with the same headcounts, rates and projections; the divergence starts at row 5 inside the group of departments that all have change_24_to_25 = 1 (finance, marketing, ...), which the gold's ORDER BY change DESC leaves unordered. The FULL OUTER JOIN formulation is equivalent to the gold's SUM(CASE ...) since no department has a zero headcount in either year.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order among departments with change = 1",
+    "confidence": 0.7,
+    "reason": "The two year-end headcount CTEs plus FULL OUTER JOIN reproduce the gold's conditional SUMs, and both queries return the same eight departments with identical headcounts, rates and projections. Only the placement of departments tied at change_24_to_25 = 1 (finance vs marketing) differs, which the ORDER BY of the gold does not disambiguate."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie order among departments with change = 1\", \"confidence\": 0.7, \"reason\": \"The two year-end headcount CTEs plus FULL OUTER JOIN reproduce the gold's conditional SUMs, and both queries return the same eight departments with identical headcounts, rates and projections. Only the placement of departments tied at change_24_to_25 = 1 (finance vs marketing) differs, which the ORDER BY of the gold does not disambiguate.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order among departments with equal headcount change",
+    "confidence": 0.7,
+    "reason": "All visible headcounts, growth rates and projections agree exactly; the rows that mismatch (finance vs marketing, both change = 1) are tied on the only sort key and the gold's ORDER BY change DESC has no tie-break. The FULL OUTER JOIN reformulation and the zero-headcount CASE branches are equivalent for this data."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie order among departments with equal headcount change\", \"confidence\": 0.7, \"reason\": \"All visible headcounts, growth rates and projections agree exactly; the rows that mismatch (finance vs marketing, both change = 1) are tied on the only sort key and the gold's ORDER BY change DESC has no tie-break. The FULL OUTER JOIN reformulation and the zero-headcount CASE branches are equivalent for this data.\"}",
+   "usage": null
+  }
+ ]
+}

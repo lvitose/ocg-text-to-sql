@@ -1,0 +1,74 @@
+{
+ "key": "filip.014__ocg24__agent__iter1",
+ "qid": "filip.014",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.87,
+    "reason": "product_reviews.sku was in the seed at 0.997 and the question pins each review to one specific product, but the agent's find_join_path led it to join on group_id, fanning every review across all SKU variants of the group and re-weighting each category average (Electronics 3.77 to 3.72) and the ordering."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku\", \"confidence\": 0.87, \"reason\": \"product_reviews.sku was in the seed at 0.997 and the question pins each review to one specific product, but the agent's find_join_path led it to join on group_id, fanning every review across all SKU variants of the group and re-weighting each category average (Electronics 3.77 to 3.72) and the ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined reviews to products on group_id instead of sku (fan-out)",
+    "confidence": 0.85,
+    "reason": "The seed surfaced product_reviews.sku at 0.997 as the specific reviewed variant, but the agent joined on group_id, fanning each review over all SKUs in the group and distorting every category average (3.72 vs 3.77 for Electronics)."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined reviews to products on group_id instead of sku (fan-out)\", \"confidence\": 0.85, \"reason\": \"The seed surfaced product_reviews.sku at 0.997 as the specific reviewed variant, but the agent joined on group_id, fanning each review over all SKUs in the group and distorting every category average (3.72 vs 3.77 for Electronics).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "Despite the question insisting each review concerns one specific product and the seed exposing product_reviews.sku as an FK to g_products.sku, the agent's find_join_path result led it to join on group_id, fanning each review across all variants of the group and skewing every category average."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"Despite the question insisting each review concerns one specific product and the seed exposing product_reviews.sku as an FK to g_products.sku, the agent's find_join_path result led it to join on group_id, fanning each review across all variants of the group and skewing every category average.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id = g_products.group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "product_reviews.sku (FK to g_products.sku) was in the seed at 0.997, but the system joined on group_id, fanning each review out over all variants in the group and reweighting every category average (Electronics 3.72 vs 3.77, only 1/7 positions matched) even though the question explicitly says each review is about one specific product."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews.group_id = g_products.group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"product_reviews.sku (FK to g_products.sku) was in the seed at 0.997, but the system joined on group_id, fanning each review out over all variants in the group and reweighting every category average (Electronics 3.72 vs 3.77, only 1/7 positions matched) even though the question explicitly says each review is about one specific product.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "Both product_reviews.sku and group_id were in the seed as FKs, and the agent picked the group-level key, fanning each review out over all SKU variants of the group and skewing every category average (only 1/7 positions match). The question explicitly says the review is about one specific product, so the sku join in the gold is the correct reading."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"Both product_reviews.sku and group_id were in the seed as FKs, and the agent picked the group-level key, fanning each review out over all SKU variants of the group and skewing every category average (only 1/7 positions match). The question explicitly says the review is about one specific product, so the sku join in the gold is the correct reading.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "filip.005__ocg24__baseline__iter3",
+ "qid": "filip.005",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend retains channels with no acquired customers",
+    "confidence": 0.7,
+    "reason": "All six gold rows match positionally, but driving from ChannelSpendCHF with a LEFT JOIN keeps two extra channels that have CHF spend and zero last-touch-acquired customers (NULL CAC) where gold's INNER JOIN returns six rows; retaining NULL-CAC rows is a semi-defensible reading, but the taxonomy lists INNER vs LEFT verbatim under LOGIC_JOIN and the gold answer is well defined."
+   },
+   "raw": "{\"key\": \"filip.005__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from spend retains channels with no acquired customers\", \"confidence\": 0.7, \"reason\": \"All six gold rows match positionally, but driving from ChannelSpendCHF with a LEFT JOIN keeps two extra channels that have CHF spend and zero last-touch-acquired customers (NULL CAC) where gold's INNER JOIN returns six rows; retaining NULL-CAC rows is a semi-defensible reading, but the taxonomy lists INNER vs LEFT verbatim under LOGIC_JOIN and the gold answer is well defined.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT instead of INNER join keeps channels with zero acquisitions",
+    "confidence": 0.75,
+    "reason": "All six gold rows are reproduced exactly, but the system drives off channel spend and LEFT JOINs the acquisition counts, so two channels with CHF spend but no last-touch-acquired customers survive with count 0 and NULL CAC, giving 8 rows instead of 6. The arithmetic and ordering are otherwise identical to gold."
+   },
+   "raw": "{\"key\": \"filip.005__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT instead of INNER join keeps channels with zero acquisitions\", \"confidence\": 0.75, \"reason\": \"All six gold rows are reproduced exactly, but the system drives off channel spend and LEFT JOINs the acquisition counts, so two channels with CHF spend but no last-touch-acquired customers survive with count 0 and NULL CAC, giving 8 rows instead of 6. The arithmetic and ordering are otherwise identical to gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend keeps channels with no acquired customers (8 rows vs 6)",
+    "confidence": 0.75,
+    "reason": "All six gold rows match value-for-value, but by driving the result from CHF spend and LEFT JOINing the acquisition counts the system keeps two extra channels with zero new customers and a NULL CAC, where gold's INNER JOIN drops them."
+   },
+   "raw": "{\"key\": \"filip.005__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from spend keeps channels with no acquired customers (8 rows vs 6)\", \"confidence\": 0.75, \"reason\": \"All six gold rows match value-for-value, but by driving the result from CHF spend and LEFT JOINing the acquisition counts the system keeps two extra channels with zero new customers and a NULL CAC, where gold's INNER JOIN drops them.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend keeps channels with no acquired customers (gold INNER JOIN drops them)",
+    "confidence": 0.55,
+    "reason": "All 6 gold rows are reproduced with identical values in identical positions; the system returned 8 rows because it drove off channel spend and LEFT JOINed the new-customer counts, retaining channels with CHF spend but no last-touch-acquired customer. ANNOTATION_NOISE is a serious alternative here: the question says 'for each marketing channel in 2025' and never states the restriction that the same author wrote explicitly into filip.004, so the superset may be the better reading. Same call as filip.006."
+   },
+   "raw": "{\"key\": \"filip.005__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from spend keeps channels with no acquired customers (gold INNER JOIN drops them)\", \"confidence\": 0.55, \"reason\": \"All 6 gold rows are reproduced with identical values in identical positions; the system returned 8 rows because it drove off channel spend and LEFT JOINed the new-customer counts, retaining channels with CHF spend but no last-touch-acquired customer. ANNOTATION_NOISE is a serious alternative here: the question says 'for each marketing channel in 2025' and never states the restriction that the same author wrote explicitly into filip.004, so the superset may be the better reading. Same call as filip.006.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN instead of INNER JOIN keeps channels with no acquired customers",
+    "confidence": 0.75,
+    "reason": "All six gold rows match positionally; the system returned eight because it drove the query from CHF spend and LEFT JOINed the new-customer counts, retaining two channels with zero attributed acquisitions and therefore an undefined CAC, which the gold's INNER JOIN excludes."
+   },
+   "raw": "{\"key\": \"filip.005__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN instead of INNER JOIN keeps channels with no acquired customers\", \"confidence\": 0.75, \"reason\": \"All six gold rows match positionally; the system returned eight because it drove the query from CHF spend and LEFT JOINed the new-customer counts, retaining two channels with zero attributed acquisitions and therefore an undefined CAC, which the gold's INNER JOIN excludes.\"}",
+   "usage": null
+  }
+ ]
+}

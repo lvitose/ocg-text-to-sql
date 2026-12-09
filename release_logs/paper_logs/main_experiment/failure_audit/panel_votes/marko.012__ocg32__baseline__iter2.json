@@ -1,0 +1,74 @@
+{
+ "key": "marko.012__ocg32__baseline__iter2",
+ "qid": "marko.012",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date year filter on attributions",
+    "confidence": 0.85,
+    "reason": "The spend column reproduces gold exactly, but the margin CTE adds EXTRACT(YEAR FROM ca.touchpoint_date)=2025 on top of the order-date filter, dropping 2025 orders whose touchpoints fall outside 2025 and lowering attributed margin for five of seven audiences."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra touchpoint_date year filter on attributions\", \"confidence\": 0.85, \"reason\": \"The spend column reproduces gold exactly, but the margin CTE adds EXTRACT(YEAR FROM ca.touchpoint_date)=2025 on top of the order-date filter, dropping 2025 orders whose touchpoints fall outside 2025 and lowering attributed margin for five of seven audiences.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter",
+    "confidence": 0.8,
+    "reason": "The system added a touchpoint-date year filter that gold does not apply, dropping attribution rows whose touchpoint fell outside 2025 and lowering the attributed margin for most audiences (e.g. geo_de 57550.17 vs 59339.68). Spend is identical, so the extra filter is the sole cause."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter\", \"confidence\": 0.8, \"reason\": \"The system added a touchpoint-date year filter that gold does not apply, dropping attribution rows whose touchpoint fell outside 2025 and lowering the attributed margin for most audiences (e.g. geo_de 57550.17 vs 59339.68). Spend is identical, so the extra filter is the sole cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter",
+    "confidence": 0.85,
+    "reason": "Spend matches gold exactly for every audience, while the attributed margin is uniformly lower because the system added an unrequested touchpoint_date year filter that drops 2024 touchpoints on 2025 orders. That extra filter alone explains every margin and profit difference."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter\", \"confidence\": 0.85, \"reason\": \"Spend matches gold exactly for every audience, while the attributed margin is uniformly lower because the system added an unrequested touchpoint_date year filter that drops 2024 touchpoints on 2025 orders. That extra filter alone explains every margin and profit difference.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter on attributions",
+    "confidence": 0.85,
+    "reason": "The spend column matches gold exactly for every audience, but the attributed margin is systematically lower (e.g. geo_de 57550.17 vs 59339.68) because the system added an extra year filter on ca.touchpoint_date, dropping touchpoints recorded outside 2025 for orders that were placed in 2025. The gold only constrains the order date."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter on attributions\", \"confidence\": 0.85, \"reason\": \"The spend column matches gold exactly for every audience, but the attributed margin is systematically lower (e.g. geo_de 57550.17 vs 59339.68) because the system added an extra year filter on ca.touchpoint_date, dropping touchpoints recorded outside 2025 for orders that were placed in 2025. The gold only constrains the order date.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 predicate",
+    "confidence": 0.85,
+    "reason": "On top of the correct order-date and is_cancelled filters the system added a touchpoint-year restriction, dropping attributions whose touchpoint fell outside 2025 and shrinking the attributed margin for most audiences (geo_de 59339.68 -> 57550.17). Spend matches gold exactly, isolating the extra filter as the cause."
+   },
+   "raw": "{\"key\": \"marko.012__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 predicate\", \"confidence\": 0.85, \"reason\": \"On top of the correct order-date and is_cancelled filters the system added a touchpoint-year restriction, dropping attributions whose touchpoint fell outside 2025 and shrinking the attributed margin for most audiences (geo_de 59339.68 -> 57550.17). Spend matches gold exactly, isolating the extra filter as the cause.\"}",
+   "usage": null
+  }
+ ]
+}

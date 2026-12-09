@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg24__agent__iter3",
+ "qid": "filip.001",
+ "tier": 24,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return / order_id absent from seed; only one planning tool call made",
+    "confidence": 0.7,
+    "reason": "The line-item columns the gold needs were not in the seed and the agent made no tool call that would surface them, so it fell back to order-level g_orders.products_revenue_net and could not apply the non-returned line-item filter; only the revenue column is wrong, shifts/workers/avg all match. Confidence is trimmed because the full-schema baseline on this same question chose the same order-level column, so visibility alone might not have fixed it."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net / is_return / order_id absent from seed; only one planning tool call made\", \"confidence\": 0.7, \"reason\": \"The line-item columns the gold needs were not in the seed and the agent made no tool call that would surface them, so it fell back to order-level g_orders.products_revenue_net and could not apply the non-returned line-item filter; only the revenue column is wrong, shifts/workers/avg all match. Confidence is trimmed because the full-schema baseline on this same question chose the same order-level column, so visibility alone might not have fixed it.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "line-item revenue/is_return absent from seed; order-level proxy used",
+    "confidence": 0.6,
+    "reason": "Gold sums g_order_items.revenue_net with is_return = FALSE, but g_order_items columns were not in the seed and the agent made only one substantive call (suggest_query_plan), never listing that table, so it substituted the order-level g_orders.products_revenue_net and the revenue column is wrong for all three warehouses while shifts/workers/picks match. Caveat: the full-schema baseline on this same question (014) made the identical column choice with every column visible, so a plain reasoning preference for the pre-aggregated order column is also plausible."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"line-item revenue/is_return absent from seed; order-level proxy used\", \"confidence\": 0.6, \"reason\": \"Gold sums g_order_items.revenue_net with is_return = FALSE, but g_order_items columns were not in the seed and the agent made only one substantive call (suggest_query_plan), never listing that table, so it substituted the order-level g_orders.products_revenue_net and the revenue column is wrong for all three warehouses while shifts/workers/picks match. Caveat: the full-schema baseline on this same question (014) made the identical column choice with every column visible, so a plain reasoning preference for the pre-aggregated order column is also plausible.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return not in seed; fell back to order-level products_revenue_net",
+    "confidence": 0.75,
+    "reason": "The three gold line-item columns (g_order_items.revenue_net, is_return, order_id) are missing from the seed and the agent made only a suggest_query_plan call, never targeting g_order_items, so it used the order-level g_orders.products_revenue_net that the seed did surface and undershot every warehouse's revenue. The shift columns, which were in the seed, all matched exactly."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net / is_return not in seed; fell back to order-level products_revenue_net\", \"confidence\": 0.75, \"reason\": \"The three gold line-item columns (g_order_items.revenue_net, is_return, order_id) are missing from the seed and the agent made only a suggest_query_plan call, never targeting g_order_items, so it used the order-level g_orders.products_revenue_net that the seed did surface and undershot every warehouse's revenue. The shift columns, which were in the seed, all matched exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return not in seed; fell back to order-level products_revenue_net",
+    "confidence": 0.7,
+    "reason": "The line-item columns the gold needs (g_order_items.revenue_net, is_return, order_id) were not in the seed and the agent issued no schema tool call that could surface them (only suggest_query_plan and the forced validate_sql), so it summed the order-level products_revenue_net it did see and every revenue figure is wrong while the shift metrics match exactly."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net / is_return not in seed; fell back to order-level products_revenue_net\", \"confidence\": 0.7, \"reason\": \"The line-item columns the gold needs (g_order_items.revenue_net, is_return, order_id) were not in the seed and the agent issued no schema tool call that could surface them (only suggest_query_plan and the forced validate_sql), so it summed the order-level products_revenue_net it did see and every revenue figure is wrong while the shift metrics match exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "item-level revenue_net / is_return not in seed; fell back to order-level products_revenue_net",
+    "confidence": 0.7,
+    "reason": "g_order_items.revenue_net, order_id and is_return were not in the seed and the agent made only one exploratory call (suggest_query_plan, whose output is not visible here), so it summed the order-level g_orders.products_revenue_net, which nets out returns instead of excluding return line items; the three shift columns match exactly, isolating the revenue column as the sole error."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"item-level revenue_net / is_return not in seed; fell back to order-level products_revenue_net\", \"confidence\": 0.7, \"reason\": \"g_order_items.revenue_net, order_id and is_return were not in the seed and the agent made only one exploratory call (suggest_query_plan, whose output is not visible here), so it summed the order-level g_orders.products_revenue_net, which nets out returns instead of excluding return line items; the three shift columns match exactly, isolating the revenue column as the sole error.\"}",
+   "usage": null
+  }
+ ]
+}

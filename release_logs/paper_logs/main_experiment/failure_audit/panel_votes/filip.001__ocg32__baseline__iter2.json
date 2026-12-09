@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg32__baseline__iter2",
+ "qid": "filip.001",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter on line items",
+    "confidence": 0.5,
+    "reason": "Shift counts, worker counts and avg items picked are identical, so only the revenue leg is wrong; the system added item_type = 'product', dropping non-product line items that the question ('non-cancelled, non-returned line items only') does not exclude, which is the one unambiguous system-side deviation. Its DISTINCT(order_id, origin_warehouse) also removes the gold's multi-shipment fan-out and pushes revenue the same direction, but that is arguably a correction of the gold rather than the error."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' filter on line items\", \"confidence\": 0.5, \"reason\": \"Shift counts, worker counts and avg items picked are identical, so only the revenue leg is wrong; the system added item_type = 'product', dropping non-product line items that the question ('non-cancelled, non-returned line items only') does not exclude, which is the one unambiguous system-side deviation. Its DISTINCT(order_id, origin_warehouse) also removes the gold's multi-shipment fan-out and pushes revenue the same direction, but that is arguably a correction of the gold rather than the error.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' filter on line items",
+    "confidence": 0.55,
+    "reason": "Shift metrics match gold exactly and only revenue is short in all three warehouses (~5% low); the system added goi.item_type='product', dropping non-product line items that gold's 'non-cancelled, non-returned line items' sum includes (its DISTINCT order/warehouse dedup vs gold's shipment fan-out is a secondary contributor)."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' filter on line items\", \"confidence\": 0.55, \"reason\": \"Shift metrics match gold exactly and only revenue is short in all three warehouses (~5% low); the system added goi.item_type='product', dropping non-product line items that gold's 'non-cancelled, non-returned line items' sum includes (its DISTINCT order/warehouse dedup vs gold's shipment fan-out is a secondary contributor).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' predicate on line items",
+    "confidence": 0.55,
+    "reason": "Shift counts, worker counts and avg items picked match gold exactly; revenue is 2-5% low at every warehouse because the system restricted g_order_items to item_type='product' while gold sums revenue_net over all non-returned line items (its DISTINCT shipment dedupe versus gold's per-shipment fan-out may widen the gap)."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' predicate on line items\", \"confidence\": 0.55, \"reason\": \"Shift counts, worker counts and avg items picked match gold exactly; revenue is 2-5% low at every warehouse because the system restricted g_order_items to item_type='product' while gold sums revenue_net over all non-returned line items (its DISTINCT shipment dedupe versus gold's per-shipment fan-out may widen the gap).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' restriction on line items",
+    "confidence": 0.55,
+    "reason": "Shift metrics match gold exactly and only revenue is ~5% lower in every warehouse; the system added goi.item_type='product' although the question asks for all non-cancelled, non-returned line items. A secondary contributor is its DISTINCT order/warehouse step, which removes the per-shipment fan-out gold keeps."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' restriction on line items\", \"confidence\": 0.55, \"reason\": \"Shift metrics match gold exactly and only revenue is ~5% lower in every warehouse; the system added goi.item_type='product' although the question asks for all non-cancelled, non-returned line items. A secondary contributor is its DISTINCT order/warehouse step, which removes the per-shipment fan-out gold keeps.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' restriction on the line items (plus order/warehouse de-duplication)",
+    "confidence": 0.55,
+    "reason": "Shift metrics match gold exactly and only the revenue column is off (low in all three warehouses); the system restricted the revenue sum to item_type='product' although the question asks for all non-cancelled, non-returned line items, and it also collapsed shipments to DISTINCT (order, warehouse) pairs."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' restriction on the line items (plus order/warehouse de-duplication)\", \"confidence\": 0.55, \"reason\": \"Shift metrics match gold exactly and only the revenue column is off (low in all three warehouses); the system restricted the revenue sum to item_type='product' although the question asks for all non-cancelled, non-returned line items, and it also collapsed shipments to DISTINCT (order, warehouse) pairs.\"}",
+   "usage": null
+  }
+ ]
+}

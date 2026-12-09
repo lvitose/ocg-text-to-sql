@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Local run artifacts
+output/eval_exec_results.json
+output/eval_results.json
+output/runs/
+output/dashboard.html
+output/embeddings_cache_openai.json
+output/scaling_analysis.*
+output/seed_dump_*.txt
+output/ab_norm_results.json
+output/scaling_runs/
+*.log
+
+# Generated synthetic data (regenerable via `python generate.py`)
+output/*.csv
+
+# Generated knowledge graphs (regenerable via `build_knowledge_graph.py`)
+output/knowledge_graph*.json
+output/knowledge_graph*.html
+
+# Generated embedding caches (regenerable via `build_scaling_caches.py`)
+output/embeddings_cache*.json
+
+# Generated visualizations
+output/architecture.html
+
+# Paper assets — kept private (research notes, drafts, generated docx)
+paper/
+
+# Large assets kept out of the public repo
+related_papers/
+
+# Editor / IDE noise
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Backups
+*.bak
+
+# Legacy/archived annotation question yamls (not part of canonical benchmark)
+annotation_tool/questions/_legacy/

@@ -1,0 +1,74 @@
+{
+ "key": "filip.025__ocg32__agent__iter2",
+ "qid": "filip.025",
+ "tier": 32,
+ "system": "agent",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_09/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra projected column + FLOAT32 rounding artefact",
+    "confidence": 0.85,
+    "reason": "The OTIF logic, the >= 5 delivered-PO threshold, the ordering and the supplier ranking are identical to gold; the mismatch comes from an extra total_delivered_pos column and from CAST(... AS FLOAT) producing values like 63.08000183105469 instead of 63.08."
+   },
+   "raw": "{\"key\": \"filip.025__ocg32__agent__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra projected column + FLOAT32 rounding artefact\", \"confidence\": 0.85, \"reason\": \"The OTIF logic, the >= 5 delivered-PO threshold, the ordering and the supplier ranking are identical to gold; the mismatch comes from an extra total_delivered_pos column and from CAST(... AS FLOAT) producing values like 63.08000183105469 instead of 63.08.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_09/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra total_delivered_pos column + FLOAT32 cast rounding noise",
+    "confidence": 0.85,
+    "reason": "Supplier names, ordering and OTIF values are identical to gold (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are an extra total_delivered_pos column and CAST(... AS FLOAT) single-precision display (63.08000183105469). Filters, HAVING >= 5 and the top-10 are the same, so the answer is right and the mismatch is a comparison artefact."
+   },
+   "raw": "{\"key\": \"filip.025__ocg32__agent__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra total_delivered_pos column + FLOAT32 cast rounding noise\", \"confidence\": 0.85, \"reason\": \"Supplier names, ordering and OTIF values are identical to gold (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are an extra total_delivered_pos column and CAST(... AS FLOAT) single-precision display (63.08000183105469). Filters, HAVING >= 5 and the top-10 are the same, so the answer is right and the mismatch is a comparison artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_09/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra column (total_delivered_pos) + FLOAT32 cast artefact",
+    "confidence": 0.8,
+    "reason": "Supplier set, ranking and OTIF values are identical to the gold (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are one extra projected column and CAST(... AS FLOAT) producing 63.08000183105469 instead of 63.08, both comparison artefacts."
+   },
+   "raw": "{\"key\": \"filip.025__ocg32__agent__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra column (total_delivered_pos) + FLOAT32 cast artefact\", \"confidence\": 0.8, \"reason\": \"Supplier set, ranking and OTIF values are identical to the gold (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are one extra projected column and CAST(... AS FLOAT) producing 63.08000183105469 instead of 63.08, both comparison artefacts.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_09/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra output column + FLOAT32 cast artefact",
+    "confidence": 0.7,
+    "reason": "The OTIF rates match gold on every visible row (63.08, 61.64, 61.04, 60.0, 57.89) and the added actual/expected IS NOT NULL predicates are a no-op there; the 0/10 positional mismatch comes from the un-asked-for total_delivered_pos column and from CAST(... AS FLOAT) printing 63.08000183105469 instead of 63.08. Both are comparison artefacts, not a different answer."
+   },
+   "raw": "{\"key\": \"filip.025__ocg32__agent__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra output column + FLOAT32 cast artefact\", \"confidence\": 0.7, \"reason\": \"The OTIF rates match gold on every visible row (63.08, 61.64, 61.04, 60.0, 57.89) and the added actual/expected IS NOT NULL predicates are a no-op there; the 0/10 positional mismatch comes from the un-asked-for total_delivered_pos column and from CAST(... AS FLOAT) printing 63.08000183105469 instead of 63.08. Both are comparison artefacts, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_09/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra total_delivered_pos column plus float32 rendering of identical 2dp values",
+    "confidence": 0.85,
+    "reason": "The same suppliers appear in the same order with the same rates (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are one additional count column and CAST(... AS FLOAT) yielding 32-bit renderings such as 63.08000183105469, and the IS NOT NULL guards are no-ops under status='delivered'. This is a comparison/formatting artefact, not a different answer."
+   },
+   "raw": "{\"key\": \"filip.025__ocg32__agent__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra total_delivered_pos column plus float32 rendering of identical 2dp values\", \"confidence\": 0.85, \"reason\": \"The same suppliers appear in the same order with the same rates (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are one additional count column and CAST(... AS FLOAT) yielding 32-bit renderings such as 63.08000183105469, and the IS NOT NULL guards are no-ops under status='delivered'. This is a comparison/formatting artefact, not a different answer.\"}",
+   "usage": null
+  }
+ ]
+}

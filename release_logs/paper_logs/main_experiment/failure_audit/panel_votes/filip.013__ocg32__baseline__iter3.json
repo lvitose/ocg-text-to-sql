@@ -1,0 +1,74 @@
+{
+ "key": "filip.013__ocg32__baseline__iter3",
+ "qid": "filip.013",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filtered via parent order_date join instead of item order_year",
+    "confidence": 0.55,
+    "reason": "Gold filters the items themselves on oi.order_year=2025, while the system inner-joins g_orders and filters EXTRACT(YEAR FROM o.order_date)=2025 (plus is_cancelled=FALSE), which drops return rows whose parent order lies outside 2025 \u2014 dropping cancelled orders alone would raise the rate, yet the system's rates come out lower (GardenPro 25.32 vs 25.63), so lost return rows drive it, and the top-10 set changes."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filtered via parent order_date join instead of item order_year\", \"confidence\": 0.55, \"reason\": \"Gold filters the items themselves on oi.order_year=2025, while the system inner-joins g_orders and filters EXTRACT(YEAR FROM o.order_date)=2025 (plus is_cancelled=FALSE), which drops return rows whose parent order lies outside 2025 \\u2014 dropping cancelled orders alone would raise the rate, yet the system's rates come out lower (GardenPro 25.32 vs 25.63), so lost return rows drive it, and the top-10 set changes.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE filter on the order items",
+    "confidence": 0.7,
+    "reason": "Gold scopes the 2025 units to oi.order_year and item_type='product' with no cancellation predicate, while the system joined g_orders and dropped cancelled orders, changing both numerator and denominator per brand (GardenPro 25.32 vs 25.63) and pushing GadgetHub out of the top 10."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled=FALSE filter on the order items\", \"confidence\": 0.7, \"reason\": \"Gold scopes the 2025 units to oi.order_year and item_type='product' with no cancellation predicate, while the system joined g_orders and dropped cancelled orders, changing both numerator and denominator per brand (GardenPro 25.32 vs 25.63) and pushing GadgetHub out of the top 10.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE filter on the unit base",
+    "confidence": 0.7,
+    "reason": "Gold counts all 2025 product line items regardless of cancellation, while the system joined g_orders and excluded cancelled orders, changing both the ordered and returned unit bases (GardenPro 25.32 vs 25.63) and reshuffling the top-10 list. The ABS() versus negated product_quantity handling is equivalent, so the cancellation filter is the operative deviation."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled=FALSE filter on the unit base\", \"confidence\": 0.7, \"reason\": \"Gold counts all 2025 product line items regardless of cancellation, while the system joined g_orders and excluded cancelled orders, changing both the ordered and returned unit bases (GardenPro 25.32 vs 25.63) and reshuffling the top-10 list. The ABS() versus negated product_quantity handling is equivalent, so the cancellation filter is the operative deviation.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE filter via the g_orders join",
+    "confidence": 0.7,
+    "reason": "The quantity arithmetic is equivalent (ABS of the negative return quantity matches gold's negation) and the item_type/year restrictions line up, but the system joined g_orders and excluded cancelled orders, which the gold does not, changing every rate (GardenPro 25.32 vs 25.63) and the top-10 membership and order. The eligibility threshold of 100 ordered units then falls on a different unit base as well."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled=FALSE filter via the g_orders join\", \"confidence\": 0.7, \"reason\": \"The quantity arithmetic is equivalent (ABS of the negative return quantity matches gold's negation) and the item_type/year restrictions line up, but the system joined g_orders and excluded cancelled orders, which the gold does not, changing every rate (GardenPro 25.32 vs 25.63) and the top-10 membership and order. The eligibility threshold of 100 ordered units then falls on a different unit base as well.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled filter + year taken from o.order_date instead of oi.order_year",
+    "confidence": 0.6,
+    "reason": "Gold scopes line items by oi.order_year=2025 with no cancellation filter; the system joined g_orders, excluded cancelled orders and dated rows by o.order_date, so a different set of ordered/returned units is counted (GardenPro 25.63 -> 25.32, SmartTech 23.28 -> 23.64) and GadgetHub/BookWorld are displaced by HealthPlus/FitGear. The ABS() handling of negative return quantities is itself equivalent to gold."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled filter + year taken from o.order_date instead of oi.order_year\", \"confidence\": 0.6, \"reason\": \"Gold scopes line items by oi.order_year=2025 with no cancellation filter; the system joined g_orders, excluded cancelled orders and dated rows by o.order_date, so a different set of ordered/returned units is counted (GardenPro 25.63 -> 25.32, SmartTech 23.28 -> 23.64) and GadgetHub/BookWorld are displaced by HealthPlus/FitGear. The ABS() handling of negative return quantities is itself equivalent to gold.\"}",
+   "usage": null
+  }
+ ]
+}

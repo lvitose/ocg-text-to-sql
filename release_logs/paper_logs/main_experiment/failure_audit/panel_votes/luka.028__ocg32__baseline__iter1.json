@@ -1,0 +1,74 @@
+{
+ "key": "luka.028__ocg32__baseline__iter1",
+ "qid": "luka.028",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_deleted=FALSE filter",
+    "confidence": 0.7,
+    "reason": "The system added a WHERE is_deleted = FALSE restriction that has no basis in the question, changing every lead and conversion count (referral 124/57 -> 120/55) and the resulting ordering; it also dropped gold's lead_source IS NOT NULL guard."
+   },
+   "raw": "{\"key\": \"luka.028__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_deleted=FALSE filter\", \"confidence\": 0.7, \"reason\": \"The system added a WHERE is_deleted = FALSE restriction that has no basis in the question, changing every lead and conversion count (referral 124/57 -> 120/55) and the resulting ordering; it also dropped gold's lead_source IS NOT NULL guard.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_deleted=FALSE filter",
+    "confidence": 0.75,
+    "reason": "The system restricted crm_leads to is_deleted = FALSE, a filter the gold does not apply, so every lead and conversion count drops (referral 120/55 vs 124/57) and the ranking changes; its CAST(... AS FLOAT) also leaks float32 noise into the rate column."
+   },
+   "raw": "{\"key\": \"luka.028__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_deleted=FALSE filter\", \"confidence\": 0.75, \"reason\": \"The system restricted crm_leads to is_deleted = FALSE, a filter the gold does not apply, so every lead and conversion count drops (referral 120/55 vs 124/57) and the ranking changes; its CAST(... AS FLOAT) also leaks float32 noise into the rate column.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_deleted = FALSE (and missing lead_source IS NOT NULL)",
+    "confidence": 0.8,
+    "reason": "The question defines the rate over all leads of a source, as gold does, but the baseline filtered crm_leads to is_deleted = FALSE, shrinking every denominator and numerator (referral 124/57 -> 120/55, event 129/57 -> 127/56) and changing the ranking of web, trade_show and partner. The float division formatting and the added tie-break are cosmetic on top of that."
+   },
+   "raw": "{\"key\": \"luka.028__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_deleted = FALSE (and missing lead_source IS NOT NULL)\", \"confidence\": 0.8, \"reason\": \"The question defines the rate over all leads of a source, as gold does, but the baseline filtered crm_leads to is_deleted = FALSE, shrinking every denominator and numerator (referral 124/57 -> 120/55, event 129/57 -> 127/56) and changing the ranking of web, trade_show and partner. The float division formatting and the added tie-break are cosmetic on top of that.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_deleted = FALSE; missing lead_source IS NOT NULL",
+    "confidence": 0.75,
+    "reason": "The system restricted to is_deleted = FALSE, which the question never asks for, so every lead and conversion count is lower than gold (124/57 vs 120/55) and the ranking shifts; the FLOAT cast additionally emits unrounded values such as 0.45829999446868896."
+   },
+   "raw": "{\"key\": \"luka.028__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_deleted = FALSE; missing lead_source IS NOT NULL\", \"confidence\": 0.75, \"reason\": \"The system restricted to is_deleted = FALSE, which the question never asks for, so every lead and conversion count is lower than gold (124/57 vs 120/55) and the ranking shifts; the FLOAT cast additionally emits unrounded values such as 0.45829999446868896.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_deleted = FALSE filter; gold's lead_source IS NOT NULL omitted",
+    "confidence": 0.82,
+    "reason": "The system excluded soft-deleted leads, which the question never asks for, so every lead and conversion count is smaller than gold's (referral 120/55 vs 124/57) and the rate ordering changes; a single-precision FLOAT cast additionally leaves unrounded rates."
+   },
+   "raw": "{\"key\": \"luka.028__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_deleted = FALSE filter; gold's lead_source IS NOT NULL omitted\", \"confidence\": 0.82, \"reason\": \"The system excluded soft-deleted leads, which the question never asks for, so every lead and conversion count is smaller than gold's (referral 120/55 vs 124/57) and the rate ordering changes; a single-precision FLOAT cast additionally leaves unrounded rates.\"}",
+   "usage": null
+  }
+ ]
+}

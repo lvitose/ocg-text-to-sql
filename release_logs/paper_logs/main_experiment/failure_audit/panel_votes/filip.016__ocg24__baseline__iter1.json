@@ -1,0 +1,74 @@
+{
+ "key": "filip.016__ocg24__baseline__iter1",
+ "qid": "filip.016",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "attributed revenue omits ca.attribution_weight factor",
+    "confidence": 0.6,
+    "reason": "Gold defines attributed revenue as SUM(total_amount * attribution_weight) while the system sums total_amount unweighted, inflating meta_ads and organic_social ROAS; it additionally restricts revenue to campaigns that had CHF spend via the INNER JOIN, which depresses google_ads. The missing weight factor is the first error in the revenue formula."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"attributed revenue omits ca.attribution_weight factor\", \"confidence\": 0.6, \"reason\": \"Gold defines attributed revenue as SUM(total_amount * attribution_weight) while the system sums total_amount unweighted, inflating meta_ads and organic_social ROAS; it additionally restricts revenue to campaigns that had CHF spend via the INNER JOIN, which depresses google_ads. The missing weight factor is the first error in the revenue formula.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "omitted attribution_weight factor in attributed revenue",
+    "confidence": 0.55,
+    "reason": "The system sums go.total_amount for last-touch attributions instead of total_amount * ca.attribution_weight, inflating attributed revenue (meta_ads ROAS 0.21 vs 0.06); secondarily it restricts revenue to campaigns that had CHF spend rather than to channels, which depresses google_ads (0.09 vs 0.11)."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"omitted attribution_weight factor in attributed revenue\", \"confidence\": 0.55, \"reason\": \"The system sums go.total_amount for last-touch attributions instead of total_amount * ca.attribution_weight, inflating attributed revenue (meta_ads ROAS 0.21 vs 0.06); secondarily it restricts revenue to campaigns that had CHF spend rather than to channels, which depresses google_ads (0.09 vs 0.11).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "omitted attribution_weight factor",
+    "confidence": 0.7,
+    "reason": "The system sums go.total_amount per last-touch touchpoint without multiplying by ca.attribution_weight, so each channel is credited full order value (meta_ads 0.21 vs 0.06, organic_social 0.18 vs 0.06). A secondary error compounds it: channel_metrics INNER-joins CHF spend at campaign level before LEFT-joining revenue, discarding revenue of campaigns without Q4 CHF spend, which pushes google_ads down to 0.09 from 0.11."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"omitted attribution_weight factor\", \"confidence\": 0.7, \"reason\": \"The system sums go.total_amount per last-touch touchpoint without multiplying by ca.attribution_weight, so each channel is credited full order value (meta_ads 0.21 vs 0.06, organic_social 0.18 vs 0.06). A secondary error compounds it: channel_metrics INNER-joins CHF spend at campaign level before LEFT-joining revenue, discarding revenue of campaigns without Q4 CHF spend, which pushes google_ads down to 0.09 from 0.11.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "omitted attribution_weight factor in attributed revenue",
+    "confidence": 0.6,
+    "reason": "The system sums go.total_amount without multiplying by ca.attribution_weight, so attributed revenue is unweighted and inflated (meta_ads 0.21 vs 0.06); a second, parallel error is that revenue is only counted for campaigns that had CHF spend (INNER JOIN mc -> per-campaign CHF spend), which pushes google_ads the other way (0.09 vs 0.11)."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"omitted attribution_weight factor in attributed revenue\", \"confidence\": 0.6, \"reason\": \"The system sums go.total_amount without multiplying by ca.attribution_weight, so attributed revenue is unweighted and inflated (meta_ads 0.21 vs 0.06); a second, parallel error is that revenue is only counted for campaigns that had CHF spend (INNER JOIN mc -> per-campaign CHF spend), which pushes google_ads the other way (0.09 vs 0.11).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "omitted attribution_weight factor in revenue",
+    "confidence": 0.7,
+    "reason": "Attributed revenue was computed as SUM(go.total_amount) instead of SUM(total_amount * attribution_weight), which is the only way meta_ads/organic_social ROAS could rise to 0.21/0.18 above gold's 0.06; a secondary error is restricting revenue to campaigns that had CHF spend, which pulls google_ads down."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"omitted attribution_weight factor in revenue\", \"confidence\": 0.7, \"reason\": \"Attributed revenue was computed as SUM(go.total_amount) instead of SUM(total_amount * attribution_weight), which is the only way meta_ads/organic_social ROAS could rise to 0.21/0.18 above gold's 0.06; a secondary error is restricting revenue to campaigns that had CHF spend, which pulls google_ads down.\"}",
+   "usage": null
+  }
+ ]
+}

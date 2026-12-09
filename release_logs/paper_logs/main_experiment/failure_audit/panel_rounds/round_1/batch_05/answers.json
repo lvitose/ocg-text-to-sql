@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.006__ocg24__baseline__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN instead of INNER on monthly CHF spend",
+    "confidence": 0.6,
+    "reason": "All shared cohort rows match gold exactly; the only difference is that the system LEFT JOINs monthly CHF spend and cohort margin onto the cohorts and therefore keeps a 12th 2024 cohort month that gold's INNER JOINs drop (a month with no CHF-booked spend record)."
+  },
+  {
+    "key": "filip.013__ocg24__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE restriction",
+    "confidence": 0.8,
+    "reason": "The units-ordered and units-returned expressions are equivalent to gold (ABS(qty) vs -qty on negative return rows), but the system joins g_orders solely to add go.is_cancelled = FALSE, a restriction the question never asks for, which shifts every brand's rate and the top-10 ranking."
+  },
+  {
+    "key": "filip.016__ocg24__baseline__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "attributed revenue omits ca.attribution_weight factor",
+    "confidence": 0.6,
+    "reason": "Gold defines attributed revenue as SUM(total_amount * attribution_weight) while the system sums total_amount unweighted, inflating meta_ads and organic_social ROAS; it additionally restricts revenue to campaigns that had CHF spend via the INNER JOIN, which depresses google_ads. The missing weight factor is the first error in the revenue formula."
+  },
+  {
+    "key": "luka.002__ocg24__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unbroken tie at P90 = 0.0",
+    "confidence": 0.75,
+    "reason": "The system's query is functionally identical to gold (same filter, percentiles, HAVING and ORDER BY) and returns the same five carriers with identical values; FedEx and UPS are tied at P90 = 0.0 and neither gold nor the system specifies a tie-break, so the positional mismatch is an artefact of ordered comparison."
+  },
+  {
+    "key": "luka.013__ocg24__baseline__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate scaled x100 (percent instead of share)",
+    "confidence": 0.75,
+    "reason": "The question asks for the on-time rate as a share rounded to 4 decimals (0.5479) but the system multiplies by 100.0 and returns 54.7945; the count and median lead time are correct, so the scaling of the ratio is the substantive error, with the differing column order compounding the positional mismatch."
+  },
+  {
+    "key": "luka.027__ocg24__baseline__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.55,
+    "reason": "The system restricts attributed revenue by the attribution touchpoint year rather than the order year the question specifies ('attributed revenue from non-cancelled orders' in 2025), changing both channels' revenue; it also converts non-CHF spend through currency_exchange_rates although the question asks only for total ad spend, shifting the spend figures slightly."
+  },
+  {
+    "key": "marko.008__ocg24__baseline__iter1",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold averages over PO line items (fan-out) although the question says per purchase order",
+    "confidence": 0.7,
+    "reason": "The question defines the average as taken 'across all of that supplier's delivered purchase orders that contain at least one product of the given brand', which is exactly the system's DISTINCT (purchase_order_id, brand) grain; gold instead fans out over supplier_purchase_order_items so POs with several items of a brand are weighted multiple times, making the small per-brand differences a debatable-gold artefact."
+  },
+  {
+    "key": "marko.012__ocg24__baseline__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.75,
+    "reason": "Spend per target audience matches gold exactly; only the attributed margin differs, because the system applies the 2025 restriction to ca.touchpoint_date while the question scopes it to non-cancelled orders during 2025 (o.order_date), swapping margin in and out of each audience."
+  },
+  {
+    "key": "marko.019__ocg24__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.8,
+    "reason": "The question simply counts data subject requests received in 2025 (56); the system adds an unrequested legal_basis LIKE 'gdpr_art_%' predicate on the GDPR request table and drops two rows, returning 54."
+  },
+  {
+    "key": "ratko.018__ocg24__baseline__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN to currency_exchange_rates drops CHF-native spend rows",
+    "confidence": 0.6,
+    "reason": "Instead of filtering spend_currency = 'CHF', the system INNER JOINs campaign_daily_spend to currency_exchange_rates on from_currency and converts everything, so records already booked in CHF (which have no CHF->CHF rate row) are silently dropped and only converted foreign spend survives the >= 5000 HAVING; the result is an entirely different set of five campaigns."
+  },
+  {
+    "key": "ratko.020__ocg24__baseline__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "ca.utm_source used as channel instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The revenue amounts are computed correctly, but the system groups by campaign_attributions.utm_source rather than joining marketing_campaigns for the channel, producing labels such as 'google', 'facebook' and 'display_network' instead of 'google_ads', 'meta_ads' and 'display', with a different alphabetical ordering."
+  },
+  {
+    "key": "filip.001__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and employees.role='warehouse_picker' predicates",
+    "confidence": 0.7,
+    "reason": "Shift and worker counts match gold, but the system restricts revenue line items to item_type = 'product' (the question only excludes cancelled orders and returns) and averages items picked over warehouse_picker employees only, inflating that column from 93/78/74 to about 139 for every warehouse."
+  },
+  {
+    "key": "filip.004__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE and customer_id equality on the acquisition count",
+    "confidence": 0.55,
+    "reason": "Every campaign's newly-acquired customer count comes out lower than gold because the system additionally requires the first order to be non-cancelled and forces ca.customer_id to equal the order's customer_id, neither of which the question asks for; the unrequested FX conversion of spend also perturbs two of the five spend figures."
+  },
+  {
+    "key": "filip.005__ocg24__baseline__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "spend-driven LEFT JOIN yields channels with zero acquired customers",
+    "confidence": 0.75,
+    "reason": "The six channels gold returns are reproduced with identical counts and CAC values, but the system drives off CHF spend and LEFT JOINs the acquisition counts, so affiliate and direct_mail (no last-touch acquired customers, CAC coalesced to 0.0) are added and sorted to the top, shifting every position."
+  },
+  {
+    "key": "filip.006__ocg24__baseline__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN instead of INNER on monthly CHF spend",
+    "confidence": 0.6,
+    "reason": "As in iteration 1, the cohort sizes, CAC, margin and payback values match gold on the shared rows; the system LEFT JOINs monthly CHF spend and cohort margin and keeps a 12th 2024 cohort month that gold's INNER JOINs exclude, so the row counts differ (12 vs 11)."
+  }
+]

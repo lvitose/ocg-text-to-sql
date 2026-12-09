@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg32__agent__iter1",
+ "qid": "filip.001",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' predicate on g_order_items",
+    "confidence": 0.72,
+    "reason": "The agent retrieved g_order_items in full (get_table_columns compact=false) and used revenue_net correctly, but added item_type = 'product' after inspecting the distinct values, excluding voucher and shipping line items the question did not exclude ('non-cancelled, non-returned line items only'), so every warehouse revenue figure comes out low (684805.22 -> 650844.20). A secondary factor is that gold can fan out an order across multiple delivered shipments while the system de-duplicates order_id first; the shift columns match exactly."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' predicate on g_order_items\", \"confidence\": 0.72, \"reason\": \"The agent retrieved g_order_items in full (get_table_columns compact=false) and used revenue_net correctly, but added item_type = 'product' after inspecting the distinct values, excluding voucher and shipping line items the question did not exclude ('non-cancelled, non-returned line items only'), so every warehouse revenue figure comes out low (684805.22 -> 650844.20). A secondary factor is that gold can fan out an order across multiple delivered shipments while the system de-duplicates order_id first; the shift columns match exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' predicate drops shipping/voucher lines",
+    "confidence": 0.6,
+    "reason": "The question says to use non-cancelled, non-returned line items, but the system added item_type = 'product', excluding shipping and voucher lines from revenue_net; shifts, workers and items-per-shift match gold exactly and only the revenue column is short (650844.20 vs 684805.22). Gold's shipments-to-items join may additionally fan out orders split across several delivered shipments, but the surplus item_type filter is the system's own unrequested deviation and comes first in the chain."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' predicate drops shipping/voucher lines\", \"confidence\": 0.6, \"reason\": \"The question says to use non-cancelled, non-returned line items, but the system added item_type = 'product', excluding shipping and voucher lines from revenue_net; shifts, workers and items-per-shift match gold exactly and only the revenue column is short (650844.20 vs 684805.22). Gold's shipments-to-items join may additionally fan out orders split across several delivered shipments, but the surplus item_type filter is the system's own unrequested deviation and comes first in the chain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' restriction on line items",
+    "confidence": 0.6,
+    "reason": "The question restricts only to non-cancelled, non-returned line items, but the system added goi.item_type='product', dropping shipping and voucher lines and lowering every warehouse's revenue by about 5% while the shift columns match gold exactly. Its per-order pre-aggregation also avoids gold's multi-shipment fan-out, a second-order difference in the same direction."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' restriction on line items\", \"confidence\": 0.6, \"reason\": \"The question restricts only to non-cancelled, non-returned line items, but the system added goi.item_type='product', dropping shipping and voucher lines and lowering every warehouse's revenue by about 5% while the shift columns match gold exactly. Its per-order pre-aggregation also avoids gold's multi-shipment fan-out, a second-order difference in the same direction.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' restriction on line items",
+    "confidence": 0.65,
+    "reason": "Shifts, workers and items-per-shift match exactly and only revenue is low, because the agent restricted g_order_items to item_type='product' while the question asks for all non-returned line items of non-cancelled orders. A possible contributing factor is that gold does not de-duplicate multi-shipment orders while the agent's DISTINCT order_id does, which would inflate gold instead; the item_type filter is the unambiguous system-side deviation."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' restriction on line items\", \"confidence\": 0.65, \"reason\": \"Shifts, workers and items-per-shift match exactly and only revenue is low, because the agent restricted g_order_items to item_type='product' while the question asks for all non-returned line items of non-cancelled orders. A possible contributing factor is that gold does not de-duplicate multi-shipment orders while the agent's DISTINCT order_id does, which would inflate gold instead; the item_type filter is the unambiguous system-side deviation.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' predicate on g_order_items",
+    "confidence": 0.6,
+    "reason": "Shift counts, worker counts and items-picked averages match gold exactly; only net revenue is short at every warehouse because the system restricted line items to item_type='product' while the question asks only for non-cancelled, non-returned line items. The agent had seen g_order_items in full via get_table_columns, so this is not a retrieval miss."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' predicate on g_order_items\", \"confidence\": 0.6, \"reason\": \"Shift counts, worker counts and items-picked averages match gold exactly; only net revenue is short at every warehouse because the system restricted line items to item_type='product' while the question asks only for non-cancelled, non-returned line items. The agent had seen g_order_items in full via get_table_columns, so this is not a retrieval miss.\"}",
+   "usage": null
+  }
+ ]
+}

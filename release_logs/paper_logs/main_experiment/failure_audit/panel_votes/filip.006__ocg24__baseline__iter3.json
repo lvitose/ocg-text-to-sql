@@ -1,0 +1,74 @@
+{
+ "key": "filip.006__ocg24__baseline__iter3",
+ "qid": "filip.006",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN keeps a 12th cohort month that gold's INNER JOIN drops",
+    "confidence": 0.7,
+    "reason": "Cohort sizes, CAC, margin and payback all match gold on the matched months, and the only structural difference is the LEFT JOIN from cohort_sizes to spend/margin, which returns 12 months instead of 11 and shifts every later row positionally; the extra NULL-metric month is a semi-defensible reading but gold's INNER-join answer is well defined."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN keeps a 12th cohort month that gold's INNER JOIN drops\", \"confidence\": 0.7, \"reason\": \"Cohort sizes, CAC, margin and payback all match gold on the matched months, and the only structural difference is the LEFT JOIN from cohort_sizes to spend/margin, which returns 12 months instead of 11 and shifts every later row positionally; the extra NULL-metric month is a semi-defensible reading but gold's INNER-join answer is well defined.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT instead of INNER join adds a cohort month with no spend/margin",
+    "confidence": 0.7,
+    "reason": "Gold inner-joins cohort size, margin and CHF spend, so a 2024 cohort month lacking a matching spend or margin row is dropped; the system LEFT JOINs both and returns 12 rows instead of 11. The extra row shifts every later row by one position, which is why only the first five positions match despite identical values."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT instead of INNER join adds a cohort month with no spend/margin\", \"confidence\": 0.7, \"reason\": \"Gold inner-joins cohort size, margin and CHF spend, so a 2024 cohort month lacking a matching spend or margin row is dropped; the system LEFT JOINs both and returns 12 rows instead of 11. The extra row shifts every later row by one position, which is why only the first five positions match despite identical values.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOINs keep a cohort month gold's INNER JOINs drop (12 rows vs 11)",
+    "confidence": 0.75,
+    "reason": "The first five cohort months match exactly; the system LEFT JOINs monthly CHF spend and cohort margin onto cohort size, so a month lacking a matching spend/margin row survives with NULLs and shifts every later row out of position, whereas gold's INNER JOINs exclude it."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOINs keep a cohort month gold's INNER JOINs drop (12 rows vs 11)\", \"confidence\": 0.75, \"reason\": \"The first five cohort months match exactly; the system LEFT JOINs monthly CHF spend and cohort margin onto cohort size, so a month lacking a matching spend/margin row survives with NULLs and shifts every later row out of position, whereas gold's INNER JOINs exclude it.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN keeps a 2024 cohort month with no CHF spend (gold INNER JOIN drops it)",
+    "confidence": 0.55,
+    "reason": "The system's 12 rows are a strict superset of the gold's 11 with identical values; driving off cohort_sizes with LEFT JOINs retains the 2024 month that has no CHF-booked spend, and that single extra row shifts every later row by one position (5/11 positional matches). ANNOTATION_NOISE is a serious alternative, as the question asks for 'each such monthly cohort' and never excludes months lacking CHF spend. Same call as filip.005."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN keeps a 2024 cohort month with no CHF spend (gold INNER JOIN drops it)\", \"confidence\": 0.55, \"reason\": \"The system's 12 rows are a strict superset of the gold's 11 with identical values; driving off cohort_sizes with LEFT JOINs retains the 2024 month that has no CHF-booked spend, and that single extra row shifts every later row by one position (5/11 positional matches). ANNOTATION_NOISE is a serious alternative, as the question asks for 'each such monthly cohort' and never excludes months lacking CHF spend. Same call as filip.005.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN yields a 12th cohort month the gold's INNER JOIN drops",
+    "confidence": 0.6,
+    "reason": "The first five rows agree exactly; the system returned 12 cohort months to gold's 11 because it LEFT JOINs spend and margin onto cohort size while the gold INNER JOINs all three, and the extra row inserted at position 6 shifts every later row. Borderline ANNOTATION_NOISE, since the dropped month is a real 2024 cohort that gold silently loses, but the join structure is the honest structural label."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN yields a 12th cohort month the gold's INNER JOIN drops\", \"confidence\": 0.6, \"reason\": \"The first five rows agree exactly; the system returned 12 cohort months to gold's 11 because it LEFT JOINs spend and margin onto cohort size while the gold INNER JOINs all three, and the extra row inserted at position 6 shifts every later row. Borderline ANNOTATION_NOISE, since the dropped month is a real 2024 cohort that gold silently loses, but the join structure is the honest structural label.\"}",
+   "usage": null
+  }
+ ]
+}

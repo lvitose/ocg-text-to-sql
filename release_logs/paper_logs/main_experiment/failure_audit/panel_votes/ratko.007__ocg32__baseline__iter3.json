@@ -1,0 +1,74 @@
+{
+ "key": "ratko.007__ocg32__baseline__iter3",
+ "qid": "ratko.007",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' labels",
+    "confidence": 0.9,
+    "reason": "Counts (2400/600) and averages (3.7104/3.6217) match gold exactly and the group order is the requested verified-first, but the system maps verified_purchase to a CASE label so the first column compares as text rather than True/False. Pure presentation artefact."
+   },
+   "raw": "{\"key\": \"ratko.007__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"boolean rendered as 'Verified'/'Unverified' labels\", \"confidence\": 0.9, \"reason\": \"Counts (2400/600) and averages (3.7104/3.6217) match gold exactly and the group order is the requested verified-first, but the system maps verified_purchase to a CASE label so the first column compares as text rather than True/False. Pure presentation artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' text",
+    "confidence": 0.85,
+    "reason": "Grouping, ordering, counts (2400/600) and averages (3.7104/3.6217) all match gold; only the first column is rendered as a text label instead of the raw boolean."
+   },
+   "raw": "{\"key\": \"ratko.007__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"boolean rendered as 'Verified'/'Unverified' text\", \"confidence\": 0.85, \"reason\": \"Grouping, ordering, counts (2400/600) and averages (3.7104/3.6217) all match gold; only the first column is rendered as a text label instead of the raw boolean.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' labels",
+    "confidence": 0.9,
+    "reason": "The grouping, counts (2400/600), averages (3.7104/3.6217) and the verified-first ordering all match the gold exactly; the system merely presented verified_purchase as a text label instead of the raw boolean, which satisfies the question's 'whether the review was verified'. The mismatch is purely a value-formatting artefact of the comparison."
+   },
+   "raw": "{\"key\": \"ratko.007__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"boolean rendered as 'Verified'/'Unverified' labels\", \"confidence\": 0.9, \"reason\": \"The grouping, counts (2400/600), averages (3.7104/3.6217) and the verified-first ordering all match the gold exactly; the system merely presented verified_purchase as a text label instead of the raw boolean, which satisfies the question's 'whether the review was verified'. The mismatch is purely a value-formatting artefact of the comparison.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' strings",
+    "confidence": 0.85,
+    "reason": "Grouping, counts (2400/600), 4-decimal averages (3.7104/3.6217) and the verified-first ordering all match the gold exactly. The system merely projected verified_purchase through a CASE into text labels, so the mismatch is purely a value-formatting artefact of the comparison."
+   },
+   "raw": "{\"key\": \"ratko.007__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"boolean rendered as 'Verified'/'Unverified' strings\", \"confidence\": 0.85, \"reason\": \"Grouping, counts (2400/600), 4-decimal averages (3.7104/3.6217) and the verified-first ordering all match the gold exactly. The system merely projected verified_purchase through a CASE into text labels, so the mismatch is purely a value-formatting artefact of the comparison.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' label",
+    "confidence": 0.85,
+    "reason": "Counts (2400/600) and average ratings (3.7104/3.6217) match exactly and the verified group is still first; the system merely projects verified_purchase as a text label instead of the raw boolean, which the comparator reads as a value mismatch."
+   },
+   "raw": "{\"key\": \"ratko.007__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"boolean rendered as 'Verified'/'Unverified' label\", \"confidence\": 0.85, \"reason\": \"Counts (2400/600) and average ratings (3.7104/3.6217) match exactly and the verified group is still first; the system merely projects verified_purchase as a text label instead of the raw boolean, which the comparator reads as a value mismatch.\"}",
+   "usage": null
+  }
+ ]
+}

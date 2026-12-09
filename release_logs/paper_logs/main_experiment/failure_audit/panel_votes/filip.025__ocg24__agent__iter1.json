@@ -1,0 +1,74 @@
+{
+ "key": "filip.025__ocg24__agent__iter1",
+ "qid": "filip.025",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped on supplier_id",
+    "confidence": 0.85,
+    "reason": "The OTIF percentages are computed correctly and match the gold values row for row, but the agent keyed the output on supplier_id instead of supplier_name; suppliers.supplier_name was absent from the seed (no suppliers columns in the Exact Column Names block) and no tool call surfaced it, so the required identifier column was never available."
+   },
+   "raw": "{\"key\": \"filip.025__ocg24__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; grouped on supplier_id\", \"confidence\": 0.85, \"reason\": \"The OTIF percentages are computed correctly and match the gold values row for row, but the agent keyed the output on supplier_id instead of supplier_name; suppliers.supplier_name was absent from the seed (no suppliers columns in the Exact Column Names block) and no tool call surfaced it, so the required identifier column was never available.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped/labelled by supplier_id",
+    "confidence": 0.75,
+    "reason": "The OTIF percentages are identical to gold, but the required label column suppliers.supplier_name was not in the seed (explicitly listed as missing) and the two tool calls only touched supplier_purchase_orders, so the agent grouped and labelled by supplier_id instead. Slight caveat: the explore() output is not shown, so 'not surfaced by tools' is inferred from the tools' scope."
+   },
+   "raw": "{\"key\": \"filip.025__ocg24__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; grouped/labelled by supplier_id\", \"confidence\": 0.75, \"reason\": \"The OTIF percentages are identical to gold, but the required label column suppliers.supplier_name was not in the seed (explicitly listed as missing) and the two tool calls only touched supplier_purchase_orders, so the agent grouped and labelled by supplier_id instead. Slight caveat: the explore() output is not shown, so 'not surfaced by tools' is inferred from the tools' scope.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never surfaced",
+    "confidence": 0.85,
+    "reason": "The percentages are identical to gold but the system keyed the output on supplier_id because suppliers.supplier_name appeared nowhere in the seed (only the table header line) and neither explore(supplier_purchase_orders) nor get_distinct_values(status) surfaced the suppliers columns. Required gold column was not retrievable from what the agent saw."
+   },
+   "raw": "{\"key\": \"filip.025__ocg24__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never surfaced\", \"confidence\": 0.85, \"reason\": \"The percentages are identical to gold but the system keyed the output on supplier_id because suppliers.supplier_name appeared nowhere in the seed (only the table header line) and neither explore(supplier_purchase_orders) nor get_distinct_values(status) surfaced the suppliers columns. Required gold column was not retrievable from what the agent saw.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped by supplier_id",
+    "confidence": 0.75,
+    "reason": "The OTIF values are identical to gold (63.08, 61.64, 61.04, ...), so the only defect is that the system reported supplier_id instead of supplier_name: the seed carried the suppliers table in the overview and the FK pointer, but supplier_name itself was absent and explore() was aimed only at supplier_purchase_orders, so the name column was never surfaced."
+   },
+   "raw": "{\"key\": \"filip.025__ocg24__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; grouped by supplier_id\", \"confidence\": 0.75, \"reason\": \"The OTIF values are identical to gold (63.08, 61.64, 61.04, ...), so the only defect is that the system reported supplier_id instead of supplier_name: the seed carried the suppliers table in the overview and the FK pointer, but supplier_name itself was absent and explore() was aimed only at supplier_purchase_orders, so the name column was never surfaced.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped/output by supplier_id",
+    "confidence": 0.75,
+    "reason": "The OTIF percentages and their ranking are identical to gold, but the system labels suppliers by supplier_id because suppliers.supplier_name was not in the seed (the seed's exact-column block lists only supplier_purchase_orders and its items) and no tool call surfaced it. The agent never joined suppliers at all, so the required gold column was neither seeded nor retrieved."
+   },
+   "raw": "{\"key\": \"filip.025__ocg24__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; grouped/output by supplier_id\", \"confidence\": 0.75, \"reason\": \"The OTIF percentages and their ranking are identical to gold, but the system labels suppliers by supplier_id because suppliers.supplier_name was not in the seed (the seed's exact-column block lists only supplier_purchase_orders and its items) and no tool call surfaced it. The agent never joined suppliers at all, so the required gold column was neither seeded nor retrieved.\"}",
+   "usage": null
+  }
+ ]
+}

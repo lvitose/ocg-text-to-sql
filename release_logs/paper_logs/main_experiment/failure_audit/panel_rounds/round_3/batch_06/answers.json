@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.012__ocg24__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + integer formatted as 4.00",
+    "confidence": 0.92,
+    "reason": "All three values match gold exactly (4, 2.6, 3.4); the only differences are that the columns are emitted in a different order and the count is rounded to 4.00, so the fail is a comparator formatting/positional artefact rather than a different answer."
+  },
+  {
+    "key": "filip.013__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE filter via g_orders join",
+    "confidence": 0.85,
+    "reason": "The system joined g_orders solely to add an is_cancelled = FALSE restriction that the gold does not apply, which shrinks both ordered and returned units per brand and reshuffles the top-10 ranking; iter3 of the same question reproduces exactly these numbers with order_year, confirming the cancellation filter (not the date column) is the driver."
+  },
+  {
+    "key": "luka.002__ocg24__baseline__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "reversed DATE_DIFF argument order (estimated minus actual)",
+    "confidence": 0.9,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the delay the question and gold define, so the median flips sign (-2.0 vs 2.0) and the P90 becomes the negated P10 (3.0 vs 6.0), changing both values and the carrier ranking."
+  },
+  {
+    "key": "luka.013__ocg24__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order only",
+    "confidence": 0.95,
+    "reason": "The system returns exactly the gold values (219, 0.5479, 11.0) with the rate placed before the count; the query is functionally identical to gold and only the positional column comparison fails."
+  },
+  {
+    "key": "luka.027__ocg24__baseline__iter2",
+    "category": "WRONG_COLUMN",
+    "subtype": "ca.touchpoint_date instead of o.order_date for the 2025 revenue filter (plus unrequested FX conversion of spend)",
+    "confidence": 0.55,
+    "reason": "For attributed revenue the system restricted the year on campaign_attributions.touchpoint_date rather than on the joined g_orders.order_date the question specifies, moving revenue by 1-3% per channel; a secondary, smaller error is the unrequested currency_exchange_rates conversion that shifts spend by ~0.4%."
+  },
+  {
+    "key": "marko.011__ocg24__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "single-precision FLOAT cast plus gold's own underspecified tie order",
+    "confidence": 0.62,
+    "reason": "The headcount definitions, growth formula and ORDER BY are identical to gold; the mismatches are 22.22 serialized as 22.219999... because of the ::FLOAT (single-precision) cast, and rows that tie on the sort key (sales/engineering at +2, finance/marketing at +1) landing in a different but equally valid order since gold specifies no tie-break."
+  },
+  {
+    "key": "marko.012__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra ca.touchpoint_date BETWEEN 2025 filter on attributions",
+    "confidence": 0.85,
+    "reason": "Spend matches gold to the cent for every audience, but the margin side adds a touchpoint_date-in-2025 restriction that gold does not have, dropping attribution rows whose touchpoint fell outside 2025 and lowering every attributed margin and hence the profit ranking."
+  },
+  {
+    "key": "marko.019__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis whitelist drops 2 of 56 rows",
+    "confidence": 0.6,
+    "reason": "The system added an enumerated legal_basis IN (six gdpr_art_* codes) restriction that gold does not apply, returning 54 instead of 56; if the table really does hold non-GDPR legal bases this reading would be defensible (ANNOTATION_NOISE), but the enumeration of exactly six article codes looks like an incomplete hand-built whitelist."
+  },
+  {
+    "key": "ratko.021__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "redefined 'very first order' as earliest non-cancelled order instead of nth_order = 1",
+    "confidence": 0.68,
+    "reason": "Instead of gold's nth_order = 1 the system took MIN(order_date) over non-cancelled orders and joined back on equal order_date, so customers whose true first order was cancelled (and any same-day duplicates) enter the cohort, inflating the population from 162 to 164 and shifting the non-attributed average order value."
+  },
+  {
+    "key": "filip.001__ocg24__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "invented pro-rata revenue allocation by shipment items_count / distinct SKUs",
+    "confidence": 0.8,
+    "reason": "Rather than summing revenue_net over the shipment-order-item join, the system apportioned each order's revenue as total_revenue * shipment.items_count / distinct_skus_in_order, an allocation formula nothing in the question asks for; the mixed direction of the error (Zurich up 684k->730k, Basel down 190k->178k) shows the redistribution, not the extra item_type filter, is the cause."
+  },
+  {
+    "key": "filip.004__ocg24__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on acquired customers (plus unrequested FX conversion of spend)",
+    "confidence": 0.68,
+    "reason": "The new-customer CTE adds go.is_cancelled = FALSE, which gold does not, cutting acquired-customer counts by 30-50% per campaign (6->4, 7->6, 4->2, 7->5) and thereby reordering the five lowest-CAC campaigns; the unrequested currency conversion of spend is a second, much smaller (~2.7%) error."
+  },
+  {
+    "key": "filip.005__ocg24__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend keeps channels with no acquired customers (8 rows vs 6)",
+    "confidence": 0.75,
+    "reason": "All six gold rows match value-for-value, but by driving the result from CHF spend and LEFT JOINing the acquisition counts the system keeps two extra channels with zero new customers and a NULL CAC, where gold's INNER JOIN drops them."
+  },
+  {
+    "key": "filip.006__ocg24__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOINs keep a cohort month gold's INNER JOINs drop (12 rows vs 11)",
+    "confidence": 0.75,
+    "reason": "The first five cohort months match exactly; the system LEFT JOINs monthly CHF spend and cohort margin onto cohort size, so a month lacking a matching spend/margin row survives with NULLs and shifts every later row out of position, whereas gold's INNER JOINs exclude it."
+  },
+  {
+    "key": "filip.013__ocg24__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE filter via g_orders join",
+    "confidence": 0.88,
+    "reason": "Year and item_type filters match gold exactly, so the only substantive difference is the added INNER JOIN to g_orders with is_cancelled = FALSE, which removes cancelled-order units from both numerator and denominator and changes every brand's return rate and the resulting ranking."
+  },
+  {
+    "key": "filip.014__ocg24__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "group_id fallback join fans out reviews across multiple categories",
+    "confidence": 0.72,
+    "reason": "The question says to use the review's specific product, but the system added a LEFT JOIN to a DISTINCT (group_id, top_category_label) mapping; since a group can carry more than one top category, reviews are duplicated across categories, which is why every average drops slightly and the ordering collapses."
+  }
+]

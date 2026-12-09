@@ -1,0 +1,46 @@
+incident_id,incident_number,affected_system,severity,started_at,detected_at,resolved_at,duration_minutes,root_cause_category,root_cause_summary,incident_commander,orders_impacted,revenue_impact_chf,postmortem_url
+INC-0979ebbc1d,INC-2025-0001,cart,sev3_minor,2025-04-28 01:27:00,2025-04-28 01:31:00,2025-04-28 03:43:00,136,human_error,Wrong config pushed to cart production,EMP-00113,0,0.0,
+INC-d19d7b872d,INC-2025-0002,auth,sev3_minor,2025-09-12 04:38:00,2025-09-12 04:51:00,2025-09-12 06:42:00,124,deployment,Rolled back v417 after auth regression,EMP-00121,0,0.0,
+INC-d25e53cbc2,INC-2025-0003,auth,sev3_minor,2025-07-24 03:35:00,2025-07-24 03:45:00,2025-07-24 05:46:00,131,deployment,Deployment introduced memory leak in auth,EMP-00120,0,0.0,
+INC-8aa6bafb31,INC-2024-0004,email,sev2_major,2024-07-24 16:48:00,2024-07-24 16:59:00,2024-07-24 18:36:00,108,network,DNS resolution failure for email backend,EMP-00115,0,0.0,https://internal.ocg.ch/incidents/INC-2024-0004
+INC-c35bb0622f,INC-2024-0005,checkout,sev4_low,2024-11-21 14:32:00,2024-11-21 14:43:00,2024-11-21 16:00:00,88,config_change,Feature flag flip broke checkout,EMP-00013,0,0.0,
+INC-78f5612084,INC-2024-0006,cart,sev3_minor,2024-12-21 11:39:00,2024-12-21 11:52:00,2024-12-21 13:04:00,85,third_party,Cloudflare issue affected cart traffic,EMP-00121,0,0.0,
+INC-2f2420b5cc,INC-2024-0007,payment,sev4_low,2024-04-18 02:40:00,2024-04-18 02:51:00,2024-04-18 03:14:00,34,human_error,Wrong config pushed to payment production,EMP-00004,0,0.0,
+INC-dbb8fa290d,INC-2024-0008,email,sev2_major,2024-01-03 23:56:00,2024-01-04 00:05:00,2024-01-04 07:41:00,465,human_error,Wrong config pushed to email production,EMP-00002,0,0.0,https://internal.ocg.ch/incidents/INC-2024-0008
+INC-a3215b214d,INC-2024-0009,auth,sev4_low,2024-01-28 07:39:00,2024-01-28 07:59:00,2024-01-28 09:05:00,86,network,AWS AZ network partition affected auth,EMP-00116,0,0.0,
+INC-a121613c9d,INC-2024-0010,cart,sev4_low,2024-06-03 18:36:00,2024-06-03 18:42:00,2024-06-03 20:15:00,99,human_error,Wrong config pushed to cart production,,0,0.0,
+INC-f74a8b9931,INC-2024-0011,email,sev3_minor,2024-07-11 08:41:00,2024-07-11 08:50:00,2024-07-11 10:43:00,122,third_party,Cloudflare issue affected email traffic,EMP-00118,0,0.0,
+INC-b4ec4e6cfa,INC-2024-0012,homepage,sev2_major,2024-08-08 15:34:00,2024-08-08 15:52:00,2024-08-08 20:32:00,298,capacity,homepage disk filled up during log rotation,EMP-00114,0,0.0,https://internal.ocg.ch/incidents/INC-2024-0012
+INC-24061fee5c,INC-2025-0013,product_search,sev4_low,2025-07-11 00:25:00,2025-07-11 00:27:00,2025-07-11 00:32:00,7,human_error,Engineer accidentally dropped product_search table,,0,0.0,
+INC-7ea226c1a9,INC-2025-0014,auth,sev2_major,2025-12-11 09:18:00,2025-12-11 09:35:00,2025-12-11 10:20:00,62,config_change,Misconfigured auth autoscaling caused instance churn,EMP-00118,0,0.0,https://internal.ocg.ch/incidents/INC-2025-0014
+INC-83d97cc0b9,INC-2024-0015,shipping,sev2_major,2024-10-09 12:03:00,2024-10-09 12:07:00,2024-10-09 18:03:00,360,deployment,Bad release caused 500 errors on shipping,EMP-00111,0,0.0,https://internal.ocg.ch/incidents/INC-2024-0015
+INC-ec5d7e6f34,INC-2025-0016,product_search,sev2_major,2025-03-27 19:16:00,2025-03-27 19:25:00,2025-03-27 20:38:00,82,deployment,Bad release caused 500 errors on product_search,EMP-00004,0,0.0,https://internal.ocg.ch/incidents/INC-2025-0016
+INC-4262ef09fb,INC-2024-0017,homepage,sev2_major,2024-06-10 02:17:00,2024-06-10 02:19:00,2024-06-10 06:00:00,223,deployment,Bad release caused 500 errors on homepage,EMP-00120,0,0.0,https://internal.ocg.ch/incidents/INC-2024-0017
+INC-ad5a7723ee,INC-2025-0018,product_search,sev4_low,2025-04-05 20:21:00,2025-04-05 20:34:00,2025-04-05 21:45:00,84,network,DNS resolution failure for product_search backend,,0,0.0,
+INC-88c4bc887a,INC-2025-0019,checkout,sev3_minor,2025-11-30 09:40:00,2025-11-30 09:57:00,2025-11-30 10:30:00,50,deployment,Bad release caused 500 errors on checkout,EMP-00116,0,0.0,
+INC-bb16efd522,INC-2026-0020,homepage,sev1_critical,2026-01-05 05:53:00,2026-01-05 06:10:00,2026-01-05 07:25:00,92,config_change,Misconfigured homepage autoscaling caused instance churn,EMP-00111,0,0.0,https://internal.ocg.ch/incidents/INC-2026-0020
+INC-46650439ee,INC-2025-0021,payment,sev3_minor,2025-01-15 03:55:00,2025-01-15 03:59:00,2025-01-15 07:17:00,202,database,Deadlock in payment transaction isolation,EMP-00001,0,0.0,
+INC-2f1e64a06e,INC-2024-0022,shipping,sev3_minor,2024-05-27 05:19:00,2024-05-27 05:28:00,2024-05-27 08:59:00,220,deployment,Rolled back v318 after shipping regression,EMP-00002,0,0.0,
+INC-6d4630f7db,INC-2026-0023,product_search,sev2_major,2026-01-08 16:38:00,2026-01-08 17:00:00,2026-01-08 23:03:00,385,database,Slow query on product_search table caused timeouts,EMP-00118,0,0.0,https://internal.ocg.ch/incidents/INC-2026-0023
+INC-58a8b58dbc,INC-2026-0024,cart,sev3_minor,2026-01-05 13:31:00,2026-01-05 13:56:00,2026-01-05 14:54:00,83,human_error,Wrong config pushed to cart production,EMP-00001,0,0.0,
+INC-19bd22f25c,INC-2025-0025,homepage,sev3_minor,2025-11-18 13:38:00,2025-11-18 13:55:00,2025-11-18 14:56:00,78,network,AWS AZ network partition affected homepage,EMP-00013,0,0.0,
+INC-85e6c0cf32,INC-2024-0026,inventory,sev3_minor,2024-05-13 05:35:00,2024-05-13 05:52:00,2024-05-13 07:00:00,85,human_error,Engineer accidentally dropped inventory table,EMP-00013,0,0.0,
+INC-36295bf1fb,INC-2024-0027,shipping,sev2_major,2024-01-19 15:05:00,2024-01-19 15:16:00,2024-01-19 22:33:00,448,deployment,Deployment introduced memory leak in shipping,EMP-00003,0,0.0,https://internal.ocg.ch/incidents/INC-2024-0027
+INC-9975d2d76a,INC-2025-0028,cart,sev2_major,2025-11-30 22:30:00,2025-11-30 22:46:00,2025-12-01 06:25:00,475,config_change,Feature flag flip broke cart,EMP-00003,102,13629.38,https://internal.ocg.ch/incidents/INC-2025-0028
+INC-3f5ce8b04f,INC-2026-0029,email,sev3_minor,2026-01-31 09:49:00,2026-01-31 10:06:00,2026-01-31 11:04:00,75,database,Deadlock in email transaction isolation,EMP-00001,0,0.0,
+INC-83ac39c90b,INC-2024-0030,email,sev3_minor,2024-03-22 00:22:00,2024-03-22 00:24:00,2024-03-22 03:30:00,188,human_error,Engineer accidentally dropped email table,EMP-00005,0,0.0,
+INC-0bb07b87a9,INC-2024-0031,homepage,sev3_minor,2024-03-29 13:05:00,2024-03-29 13:08:00,2024-03-29 15:25:00,140,config_change,Feature flag flip broke homepage,EMP-00115,0,0.0,
+INC-f9c1563197,INC-2025-0032,payment,sev4_low,2025-06-27 17:25:00,2025-06-27 17:38:00,2025-06-27 18:06:00,41,third_party,Cloudflare issue affected payment traffic,EMP-00117,0,0.0,
+INC-7a99db0ee4,INC-2025-0033,checkout,sev1_critical,2025-12-04 18:58:00,2025-12-04 19:20:00,2025-12-04 21:04:00,126,third_party,Google Maps API rate-limited our checkout,EMP-00115,57,6217.58,https://internal.ocg.ch/incidents/INC-2025-0033
+INC-4154589772,INC-2025-0034,checkout,sev2_major,2025-12-08 09:31:00,2025-12-08 09:40:00,2025-12-08 13:39:00,248,third_party,Cloudflare issue affected checkout traffic,EMP-00111,40,4120.67,https://internal.ocg.ch/incidents/INC-2025-0034
+INC-a799de1c19,INC-2025-0035,checkout,sev3_minor,2025-02-11 06:42:00,2025-02-11 07:03:00,2025-02-11 07:58:00,76,database,Slow query on checkout table caused timeouts,EMP-00002,0,0.0,
+INC-f8e5e3c93f,INC-2025-0036,inventory,sev3_minor,2025-03-08 21:00:00,2025-03-08 21:11:00,2025-03-08 23:12:00,132,third_party,Google Maps API rate-limited our inventory,EMP-00117,0,0.0,
+INC-9f6fc2e699,INC-2024-0037,inventory,sev3_minor,2024-04-24 23:15:00,2024-04-24 23:21:00,2024-04-25 02:03:00,168,third_party,Google Maps API rate-limited our inventory,EMP-00120,0,0.0,
+INC-05df127cdf,INC-2024-0038,checkout,sev3_minor,2024-01-05 04:13:00,2024-01-05 04:28:00,2024-01-05 07:16:00,183,config_change,Feature flag flip broke checkout,EMP-00122,0,0.0,
+INC-077c8e39e6,INC-2024-0039,shipping,sev3_minor,2024-03-03 06:03:00,2024-03-03 06:16:00,2024-03-03 08:49:00,166,human_error,Engineer accidentally dropped shipping table,EMP-00114,0,0.0,
+INC-8db5096189,INC-2024-0040,payment,sev2_major,2024-03-08 00:57:00,2024-03-08 01:09:00,2024-03-08 08:36:00,459,config_change,Feature flag flip broke payment,EMP-00114,95,11557.6,https://internal.ocg.ch/incidents/INC-2024-0040
+INC-fa076cf6a2,INC-2025-0041,product_search,sev1_critical,2025-01-29 20:19:00,2025-01-29 20:35:00,2025-01-29 22:41:00,142,deployment,Rolled back v462 after product_search regression,EMP-00121,0,0.0,https://internal.ocg.ch/incidents/INC-2025-0041
+INC-508ec474c4,INC-2026-0042,inventory,sev1_critical,2026-01-15 17:46:00,2026-01-15 17:58:00,2026-01-15 18:42:00,56,human_error,Wrong config pushed to inventory production,EMP-00117,0,0.0,https://internal.ocg.ch/incidents/INC-2026-0042
+INC-74ac3a63be,INC-2025-0043,homepage,sev4_low,2025-05-29 02:13:00,2025-05-29 02:26:00,2025-05-29 03:52:00,99,network,DNS resolution failure for homepage backend,,0,0.0,
+INC-d757786536,INC-2025-0044,auth,sev4_low,2025-03-02 08:19:00,2025-03-02 08:43:00,2025-03-02 10:05:00,106,database,Deadlock in auth transaction isolation,,0,0.0,
+INC-8253c09fc5,INC-2024-0045,email,sev3_minor,2024-04-13 14:39:00,2024-04-13 14:56:00,2024-04-13 17:30:00,171,human_error,Engineer accidentally dropped email table,EMP-00120,0,0.0,

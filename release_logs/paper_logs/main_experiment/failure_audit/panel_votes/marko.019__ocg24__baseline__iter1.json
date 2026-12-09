@@ -1,0 +1,74 @@
+{
+ "key": "marko.019__ocg24__baseline__iter1",
+ "qid": "marko.019",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.8,
+    "reason": "The question simply counts data subject requests received in 2025 (56); the system adds an unrequested legal_basis LIKE 'gdpr_art_%' predicate on the GDPR request table and drops two rows, returning 54."
+   },
+   "raw": "{\"key\": \"marko.019__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' predicate\", \"confidence\": 0.8, \"reason\": \"The question simply counts data subject requests received in 2025 (56); the system adds an unrequested legal_basis LIKE 'gdpr_art_%' predicate on the GDPR request table and drops two rows, returning 54.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.7,
+    "reason": "Right table and right date column, but the system adds a legal_basis filter that the question does not ask for, dropping 2 of the 56 data subject requests received in 2025."
+   },
+   "raw": "{\"key\": \"marko.019__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' predicate\", \"confidence\": 0.7, \"reason\": \"Right table and right date column, but the system adds a legal_basis filter that the question does not ask for, dropping 2 of the 56 data subject requests received in 2025.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.55,
+    "reason": "The system adds legal_basis LIKE 'gdpr_art_%' to a question that simply counts 2025 data subject requests, dropping 2 of 56 rows. The files do not show what legal_basis holds for those 2 rows, so a non-GDPR (e.g. Swiss nDSG) basis would make the filter arguably literal; on the gold's plain reading of this easy question it is an extra filter."
+   },
+   "raw": "{\"key\": \"marko.019__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' restriction\", \"confidence\": 0.55, \"reason\": \"The system adds legal_basis LIKE 'gdpr_art_%' to a question that simply counts 2025 data subject requests, dropping 2 of 56 rows. The files do not show what legal_basis holds for those 2 rows, so a non-GDPR (e.g. Swiss nDSG) basis would make the filter arguably literal; on the gold's plain reading of this easy question it is an extra filter.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.78,
+    "reason": "The count is over the right table and the right 2025 date column, but the system adds a legal_basis LIKE 'gdpr_art_%' restriction that the question does not call for, dropping 2 of the 56 data subject requests (54 vs 56)."
+   },
+   "raw": "{\"key\": \"marko.019__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' predicate\", \"confidence\": 0.78, \"reason\": \"The count is over the right table and the right 2025 date column, but the system adds a legal_basis LIKE 'gdpr_art_%' restriction that the question does not call for, dropping 2 of the 56 data subject requests (54 vs 56).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.6,
+    "reason": "The year filter and the count are otherwise identical to gold; the added legal_basis predicate removes 2 of the 56 2025 rows of data_subject_requests, and the question's mention of GDPR merely names what the table holds rather than asking for a sub-filter."
+   },
+   "raw": "{\"key\": \"marko.019__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' predicate\", \"confidence\": 0.6, \"reason\": \"The year filter and the count are otherwise identical to gold; the added legal_basis predicate removes 2 of the 56 2025 rows of data_subject_requests, and the question's mention of GDPR merely names what the table holds rather than asking for a sub-filter.\"}",
+   "usage": null
+  }
+ ]
+}

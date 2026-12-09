@@ -1,0 +1,74 @@
+{
+ "key": "luka.008__ocg32__agent__iter1",
+ "qid": "luka.008",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN on converted_opportunity_id keeps unmatched opportunities",
+    "confidence": 0.6,
+    "reason": "Gold INNER JOINs on co.lead_id = cl.lead_id and drops NULL industries; the system LEFT JOINed crm_leads on converted_opportunity_id with no industry IS NOT NULL filter, adding a ninth NULL-industry group that shifts the tail of the ordering (per-industry counts themselves are identical)."
+   },
+   "raw": "{\"key\": \"luka.008__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN on converted_opportunity_id keeps unmatched opportunities\", \"confidence\": 0.6, \"reason\": \"Gold INNER JOINs on co.lead_id = cl.lead_id and drops NULL industries; the system LEFT JOINed crm_leads on converted_opportunity_id with no industry IS NOT NULL filter, adding a ninth NULL-industry group that shifts the tail of the ordering (per-industry counts themselves are identical).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN on converted_opportunity_id instead of INNER JOIN on lead_id",
+    "confidence": 0.72,
+    "reason": "The LEFT JOIN keeps opportunities with no matching lead, producing a ninth NULL-industry group that gold excludes via the inner join plus industry IS NOT NULL; the matched industries are otherwise identical."
+   },
+   "raw": "{\"key\": \"luka.008__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN on converted_opportunity_id instead of INNER JOIN on lead_id\", \"confidence\": 0.72, \"reason\": \"The LEFT JOIN keeps opportunities with no matching lead, producing a ninth NULL-industry group that gold excludes via the inner join plus industry IS NOT NULL; the matched industries are otherwise identical.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN on converted_opportunity_id instead of INNER JOIN on lead_id",
+    "confidence": 0.75,
+    "reason": "The system linked leads through cl.converted_opportunity_id with a LEFT JOIN rather than co.lead_id with an inner join, so closed opportunities with no matching lead (or a lead carrying no industry) collapsed into an extra ninth, NULL-industry group that shifted the ordering."
+   },
+   "raw": "{\"key\": \"luka.008__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN on converted_opportunity_id instead of INNER JOIN on lead_id\", \"confidence\": 0.75, \"reason\": \"The system linked leads through cl.converted_opportunity_id with a LEFT JOIN rather than co.lead_id with an inner join, so closed opportunities with no matching lead (or a lead carrying no industry) collapsed into an extra ninth, NULL-industry group that shifted the ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN keeps lead-less opportunities as a NULL industry group",
+    "confidence": 0.72,
+    "reason": "The system LEFT JOINed crm_leads on converted_opportunity_id and never required a lead (gold uses an inner join on lead_id plus industry IS NOT NULL), so opportunities with no originating lead formed an extra NULL-industry group: 9 rows instead of 8, which shifts the tail positions even though the matched industries agree exactly."
+   },
+   "raw": "{\"key\": \"luka.008__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN keeps lead-less opportunities as a NULL industry group\", \"confidence\": 0.72, \"reason\": \"The system LEFT JOINed crm_leads on converted_opportunity_id and never required a lead (gold uses an inner join on lead_id plus industry IS NOT NULL), so opportunities with no originating lead formed an extra NULL-industry group: 9 rows instead of 8, which shifts the tail positions even though the matched industries agree exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN kept lead-less opportunities, adding a NULL-industry group",
+    "confidence": 0.7,
+    "reason": "Gold INNER JOINs crm_leads on lead_id and filters cl.industry IS NOT NULL; the system LEFT JOINed (on converted_opportunity_id) and kept opportunities with no lead, producing a 9th, NULL-industry group that shifts the positional comparison even though all eight real industries have identical counts and win rates."
+   },
+   "raw": "{\"key\": \"luka.008__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN kept lead-less opportunities, adding a NULL-industry group\", \"confidence\": 0.7, \"reason\": \"Gold INNER JOINs crm_leads on lead_id and filters cl.industry IS NOT NULL; the system LEFT JOINed (on converted_opportunity_id) and kept opportunities with no lead, producing a 9th, NULL-industry group that shifts the positional comparison even though all eight real industries have identical counts and win rates.\"}",
+   "usage": null
+  }
+ ]
+}

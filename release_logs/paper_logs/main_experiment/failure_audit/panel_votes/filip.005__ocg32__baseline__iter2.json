@@ -1,0 +1,74 @@
+{
+ "key": "filip.005__ocg32__baseline__iter2",
+ "qid": "filip.005",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "FULL OUTER JOIN instead of inner join between spend and acquisitions",
+    "confidence": 0.85,
+    "reason": "All six gold rows match positionally and by value; the system returned eight because the FULL OUTER JOIN keeps channels that had CHF spend but no last-touch-acquired new customer (NULL CAC), which the gold's inner join drops. No metric is miscomputed - only the row set is wrong."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"FULL OUTER JOIN instead of inner join between spend and acquisitions\", \"confidence\": 0.85, \"reason\": \"All six gold rows match positionally and by value; the system returned eight because the FULL OUTER JOIN keeps channels that had CHF spend but no last-touch-acquired new customer (NULL CAC), which the gold's inner join drops. No metric is miscomputed - only the row set is wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "FULL OUTER JOIN instead of INNER between spend and new customers",
+    "confidence": 0.85,
+    "reason": "All six gold rows are reproduced in the right order and with the right values; the system's FULL OUTER JOIN of channel spend to last-touch acquisitions added two extra channels that had spend but no newly acquired customers, giving 8 rows instead of 6."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"FULL OUTER JOIN instead of INNER between spend and new customers\", \"confidence\": 0.85, \"reason\": \"All six gold rows are reproduced in the right order and with the right values; the system's FULL OUTER JOIN of channel spend to last-touch acquisitions added two extra channels that had spend but no newly acquired customers, giving 8 rows instead of 6.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "FULL OUTER JOIN instead of inner join between channel spend and new customers",
+    "confidence": 0.85,
+    "reason": "All 6 gold rows are reproduced exactly and in the right order; the answer is wrong only because the FULL OUTER JOIN retains 2 extra channels that had CHF spend but no last-touch first-order acquisitions."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"FULL OUTER JOIN instead of inner join between channel spend and new customers\", \"confidence\": 0.85, \"reason\": \"All 6 gold rows are reproduced exactly and in the right order; the answer is wrong only because the FULL OUTER JOIN retains 2 extra channels that had CHF spend but no last-touch first-order acquisitions.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "FULL OUTER JOIN instead of INNER JOIN between spend and new customers",
+    "confidence": 0.85,
+    "reason": "All six gold rows match positionally; the system returned two extra channels that had CHF spend but no last-touch-attributed new customers, which gold's INNER JOIN between the spend and new-customer CTEs excludes."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"FULL OUTER JOIN instead of INNER JOIN between spend and new customers\", \"confidence\": 0.85, \"reason\": \"All six gold rows match positionally; the system returned two extra channels that had CHF spend but no last-touch-attributed new customers, which gold's INNER JOIN between the spend and new-customer CTEs excludes.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "FULL OUTER JOIN instead of inner join between spend and new-customer CTEs",
+    "confidence": 0.85,
+    "reason": "All six gold rows match positionally; the system returns 8 rows because the FULL OUTER JOIN keeps channels that had CHF spend but no last-touch-attributed new customers (NULL CAC), where gold's inner join drops them."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"FULL OUTER JOIN instead of inner join between spend and new-customer CTEs\", \"confidence\": 0.85, \"reason\": \"All six gold rows match positionally; the system returns 8 rows because the FULL OUTER JOIN keeps channels that had CHF spend but no last-touch-attributed new customers (NULL CAC), where gold's inner join drops them.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg24__baseline__iter1",
+ "qid": "filip.001",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level g_orders.products_revenue_net instead of line-item g_order_items.revenue_net with is_return = FALSE",
+    "confidence": 0.8,
+    "reason": "With the full schema visible the baseline still chose the pre-aggregated order-level revenue column - its own comment asserts it accounts for returns at the order level - so all three warehouse revenue figures are understated (537706.20 vs 684805.22 and so on) while shifts, workers and average items picked match exactly. The gold's non-returned line-item grain was available and simply not used."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level g_orders.products_revenue_net instead of line-item g_order_items.revenue_net with is_return = FALSE\", \"confidence\": 0.8, \"reason\": \"With the full schema visible the baseline still chose the pre-aggregated order-level revenue column - its own comment asserts it accounts for returns at the order level - so all three warehouse revenue figures are understated (537706.20 vs 684805.22 and so on) while shifts, workers and average items picked match exactly. The gold's non-returned line-item grain was available and simply not used.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level products_revenue_net instead of line-item revenue_net excluding returns",
+    "confidence": 0.85,
+    "reason": "With the full schema visible the baseline still summed g_orders.products_revenue_net per delivered order instead of gold's SUM(g_order_items.revenue_net) with is_return = FALSE, so all three warehouse revenues are understated (WH-ZURICH 537706.20 vs 684805.22) while the shift columns match; its own comment shows it knowingly chose the order-level column."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level products_revenue_net instead of line-item revenue_net excluding returns\", \"confidence\": 0.85, \"reason\": \"With the full schema visible the baseline still summed g_orders.products_revenue_net per delivered order instead of gold's SUM(g_order_items.revenue_net) with is_return = FALSE, so all three warehouse revenues are understated (WH-ZURICH 537706.20 vs 684805.22) while the shift columns match; its own comment shows it knowingly chose the order-level column.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level g_orders.products_revenue_net instead of g_order_items.revenue_net with is_return = FALSE",
+    "confidence": 0.85,
+    "reason": "With the full schema visible the baseline still summed the pre-aggregated order-level products_revenue_net rather than the line-item revenue_net restricted to non-return rows, so all three warehouse revenues are understated (537706.20 vs 684805.22 for WH-ZURICH) while the shift metrics match exactly. Its own comment shows the choice was deliberate, not a retrieval gap."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level g_orders.products_revenue_net instead of g_order_items.revenue_net with is_return = FALSE\", \"confidence\": 0.85, \"reason\": \"With the full schema visible the baseline still summed the pre-aggregated order-level products_revenue_net rather than the line-item revenue_net restricted to non-return rows, so all three warehouse revenues are understated (537706.20 vs 684805.22 for WH-ZURICH) while the shift metrics match exactly. Its own comment shows the choice was deliberate, not a retrieval gap.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level products_revenue_net instead of g_order_items.revenue_net with is_return = FALSE",
+    "confidence": 0.8,
+    "reason": "The baseline sees the whole schema yet chose the pre-aggregated order-level revenue column \u2014 its own comment calls this a simplification \u2014 instead of summing the non-return line items, so all three revenue figures are too low while the shift, worker and picking metrics match gold exactly."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level products_revenue_net instead of g_order_items.revenue_net with is_return = FALSE\", \"confidence\": 0.8, \"reason\": \"The baseline sees the whole schema yet chose the pre-aggregated order-level revenue column \\u2014 its own comment calls this a simplification \\u2014 instead of summing the non-return line items, so all three revenue figures are too low while the shift, worker and picking metrics match gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level products_revenue_net instead of item-level revenue_net with is_return = FALSE",
+    "confidence": 0.8,
+    "reason": "With the full schema visible the baseline still summed g_orders.products_revenue_net (net of returns, order grain) rather than SUM(g_order_items.revenue_net) over non-return line items, and its own comment admits the simplification; the three warehouse shift columns match exactly, so the revenue column choice is the whole error."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"order-level products_revenue_net instead of item-level revenue_net with is_return = FALSE\", \"confidence\": 0.8, \"reason\": \"With the full schema visible the baseline still summed g_orders.products_revenue_net (net of returns, order grain) rather than SUM(g_order_items.revenue_net) over non-return line items, and its own comment admits the simplification; the three warehouse shift columns match exactly, so the revenue column choice is the whole error.\"}",
+   "usage": null
+  }
+ ]
+}

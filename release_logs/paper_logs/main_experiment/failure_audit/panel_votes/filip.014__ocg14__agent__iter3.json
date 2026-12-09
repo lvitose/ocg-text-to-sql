@@ -1,0 +1,74 @@
+{
+ "key": "filip.014__ocg14__agent__iter3",
+ "qid": "filip.014",
+ "tier": 14,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku, with variant fan-out",
+    "confidence": 0.88,
+    "reason": "product_reviews.sku was in the seed at 0.997 and the question insists on 'that specific product', but the system joined on group_id to g_products, fanning each review out over all variants of the group and reweighting every top-category average (1/7 positional matches)."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku, with variant fan-out\", \"confidence\": 0.88, \"reason\": \"product_reviews.sku was in the seed at 0.997 and the question insists on 'that specific product', but the system joined on group_id to g_products, fanning each review out over all variants of the group and reweighting every top-category average (1/7 positional matches).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.7,
+    "reason": "Third repetition of the same wrong join key: product_reviews joined to g_products on group_id rather than the review's own sku, so the set of reviews per top-level category differs from the gold and all seven averages shift."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku\", \"confidence\": 0.7, \"reason\": \"Third repetition of the same wrong join key: product_reviews joined to g_products on group_id rather than the review's own sku, so the set of reviews per top-level category differs from the gold and all seven averages shift.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "A direct join on pr.group_id = gp.group_id multiplies each review by the number of variants in its group, so the category averages differ from the gold's one-review-per-specific-product sku join that the question explicitly describes. The seed describes product_reviews as being at the product group level and marks sku nullable, but the question's explicit 'one specific product' overrides that reading, so this is a join-key error rather than annotation noise."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"A direct join on pr.group_id = gp.group_id multiplies each review by the number of variants in its group, so the category averages differ from the gold's one-review-per-specific-product sku join that the question explicitly describes. The seed describes product_reviews as being at the product group level and marks sku nullable, but the question's explicit 'one specific product' overrides that reading, so this is a join-key error rather than annotation noise.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku, fan-out over variants",
+    "confidence": 0.8,
+    "reason": "Third repetition of the same join-key choice: product_reviews is joined to g_products on group_id rather than on the sku FK the question points at, so each review is duplicated across the group's sku variants and NULL-sku reviews are included. The resulting per-category averages (3.72/3.71/3.68) differ from gold and reorder the list."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku, fan-out over variants\", \"confidence\": 0.8, \"reason\": \"Third repetition of the same join-key choice: product_reviews is joined to g_products on group_id rather than on the sku FK the question points at, so each review is duplicated across the group's sku variants and NULL-sku reviews are included. The resulting per-category averages (3.72/3.71/3.68) differ from gold and reorder the list.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "Third repetition of the same wrong join key: pr.group_id = g.group_id instead of gold's r.sku = p.sku, so each review is matched to all variants of its product group rather than the one reviewed product the question names. Averages and ordering both shift (1/7 positional matches)."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"Third repetition of the same wrong join key: pr.group_id = g.group_id instead of gold's r.sku = p.sku, so each review is matched to all variants of its product group rather than the one reviewed product the question names. Averages and ordering both shift (1/7 positional matches).\"}",
+   "usage": null
+  }
+ ]
+}

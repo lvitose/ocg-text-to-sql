@@ -1,0 +1,74 @@
+{
+ "key": "filip.003__ocg32__baseline__iter1",
+ "qid": "filip.003",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "literal 'non-returned orders' and order-level total vs gold's line-level product-only revenue",
+    "confidence": 0.55,
+    "reason": "The question says 'total net revenue from non-cancelled, non-returned orders', and the system's order-level has_return=FALSE plus total_amount_net is a defensible literal reading; gold silently switches to line-level is_return and, via the INNER JOIN to g_products on sku, counts only product lines, so it is neither order-level nor 'total'."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"literal 'non-returned orders' and order-level total vs gold's line-level product-only revenue\", \"confidence\": 0.55, \"reason\": \"The question says 'total net revenue from non-cancelled, non-returned orders', and the system's order-level has_return=FALSE plus total_amount_net is a defensible literal reading; gold silently switches to line-level is_return and, via the INNER JOIN to g_products on sku, counts only product lines, so it is neither order-level nor 'total'.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "order-grain vs line-grain reading of 'non-returned'",
+    "confidence": 0.55,
+    "reason": "The question says 'non-cancelled, non-returned orders', which the system read literally as g_orders.has_return = FALSE, whereas the gold quietly switches to line grain (oi.is_return = FALSE) and keeps the non-returned lines of partially-returned orders; the sibling question filip.001 says 'line items' explicitly, so here the gold departs from its own wording and the system's reading is defensible."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"order-grain vs line-grain reading of 'non-returned'\", \"confidence\": 0.55, \"reason\": \"The question says 'non-cancelled, non-returned orders', which the system read literally as g_orders.has_return = FALSE, whereas the gold quietly switches to line grain (oi.is_return = FALSE) and keeps the non-returned lines of partially-returned orders; the sibling question filip.001 says 'line items' explicitly, so here the gold departs from its own wording and the system's reading is defensible.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "'non-returned orders' read at order grain (has_return) vs gold's line-item is_return",
+    "confidence": 0.6,
+    "reason": "The question literally says 'non-cancelled, non-returned orders', and the baseline documented and consistently implemented that order-level reading (has_return = FALSE with total_amount_net), which is a defensible alternative to gold's silent line-item is_return = FALSE substitution. Under its own stated interpretation the system's SQL is internally correct; only the interpretation of the debatable gold wording differs, which reshuffles the top 10."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"'non-returned orders' read at order grain (has_return) vs gold's line-item is_return\", \"confidence\": 0.6, \"reason\": \"The question literally says 'non-cancelled, non-returned orders', and the baseline documented and consistently implemented that order-level reading (has_return = FALSE with total_amount_net), which is a defensible alternative to gold's silent line-item is_return = FALSE substitution. Under its own stated interpretation the system's SQL is internally correct; only the interpretation of the debatable gold wording differs, which reshuffles the top 10.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "order-level has_return = FALSE instead of line-item is_return; question wording says 'non-returned orders'",
+    "confidence": 0.5,
+    "reason": "The system dropped entire orders that contained any return (has_return = FALSE) and summed g_orders.total_amount_net instead of the non-returned line items' revenue_net, so revenue and the resulting top-10 ranking differ from gold. Two stacked substitutions rather than one clean alternative reading, though the phrase 'non-returned orders' does give the filter some support."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"order-level has_return = FALSE instead of line-item is_return; question wording says 'non-returned orders'\", \"confidence\": 0.5, \"reason\": \"The system dropped entire orders that contained any return (has_return = FALSE) and summed g_orders.total_amount_net instead of the non-returned line items' revenue_net, so revenue and the resulting top-10 ranking differ from gold. Two stacked substitutions rather than one clean alternative reading, though the phrase 'non-returned orders' does give the filter some support.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "order-level has_return = FALSE instead of line-level is_return = FALSE (revenue taken from total_amount_net)",
+    "confidence": 0.58,
+    "reason": "The system read 'non-returned orders' as dropping every order with has_return = TRUE and summed order-level total_amount_net, whereas gold keeps the orders and excludes only returned line items via g_order_items.revenue_net; revenue is consequently lower for every member and the top-10 membership and order change. It is a grain/interpretation choice rather than a missed column, since the system did use g_order_items in its category CTE."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"order-level has_return = FALSE instead of line-level is_return = FALSE (revenue taken from total_amount_net)\", \"confidence\": 0.58, \"reason\": \"The system read 'non-returned orders' as dropping every order with has_return = TRUE and summed order-level total_amount_net, whereas gold keeps the orders and excludes only returned line items via g_order_items.revenue_net; revenue is consequently lower for every member and the top-10 membership and order change. It is a grain/interpretation choice rather than a missed column, since the system did use g_order_items in its category CTE.\"}",
+   "usage": null
+  }
+ ]
+}

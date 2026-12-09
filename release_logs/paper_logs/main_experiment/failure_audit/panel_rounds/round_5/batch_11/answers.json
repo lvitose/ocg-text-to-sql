@@ -1,0 +1,107 @@
+[
+  {
+    "key": "ratko.021__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "first order within 2025 instead of first-ever order (nth_order = 1)",
+    "confidence": 0.75,
+    "reason": "The agent ranked orders with ROW_NUMBER over a set already filtered to 2025, so it captured each customer's earliest 2025 order rather than customers whose very first ever order fell in 2025; the gold's nth_order = 1 filter (present in the seed) was never applied, inflating the cohort from 162 to 419."
+  },
+  {
+    "key": "ratko.027__ocg32__agent__iter3",
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "COUNT(DISTINCT customer_id) collapsed the lead grain",
+    "confidence": 0.8,
+    "reason": "The question and gold count converted leads (159), but the agent counted distinct linked customers (141), collapsing multiple leads that converted to the same customer; the attribution logic and the 2025/converted filters were otherwise correct."
+  },
+  {
+    "key": "ratko.030__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "first order within 2025 instead of first-ever order (nth_order = 1)",
+    "confidence": 0.75,
+    "reason": "Same cohort-definition error as ratko.021: ROW_NUMBER was computed over orders already restricted to 2025, so customers whose first-ever order predates 2025 were admitted (255 vs 100 customers), and their later revenue inflates both cohort averages; nth_order was in the seed and even requested via get_table_columns but not used."
+  },
+  {
+    "key": "filip.001__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' restriction on line items",
+    "confidence": 0.6,
+    "reason": "Shift, worker and items-picked figures match exactly; only revenue is low in all three warehouses, and the system added an unrequested item_type = 'product' filter although the question asked for all non-cancelled, non-returned line items. Without executing SQL I cannot fully separate this from the system's DISTINCT (warehouse, order_id) dedup, which also suppresses the split-shipment fan-out that gold's direct shipments-orders-items join would produce; both push in the same direction."
+  },
+  {
+    "key": "filip.003__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "order-level has_return = FALSE instead of line-level is_return = FALSE (revenue taken from total_amount_net)",
+    "confidence": 0.58,
+    "reason": "The system read 'non-returned orders' as dropping every order with has_return = TRUE and summed order-level total_amount_net, whereas gold keeps the orders and excludes only returned line items via g_order_items.revenue_net; revenue is consequently lower for every member and the top-10 membership and order change. It is a grain/interpretation choice rather than a missed column, since the system did use g_order_items in its category CTE."
+  },
+  {
+    "key": "filip.004__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on first orders; secondary unrequested FX conversion of spend",
+    "confidence": 0.6,
+    "reason": "The system added go.is_cancelled = FALSE to the new-customer count, which gold does not apply, cutting the acquired counts in four of five campaigns (6 to 4, 7 to 6, 4 to 2, 7 to 5) and reordering the CAC ranking. A secondary, unrequested currency conversion of campaign_daily_spend also shifts two spend figures."
+  },
+  {
+    "key": "filip.005__ocg32__baseline__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend kept channels with zero acquired customers",
+    "confidence": 0.8,
+    "reason": "All six gold rows are reproduced value-for-value, but the system drove the result from the spend CTE with a LEFT JOIN, emitting two extra channels with no attributed new customers and a NULL CAC; gold's INNER JOIN is the intended reading since a NULL CAC cannot participate in the requested lowest-to-highest ordering."
+  },
+  {
+    "key": "filip.012__ocg32__baseline__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour', ...) truncates to whole-hour boundaries",
+    "confidence": 0.88,
+    "reason": "Filters and incident count are identical (4), but the system measured resolution time with DATE_DIFF('hour', ...), which counts hour boundaries crossed instead of the fractional elapsed hours gold computes from JULIAN differences, shifting the median to 2.5 and the average to 3.5."
+  },
+  {
+    "key": "filip.014__ocg32__baseline__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.65,
+    "reason": "The question explicitly says each review is about one specific product and that its category must be looked up for that product, and product_reviews.sku was visible in the full schema, but the system linked on group_id via a DISTINCT (group_id, top_category_label) map, which both changes the mapping and fans out reviews whose group spans categories, altering every average."
+  },
+  {
+    "key": "filip.016__ocg32__baseline__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-level LEFT JOIN from spend dropped revenue of campaigns without Q4 CHF spend",
+    "confidence": 0.7,
+    "reason": "By aggregating both sides per campaign and driving the join from the CHF spend CTE, the system counted only attributed revenue of campaigns that had a Q4 CHF spend record, while gold sums all last-touch revenue of the channel; google_ads ROAS therefore falls to 0.08 versus 0.11 while the other two channels, whose campaigns all have CHF spend, match."
+  },
+  {
+    "key": "luka.013__ocg32__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs; single-precision FLOAT cast artefact in the rate",
+    "confidence": 0.8,
+    "reason": "All three quantities agree (219 orders, rate 0.5479, median 11.0); the comparator fails only because the system emits the rate before the count and because CAST(... AS FLOAT) leaves 0.5479000210762024 after rounding. The logic, filters and join are equivalent to gold."
+  },
+  {
+    "key": "luka.022__ocg32__baseline__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested currency conversion of spend to CHF",
+    "confidence": 0.55,
+    "reason": "The only deviation is that the system multiplied non-CHF spend by a daily exchange rate before summing, while gold sums spend_amount as booked; three channels shift slightly and the rest match exactly. Summing mixed currencies is arguably debatable, but raw summation is this suite's convention (luka.027 gold does the same and the system matched it there)."
+  },
+  {
+    "key": "luka.027__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 filter",
+    "confidence": 0.85,
+    "reason": "Spend matches exactly for both channels; the system additionally required the touchpoint itself to fall in 2025, discarding 2024 touchpoints attributed to 2025 orders and lowering attributed revenue for both channels (112582.91 vs 117078.64 for google_ads)."
+  },
+  {
+    "key": "luka.028__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_deleted = FALSE filter; gold's lead_source IS NOT NULL omitted",
+    "confidence": 0.82,
+    "reason": "The system excluded soft-deleted leads, which the question never asks for, so every lead and conversion count is smaller than gold's (referral 120/55 vs 124/57) and the rate ordering changes; a single-precision FLOAT cast additionally leaves unrounded rates."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary order among rows tied on the change value",
+    "confidence": 0.7,
+    "reason": "Every computed value matches gold and the system's ORDER BY is the same single key as gold's; the four positional mismatches are pairs of departments tied on absolute change (sales/engineering at +2) whose relative order neither the question nor the gold SQL pins down."
+  }
+]

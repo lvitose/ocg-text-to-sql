@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg24__baseline__iter3",
+ "qid": "luka.013",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "same three values, count column emitted second instead of first",
+    "confidence": 0.92,
+    "reason": "Every value matches gold (219, 0.5479, 11.0); the system merely returns on_time_rate before the row count, and the positional comparator scores that as 1/3 matched. The SQL is functionally equivalent, so the mismatch is a column-order artefact of the comparison."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"same three values, count column emitted second instead of first\", \"confidence\": 0.92, \"reason\": \"Every value matches gold (219, 0.5479, 11.0); the system merely returns on_time_rate before the row count, and the positional comparator scores that as 1/3 matched. The SQL is functionally equivalent, so the mismatch is a column-order artefact of the comparison.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs; all values identical",
+    "confidence": 0.92,
+    "reason": "All three computed values are identical to gold (219, 0.5479, 11.0); the system merely emits the rate before the count, following the order in which the question mentions them, while gold puts the count first. The mismatch is purely an artefact of positional column comparison."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order differs; all values identical\", \"confidence\": 0.92, \"reason\": \"All three computed values are identical to gold (219, 0.5479, 11.0); the system merely emits the rate before the count, following the order in which the question mentions them, while gold puts the count first. The mismatch is purely an artefact of positional column comparison.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs; all three values identical",
+    "confidence": 0.93,
+    "reason": "The system returns exactly gold's values (0.5479, 219, 11.0) but emits the rate before the count, and the positional comparator scored that as 1/3 matched. The query is functionally equivalent and its ordering even follows the question's own wording."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order differs; all three values identical\", \"confidence\": 0.93, \"reason\": \"The system returns exactly gold's values (0.5479, 219, 11.0) but emits the rate before the count, and the positional comparator scored that as 1/3 matched. The query is functionally equivalent and its ordering even follows the question's own wording.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order (rate before count)",
+    "confidence": 0.9,
+    "reason": "All three values are identical to gold (219 / 0.5479 / 11.0); only the projection order differs, and the system's order actually follows the question's narrative order. The failure is a positional-comparison artefact, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order (rate before count)\", \"confidence\": 0.9, \"reason\": \"All three values are identical to gold (219 / 0.5479 / 11.0); only the projection order differs, and the system's order actually follows the question's narrative order. The failure is a positional-comparison artefact, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order (rate before count)",
+    "confidence": 0.8,
+    "reason": "All three values are identical to gold (219, 0.5479, 11.0); only the projection order differs because the system listed the rate before the count, following the order the question phrases them in. The positional comparator scored this as a value mismatch."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order (rate before count)\", \"confidence\": 0.8, \"reason\": \"All three values are identical to gold (219, 0.5479, 11.0); only the projection order differs because the system listed the rate before the count, following the order the question phrases them in. The positional comparator scored this as a value mismatch.\"}",
+   "usage": null
+  }
+ ]
+}

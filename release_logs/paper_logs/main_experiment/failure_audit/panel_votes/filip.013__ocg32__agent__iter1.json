@@ -1,0 +1,74 @@
+{
+ "key": "filip.013__ocg32__agent__iter1",
+ "qid": "filip.013",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error on return quantities",
+    "confidence": 0.85,
+    "reason": "Return line items carry negative product_quantity, so gold negates them (ELSE -product_quantity); the system summed them as-is, producing negative returned units and negative return rates, which inverted the whole top-10 ranking."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"sign error on return quantities\", \"confidence\": 0.85, \"reason\": \"Return line items carry negative product_quantity, so gold negates them (ELSE -product_quantity); the system summed them as-is, producing negative returned units and negative return rates, which inverted the whole top-10 ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "missing sign flip on return quantities",
+    "confidence": 0.75,
+    "reason": "Return line items carry negative product_quantity (gold negates them with -oi.product_quantity), but the system summed them as-is, so every return rate came out negative and the DESC top-10 is inverted."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"missing sign flip on return quantities\", \"confidence\": 0.75, \"reason\": \"Return line items carry negative product_quantity (gold negates them with -oi.product_quantity), but the system summed them as-is, so every return rate came out negative and the DESC top-10 is inverted.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error on returned quantities",
+    "confidence": 0.78,
+    "reason": "Return line items store product_quantity as a negative number (gold negates it with -oi.product_quantity), but the system summed it as-is, so every brand got a negative return rate and the top-10 ranking inverted."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"sign error on returned quantities\", \"confidence\": 0.78, \"reason\": \"Return line items store product_quantity as a negative number (gold negates it with -oi.product_quantity), but the system summed it as-is, so every brand got a negative return rate and the top-10 ranking inverted.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign convention of return quantities",
+    "confidence": 0.82,
+    "reason": "Return line items carry negative product_quantity, and the gold negates them; the system summed them as-is, so every brand's return rate came out negative (KidsJoy -7.93 vs gold GardenPro 25.63). The numerator formula, not the schema or the filters, is what broke the answer."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"sign convention of return quantities\", \"confidence\": 0.82, \"reason\": \"Return line items carry negative product_quantity, and the gold negates them; the system summed them as-is, so every brand's return rate came out negative (KidsJoy -7.93 vs gold GardenPro 25.63). The numerator formula, not the schema or the filters, is what broke the answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error on return quantities",
+    "confidence": 0.8,
+    "reason": "Return line items store product_quantity as a negative number (gold negates it with -oi.product_quantity), but the system summed it raw, so every return rate came out negative (-7.93, -8.66, ...) and the top-10 ranking inverted. A secondary deviation is the extra go.is_cancelled = FALSE filter taken from the seed's return_rate metric, but the sign flip alone breaks the answer."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"sign error on return quantities\", \"confidence\": 0.8, \"reason\": \"Return line items store product_quantity as a negative number (gold negates it with -oi.product_quantity), but the system summed it raw, so every return rate came out negative (-7.93, -8.66, ...) and the top-10 ranking inverted. A secondary deviation is the extra go.is_cancelled = FALSE filter taken from the seed's return_rate metric, but the sign flip alone breaks the answer.\"}",
+   "usage": null
+  }
+ ]
+}

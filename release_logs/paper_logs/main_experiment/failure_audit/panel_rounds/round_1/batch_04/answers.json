@@ -1,0 +1,107 @@
+[
+  {
+    "key": "marko.012__ocg24__agent__iter2",
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "joined two un-aggregated CTEs, then summed (cartesian double-counting)",
+    "confidence": 0.85,
+    "reason": "The system kept both CTEs at row grain (one row per attribution touchpoint, one row per daily spend record) and joined them on target_audience before aggregating, so every margin row is multiplied by every spend row within an audience; margins and spend are inflated roughly 100x. Join key and type match the gold - the error is failing to reduce each side to the target_audience grain first."
+  },
+  {
+    "key": "ratko.005__ocg24__agent__iter2",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_properties.store never retrieved; used g_order_items.data_source_system as 'store'",
+    "confidence": 0.85,
+    "reason": "The gold's store column (g_order_properties.store) was absent from the seed and no tool call ever listed g_order_properties' columns, so the agent substituted g_order_items.data_source_system and returned source systems ('shopify','magento','erp','custom') instead of stores ('online','store_zurich',...). Everything downstream is correct given that substitution."
+  },
+  {
+    "key": "ratko.021__ocg24__agent__iter2",
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "missing DISTINCT on campaign_attributions.order_id before the LEFT JOIN",
+    "confidence": 0.85,
+    "reason": "The gold deduplicates attributions (SELECT DISTINCT order_id) before joining; the system LEFT JOINs campaign_attributions directly, so an order with several touchpoints contributes several rows, giving 114 attributed orders instead of 68 and a touchpoint-weighted average (593.51 vs 586.79). The non-attributed branch, which cannot fan out, matches exactly."
+  },
+  {
+    "key": "filip.001__ocg24__agent__iter3",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return / order_id absent from seed; only one planning tool call made",
+    "confidence": 0.7,
+    "reason": "The line-item columns the gold needs were not in the seed and the agent made no tool call that would surface them, so it fell back to order-level g_orders.products_revenue_net and could not apply the non-returned line-item filter; only the revenue column is wrong, shifts/workers/avg all match. Confidence is trimmed because the full-schema baseline on this same question chose the same order-level column, so visibility alone might not have fixed it."
+  },
+  {
+    "key": "filip.005__ocg24__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "driving from spend with LEFT JOIN instead of gold's INNER JOIN on acquisitions",
+    "confidence": 0.65,
+    "reason": "All six gold rows are reproduced exactly; the system additionally emits two channels that had CHF spend but no attributed first-time customers because it drives off channel_spend and LEFT JOINs the acquisition CTE, where the gold INNER JOINs. The gold's restriction is easy to defend here since CAC is undefined for those channels, so this is a join-direction error rather than annotation noise."
+  },
+  {
+    "key": "filip.006__ocg24__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN retains a cohort month the gold's INNER JOIN drops (12 vs 11 rows)",
+    "confidence": 0.55,
+    "reason": "Values agree row-for-row until an extra cohort month appears in the system's output; that one extra row shifts every later row and produces the 5/11 positional score, and it exists because the system LEFT JOINs monthly spend/margin while the gold INNER JOINs all three CTEs. Flagged low-confidence because the gold arguably should keep a 2024 cohort of real customers even when that month has no CHF-booked spend, so an annotation-noise reading is defensible."
+  },
+  {
+    "key": "filip.012__ocg24__agent__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour', ...) truncates to whole hours instead of fractional hours",
+    "confidence": 0.9,
+    "reason": "The gold computes (JULIAN(resolved_at) - JULIAN(detected_at)) * 24, a continuous hour value, while the system's DATE_DIFF('hour', ...) counts whole hour boundaries, so the median becomes 2.5 instead of 2.6 and the average 3.5 instead of 3.4 even though the incident count (4) is identical. The swapped column order is secondary; the numbers themselves are wrong."
+  },
+  {
+    "key": "filip.013__ocg24__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "added o.is_cancelled = FALSE; also dropped the gold's item_type = 'product' restriction",
+    "confidence": 0.8,
+    "reason": "The system joined g_orders solely to add an is_cancelled = FALSE predicate that the gold does not apply, changing the unit base per brand and reshuffling the top-10 ranking (GadgetHub and BookWorld drop out, HealthPlus and FitGear enter). It also omits item_type = 'product', though that may be neutralised by the INNER JOIN to g_products dropping voucher and shipping lines; the return-quantity arithmetic (ABS vs negation) is equivalent."
+  },
+  {
+    "key": "filip.016__ocg24__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN to the CHF-spend CTE also restricts the revenue numerator",
+    "confidence": 0.75,
+    "reason": "By aggregating both sides at campaign grain and INNER JOINing marketing_campaigns to the CHF-spend CTE, the system silently discards attributed revenue from campaigns in a channel that had no Q4 CHF spend, whereas the gold scopes only the denominator that way; google_ads therefore drops from 0.11 to 0.08 while the two channels whose campaigns all have CHF spend match. The channel-level CHF restriction the question asks for was applied at campaign level instead."
+  },
+  {
+    "key": "luka.002__ocg24__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "identical ORDER BY, tie-order nondeterminism between two equal-valued carriers",
+    "confidence": 0.75,
+    "reason": "All five carriers and all ten delay values are identical to the gold; only Swiss Post and DPD, which tie on both p50 (-2.0) and p90 (3.0), come out in the opposite order, and neither the question nor the gold specifies a tie-break. The system wrote the same ORDER BY expression as the gold, so no ordering decision was made wrongly - the positional comparison is the artefact."
+  },
+  {
+    "key": "luka.013__ocg24__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order only; all three values identical",
+    "confidence": 0.85,
+    "reason": "The system returns 0.5479, 219 and 11.0 exactly as the gold does, merely placing the rate before the count; the question does not pin a column order and in fact names the rate first, so the positional comparator is what fails. The median computed via MEDIAN over DATE_DIFF days agrees with the gold's PERCENTILE_CONT."
+  },
+  {
+    "key": "luka.027__ocg24__agent__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "anchored the 2025 window on campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.6,
+    "reason": "Spend matches the gold exactly for both channels, but attributed revenue differs (115843.31 vs 117078.64 and 166553.30 vs 161773.17) because the system dated the revenue window by the touchpoint rather than by the order, including 2025 touchpoints on 2026 orders and excluding 2024 touchpoints on 2025 orders. g_orders.order_date was in the seed and used elsewhere in the query, so a wrong column was picked; a reviewer could equally read this as LOGIC_FILTER."
+  },
+  {
+    "key": "marko.011__ocg24__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "identical ORDER BY, tie-order nondeterminism on equal absolute change",
+    "confidence": 0.55,
+    "reason": "Every visible value matches the gold and the only visible discrepancy is engineering and sales, both at change = +2, swapping places under an ORDER BY identical to the gold's with no tie-break specified. Two of the three unseen rows also mismatch; a second tie pair explains that, but so would a department missing from the 2024 CTE, where the system's COALESCE(hc_2024, 1) would yield a rate where the gold's NULLIF gives NULL - I cannot run SQL to distinguish them, hence the low confidence."
+  },
+  {
+    "key": "filip.001__ocg24__baseline__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level g_orders.products_revenue_net instead of line-item g_order_items.revenue_net with is_return = FALSE",
+    "confidence": 0.8,
+    "reason": "With the full schema visible the baseline still chose the pre-aggregated order-level revenue column - its own comment asserts it accounts for returns at the order level - so all three warehouse revenue figures are understated (537706.20 vs 684805.22 and so on) while shifts, workers and average items picked match exactly. The gold's non-returned line-item grain was available and simply not used."
+  },
+  {
+    "key": "filip.004__ocg24__baseline__iter1",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "converted non-CHF spend via currency_exchange_rates where the gold sums spend_amount at face value",
+    "confidence": 0.6,
+    "reason": "The question asks only for the total 2025 ad spend and never says whether to convert currencies, so converting EUR spend to CHF is at least as defensible as the gold's face-value sum across mixed currencies; the campaigns whose spend is CHF-only match exactly and only the mixed-currency campaigns diverge. The one-cent CAC gap on Mothers Day 2025 (729.54 vs 729.55) is a separate half-way rounding artefact on identical spend."
+  }
+]

@@ -1,0 +1,798 @@
+{
+  "timestamp": "2026-07-21T20:02:39.176657",
+  "label": "xval_sonnet5_agent_patch32",
+  "agent_model": "claude-sonnet-5",
+  "baseline_model": "claude-sonnet-5",
+  "embedding": "minilm",
+  "seed_version": "v3",
+  "seed_v3_config": {
+    "min_schema_score": 0.45,
+    "popular_values_per_hit": 2,
+    "value_match_min_length": 3,
+    "value_match_alpha_only": true,
+    "exact_cols_hit_only": false,
+    "include_db_overview": true,
+    "cutoff_mode": "fixed",
+    "gap_threshold": 0.15,
+    "gap_min_keep": 3,
+    "gap_max_keep": 25,
+    "exact_cols_section": true
+  },
+  "annotations_mode": false,
+  "reranker": true,
+  "reranker_norm": "sigmoid",
+  "decomposer_version": "v1",
+  "value_index_mode": "exact",
+  "schema_size": 32,
+  "system": null,
+  "question_count": 7,
+  "modes": [
+    "agent"
+  ],
+  "summary": {
+    "agent": {
+      "accuracy": 85.7,
+      "soft_accuracy": 85.7,
+      "passed": 6,
+      "total": 7,
+      "avg_time": 17.09,
+      "avg_tokens": 38030,
+      "avg_tools": 2.3,
+      "tool_usage": {
+        "execute_sql": 6,
+        "validate_sql": 7,
+        "_token_breakdown": 7,
+        "get_column_details": 1,
+        "get_table_columns": 2
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "filip.021",
+      "question": "Which five carriers handled the highest number of shipments overall? Show the carrier name and the shipment count, ranked from highest to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT carrier, COUNT(*) AS shipment_count\nFROM shipments\nGROUP BY carrier\nORDER BY shipment_count DESC\nLIMIT 5",
+      "expected_result": {
+        "columns": [
+          "carrier",
+          "shipment_count"
+        ],
+        "rows": [
+          [
+            "DHL",
+            "994"
+          ],
+          [
+            "Swiss Post",
+            "798"
+          ],
+          [
+            "DPD",
+            "739"
+          ],
+          [
+            "FedEx",
+            "312"
+          ],
+          [
+            "UPS",
+            "289"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "agent": {
+        "sql": "SELECT carrier, COUNT(*) AS shipment_count\nFROM shipments\nGROUP BY carrier\nORDER BY shipment_count DESC\nLIMIT 5",
+        "pass": true,
+        "soft": 1.0,
+        "time": 10.172930002212524,
+        "tools": 2,
+        "tokens": 20462,
+        "detail": "All 5 rows matched in order",
+        "result": {
+          "columns": [
+            "carrier",
+            "shipment_count"
+          ],
+          "rows": [
+            [
+              "DHL",
+              "994"
+            ],
+            [
+              "Swiss Post",
+              "798"
+            ],
+            [
+              "DPD",
+              "739"
+            ],
+            [
+              "FedEx",
+              "312"
+            ],
+            [
+              "UPS",
+              "289"
+            ]
+          ],
+          "total_rows": 5,
+          "truncated": false
+        },
+        "tool_log": [
+          {
+            "name": "execute_sql",
+            "args": {
+              "sql": "SELECT carrier, COUNT(*) AS shipment_count\nFROM shipments\nGROUP BY carrier\nORDER BY shipment_count DESC\nLIMIT 5"
+            },
+            "round": 1,
+            "error": null
+          },
+          {
+            "name": "validate_sql",
+            "forced": true,
+            "attempt": 1,
+            "found_errors": false,
+            "errors": []
+          },
+          {
+            "name": "_token_breakdown",
+            "prompt": 20281,
+            "completion": 181,
+            "reasoning": 0,
+            "api_calls": 2
+          }
+        ],
+        "rounds": 1,
+        "seed": "=== Database Overview ===\n32 tables available:\n  application_incidents (14 cols, grain: incident_id) \u2014 Production application incidents tracking system outages, degradations\n  campaign_attributions (12 cols, grain: attribution_id) \u2014 Multi-touch attribution linking web sessions and orders to marketing c\n  campaign_daily_spend (8 cols, grain: spend_date + campaign_id + platform) \u2014 Daily advertising spend per campaign per platform. One row per (campai\n  crm_activities (22 cols, grain: activity_id) \u2014 Sales activities logged by representatives, including calls, emails, m\n  crm_contracts (29 cols, grain: contract_id) \u2014 Signed contracts and service agreements with customers. Each contract \n  crm_leads (30 cols, grain: lead_id) \u2014 Sales leads representing potential customers before conversion. Each l\n  crm_opportunities (34 cols, grain: opportunity_id) \u2014 Sales opportunities representing active deals in the pipeline. Each op\n  crm_pipeline_history (12 cols, grain: history_id) \u2014 Historical record of stage changes for sales opportunities. Each row c\n  crm_quotes (30 cols, grain: quote_id) \u2014 Formal price quotes generated for sales opportunities. Each quote cont\n  currency_exchange_rates (5 cols, grain: rate_date + from_currency + to_currency) \u2014 Daily foreign exchange rates used to convert amounts between currencie\n  data_subject_requests (13 cols, grain: request_id) \u2014 Data subject requests submitted by customers under GDPR (European Unio\n  employees (13 cols, grain: employee_id) \u2014 Company employees including warehouse workers, customer support agents\n  g_customer_analytics (49 cols, grain: customer_id) \u2014 Customer profile combining demographics, contact information, and life\n  g_order_items (30 cols, grain: order_id + line_item_number) \u2014 Order line items including products, vouchers, shipping costs, and ret\n  g_order_properties (10 cols, grain: order_id) \u2014 Order-level attributes and properties. One row per order containing pa\n  g_orders (33 cols, grain: order_id) \u2014 Order-level summary with totals, quantities, returns, cancellations, a\n  g_products (38 cols, grain: sku) \u2014 Product catalog with pricing, categories, stock levels, and lifetime p\n  gl_entries (12 cols, grain: entry_id) \u2014 General ledger entries implementing double-entry bookkeeping. Each bus\n  inventory_snapshots (9 cols, grain: snapshot_date + sku) \u2014 Weekly inventory snapshots per product SKU. Each row captures the stoc\n  loyalty_members (18 cols, grain: member_id) \u2014 Customer loyalty program membership. Each row represents one customer'\n  loyalty_transactions (15 cols, grain: transaction_id) \u2014 Point transactions in the loyalty program. Each row represents one eve\n  marketing_campaigns (11 cols, grain: campaign_id) \u2014 Marketing campaign master data. Each row represents one campaign run b\n  payment_transactions (13 cols, grain: transaction_id) \u2014 Payment processor transactions for customer orders. Each order can hav\n  product_property_optimized (9 cols, grain: product_id + property_name) \u2014 Product attributes stored in a key-value format. Each product has mult\n  product_reviews (11 cols, grain: review_id) \u2014 Customer product reviews at the product group level. Each row is one r\n  shipment_events (9 cols, grain: event_id) \u2014 Chronological tracking event log for shipments. Each shipment progress\n  shipments (19 cols, grain: shipment_id) \u2014 Physical shipments for customer orders. One order can be split into mu\n  silver_google_events_mock (7 cols, grain: event_timestamp + user_pseudo_id + session_id + event_name) \u2014 Google Analytics 4 style web events tracking user behavior on the webs\n  supplier_purchase_order_items (8 cols, grain: purchase_order_id + line_item_number) \u2014 Individual line items within supplier purchase orders. Each row repres\n  supplier_purchase_orders (9 cols, grain: purchase_order_id) \u2014 Inbound purchase orders placed with suppliers to replenish inventory. \n  suppliers (16 cols, grain: supplier_id) \u2014 Supplier master data containing company information, contract terms, a\n  warehouse_shifts (13 cols, grain: shift_id) \u2014 Shift schedule and work log for warehouse staff. Each row represents o\n\n=== Relevant Metrics (searched 2 concepts: ['carrier name', 'shipment count']) ===\n  0.945  [METRIC] order_count = COUNT(DISTINCT g_orders.order_id)\n         Total number of orders placed by customers. Each order is counted once regardless of how many items \n         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE\n         note: Always use COUNT(DISTINCT order_id) rather than COUNT(*) when joining with other tables to avoid double-counting from on\n         uses: g_orders.order_id, g_orders.is_cancelled\n\n=== Relevant Columns ===\n  0.999  shipments.package_count (INT64) \u2014 Number of physical packages in this shipment (1 to 3)\n         values: 1, 2\n  0.995  shipments.items_count (INT64) \u2014 Number of distinct product SKUs included in this shipment\n         values: 2, 1\n  0.973  shipments.carrier (STRING) \u2014 Name of the shipping carrier handling the delivery: 'Swiss Post', 'DHL', 'DPD', \n         values: DHL, Swiss Post\n  0.948  supplier_purchase_order_items.quantity_received (FLOAT64) \u2014 Number of units actually received and counted at the warehouse. NULL for orders \n         values: 84, 138\n  0.869  shipments.weight_kg (FLOAT64) \u2014 Total weight of the shipment in kilograms\n         values: 14.51, 4.55\n  0.471  shipment_events.event_timestamp (STRING) \u2014 Timestamp when this tracking event occurred. Events within a shipment are in chr\n         values: 2024-10-12, 2025-04-12\n\n=== Exact Column Names (hit columns + PK/FK) ===\n  g_orders: cancel_reason, creation_tm, customer_id, distinct_products_final, distinct_products_original, distinct_products_returned, external_order_id, has_return, has_voucher, is_cancelled, last_return_date, nth_order, order_date, order_id, persona_id, products_margin_gross, products_margin_net, products_revenue_gross, products_revenue_net, quantity_initially_ordered, quantity_returned, return_rate, return_type, shipping_cost_gross, shipping_cost_net, total_amount, total_amount_net, total_margin_gross, total_margin_net, total_quantity, voucher_count, vouchers_revenue_gross, vouchers_revenue_net\n  shipment_events: event_date, event_id, event_timestamp, event_type, is_exception, location, location_type, notes, shipment_id\n  shipments: actual_delivery_date, carrier, carrier_cost, carrier_tracking_number, created_at, customer_id, destination_city, destination_country, destination_zipcode, estimated_delivery_date, items_count, order_id, origin_warehouse, package_count, shipment_id, shipment_status, shipping_cost, shipping_method, weight_kg\n  supplier_purchase_order_items: line_item_number, purchase_order_id, quality_status, quantity_ordered, quantity_received, sku, total_cost, unit_cost\n"
+      }
+    },
+    {
+      "id": "filip.022",
+      "question": "Consider the inventory snapshot taken on 2025-12-01. For every product appearing in that snapshot, the inventory record already exposes the number of units sold by that product over the seven days leading up to the snapshot \u2014 use that pre-recorded seven-day sales count rather than recomputing it from the underlying order line items, so that the answer matches the rest of the inventory analytics pipeline. The average daily sales rate is that seven-day sales count divided by seven, and a product's days-of-cover is its current stock quantity divided by that average daily sales rate. Skip any product that recorded zero sales in those seven days. For each warehouse location, return the average days-of-cover across all eligible products at that warehouse, rounded to one decimal place, ordered from lowest cover to highest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT warehouse_location,\n       ROUND(AVG(stock_quantity / NULLIF(units_sold_last_7_days / 7.0, 0)), 1) AS avg_days_of_cover\nFROM inventory_snapshots\nWHERE snapshot_date = DATE '2025-12-01'\n  AND units_sold_last_7_days > 0\nGROUP BY warehouse_location\nORDER BY avg_days_of_cover ASC",
+      "expected_result": {
+        "columns": [
+          "warehouse_location",
+          "avg_days_of_cover"
+        ],
+        "rows": [
+          [
+            "WH-ZURICH",
+            "1158.2"
+          ],
+          [
+            "WH-BASEL",
+            "1247.1"
+          ],
+          [
+            "WH-BERN",
+            "1315.8"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "agent": {
+        "sql": "WITH eligible AS (\n  SELECT warehouse_location, sku,\n         stock_quantity / (units_sold_last_7_days / 7.0) AS days_of_cover\n  FROM inventory_snapshots\n  WHERE snapshot_date = '2025-12-01'\n    AND units_sold_last_7_days > 0\n)\nSELECT warehouse_location, ROUND(AVG(days_of_cover), 1) AS avg_days_of_cover\nFROM eligible\nGROUP BY warehouse_location\nORDER BY avg_days_of_cover ASC",
+        "pass": true,
+        "soft": 1.0,
+        "time": 14.12341022491455,
+        "tools": 2,
+        "tokens": 35320,
+        "detail": "All 3 rows matched in order",
+        "result": {
+          "columns": [
+            "warehouse_location",
+            "avg_days_of_cover"
+          ],
+          "rows": [
+            [
+              "WH-ZURICH",
+              "1158.2"
+            ],
+            [
+              "WH-BASEL",
+              "1247.1"
+            ],
+            [
+              "WH-BERN",
+              "1315.8"
+            ]
+          ],
+          "total_rows": 3,
+          "truncated": false
+        },
+        "tool_log": [
+          {
+            "name": "execute_sql",
+            "args": {
+              "sql": "\nWITH eligible AS (\n  SELECT warehouse_location, sku,\n         stock_quantity / (units_sold_last_7_days / 7.0) AS days_of_cover\n  FROM inventory_snapshots\n  WHERE snapshot_date = '2025-12-01'\n    AND units_sold_last_7_days > 0\n)\nSELECT warehouse_location, ROUND(AVG(days_of_cover), 1) AS avg_days_of_cover\nFROM eligible\nGROUP BY warehouse_location\nORDER BY avg_days_of_cover ASC\n"
+            },
+            "round": 1,
+            "error": null
+          },
+          {
+            "name": "validate_sql",
+            "args": {
+              "sql": "\nWITH eligible AS (\n  SELECT warehouse_location, sku,\n         stock_quantity / (units_sold_last_7_days / 7.0) AS days_of_cover\n  FROM inventory_snapshots\n  WHERE snapshot_date = '2025-12-01'\n    AND units_sold_last_7_days > 0\n)\nSELECT warehouse_location, ROUND(AVG(days_of_cover), 1) AS avg_days_of_cover\nFROM eligible\nGROUP BY warehouse_location\nORDER BY avg_days_of_cover ASC\n"
+            },
+            "round": 2,
+            "error": null
+          },
+          {
+            "name": "_token_breakdown",
+            "prompt": 34621,
+            "completion": 699,
+            "reasoning": 0,
+            "api_calls": 3
+          }
+        ],
+        "rounds": 2,
+        "seed": "=== Database Overview ===\n32 tables available:\n  application_incidents (14 cols, grain: incident_id) \u2014 Production application incidents tracking system outages, degradations\n  campaign_attributions (12 cols, grain: attribution_id) \u2014 Multi-touch attribution linking web sessions and orders to marketing c\n  campaign_daily_spend (8 cols, grain: spend_date + campaign_id + platform) \u2014 Daily advertising spend per campaign per platform. One row per (campai\n  crm_activities (22 cols, grain: activity_id) \u2014 Sales activities logged by representatives, including calls, emails, m\n  crm_contracts (29 cols, grain: contract_id) \u2014 Signed contracts and service agreements with customers. Each contract \n  crm_leads (30 cols, grain: lead_id) \u2014 Sales leads representing potential customers before conversion. Each l\n  crm_opportunities (34 cols, grain: opportunity_id) \u2014 Sales opportunities representing active deals in the pipeline. Each op\n  crm_pipeline_history (12 cols, grain: history_id) \u2014 Historical record of stage changes for sales opportunities. Each row c\n  crm_quotes (30 cols, grain: quote_id) \u2014 Formal price quotes generated for sales opportunities. Each quote cont\n  currency_exchange_rates (5 cols, grain: rate_date + from_currency + to_currency) \u2014 Daily foreign exchange rates used to convert amounts between currencie\n  data_subject_requests (13 cols, grain: request_id) \u2014 Data subject requests submitted by customers under GDPR (European Unio\n  employees (13 cols, grain: employee_id) \u2014 Company employees including warehouse workers, customer support agents\n  g_customer_analytics (49 cols, grain: customer_id) \u2014 Customer profile combining demographics, contact information, and life\n  g_order_items (30 cols, grain: order_id + line_item_number) \u2014 Order line items including products, vouchers, shipping costs, and ret\n  g_order_properties (10 cols, grain: order_id) \u2014 Order-level attributes and properties. One row per order containing pa\n  g_orders (33 cols, grain: order_id) \u2014 Order-level summary with totals, quantities, returns, cancellations, a\n  g_products (38 cols, grain: sku) \u2014 Product catalog with pricing, categories, stock levels, and lifetime p\n  gl_entries (12 cols, grain: entry_id) \u2014 General ledger entries implementing double-entry bookkeeping. Each bus\n  inventory_snapshots (9 cols, grain: snapshot_date + sku) \u2014 Weekly inventory snapshots per product SKU. Each row captures the stoc\n  loyalty_members (18 cols, grain: member_id) \u2014 Customer loyalty program membership. Each row represents one customer'\n  loyalty_transactions (15 cols, grain: transaction_id) \u2014 Point transactions in the loyalty program. Each row represents one eve\n  marketing_campaigns (11 cols, grain: campaign_id) \u2014 Marketing campaign master data. Each row represents one campaign run b\n  payment_transactions (13 cols, grain: transaction_id) \u2014 Payment processor transactions for customer orders. Each order can hav\n  product_property_optimized (9 cols, grain: product_id + property_name) \u2014 Product attributes stored in a key-value format. Each product has mult\n  product_reviews (11 cols, grain: review_id) \u2014 Customer product reviews at the product group level. Each row is one r\n  shipment_events (9 cols, grain: event_id) \u2014 Chronological tracking event log for shipments. Each shipment progress\n  shipments (19 cols, grain: shipment_id) \u2014 Physical shipments for customer orders. One order can be split into mu\n  silver_google_events_mock (7 cols, grain: event_timestamp + user_pseudo_id + session_id + event_name) \u2014 Google Analytics 4 style web events tracking user behavior on the webs\n  supplier_purchase_order_items (8 cols, grain: purchase_order_id + line_item_number) \u2014 Individual line items within supplier purchase orders. Each row repres\n  supplier_purchase_orders (9 cols, grain: purchase_order_id) \u2014 Inbound purchase orders placed with suppliers to replenish inventory. \n  suppliers (16 cols, grain: supplier_id) \u2014 Supplier master data containing company information, contract terms, a\n  warehouse_shifts (13 cols, grain: shift_id) \u2014 Shift schedule and work log for warehouse staff. Each row represents o\n\n=== Relevant Columns ===\n  1.0  inventory_snapshots.snapshot_date (STRING PK) \u2014 Date of the inventory snapshot, always a Monday. Snapshots are taken weekly\n         values: 2025-02-17, 2025-02-24\n  1.0  shipment_events.location_type (STRING) \u2014 Category of the event location: 'warehouse' (origin facility), 'sorting_hub' (di\n         values: warehouse, destination\n  0.999  inventory_snapshots.stock_quantity (FLOAT64) \u2014 Number of units in stock at the time of the snapshot. A value of 0 indicates an \n         values: 69, 55\n  0.998  inventory_snapshots.units_received_last_7_days (INT64) \u2014 Number of units received from supplier restocking during the seven days precedin\n         values: 0, 2\n  0.998  inventory_snapshots.units_sold_last_7_days (FLOAT64) \u2014 Number of units sold during the seven days preceding this snapshot\n         values: 0, 1\n  0.998  inventory_snapshots.is_out_of_stock (BOOLEAN) \u2014 TRUE when the stock quantity is zero, indicating the product is currently unavai\n         values: False, True\n  0.998  inventory_snapshots.sku (STRING PK FK\u2192g_products.sku) \u2014 Stock Keeping Unit of the product this snapshot describes\n         values: SKU-bb462a303b92, SKU-f72ccb33a849\n  0.997  inventory_snapshots.warehouse_location (STRING) \u2014 Identifier of the warehouse holding this inventory: 'WH-ZURICH', 'WH-BERN', or '\n         values: WH-ZURICH, WH-BERN\n  0.997  warehouse_shifts.warehouse_location (STRING) \u2014 Warehouse where the shift took place: 'WH-ZURICH', 'WH-BERN', or 'WH-BASEL'\n         values: WH-BERN, WH-ZURICH\n  0.996  inventory_snapshots.warehouse_zipcode (INT64) \u2014 Swiss postal code of the warehouse location\n         values: 8005, 3014\n  0.99  suppliers.city (STRING) \u2014 City where the supplier's office or warehouse is located\n         values: Frankfurt, Bern\n  0.971  shipment_events.location (STRING) \u2014 Name of the location where the event occurred, such as a warehouse city name, so\n         values: Zurich, Bern\n  0.887  employees.primary_location (STRING) \u2014 Primary work location: 'WH-ZURICH', 'WH-BERN', 'WH-BASEL' (warehouses), 'HQ-ZURI\n         values: HQ-ZURICH, WH-BERN\n  0.858  g_products.stock (INT64) \u2014 Current inventory stock level (number of units available)\n         values: 107, 60\n\n=== Value Matches ===\n  \"INVENTORY\" \u2192 g_orders.cancel_reason \u2014 Reason for cancellation from the source system, such as 'CUS\n  \"Inventory\" \u2192 gl_entries.account_name \u2014 Human-readable name of the account, such as 'Product Revenue\n  \"inventory\" \u2192 application_incidents.affected_system \u2014 Name of the impacted system or service: 'checkout', 'product\n  \"warehouse\" \u2192 shipment_events.location_type \u2014 Category of the event location: 'warehouse' (origin facility\n  \"Bedding\" \u2192 g_products.medium_category_label \u2014 Human-readable name of the mid-level category within the top\n  \"pending\" \u2192 supplier_purchase_orders.status \u2014 Current fulfillment status of the purchase order: 'delivered\n  \"pending\" \u2192 supplier_purchase_order_items.quality_status \u2014 Result of the quality inspection upon receiving goods: 'acce\n  \"pending\" \u2192 payment_transactions.settlement_status \u2014 Current state of fund settlement: 'pending' (not yet settled\n  \"pipeline\" \u2192 crm_opportunities.forecast_category \u2014 Forecast bucket for revenue planning: 'pipeline' (early stag\n  \"order\" \u2192 gl_entries.source_document_type \u2014 Type of source document that triggered this entry: 'order' (\n  \"product\" \u2192 g_order_items.item_type \u2014 Type of line item: 'product' (purchased items), 'voucher' (d\n\n=== Exact Column Names (hit columns + PK/FK) ===\n  employees: base_salary_annual, department, email, employee_id, employment_type, first_name, hire_date, last_name, manager_id, primary_location, role, salary_currency, termination_date\n  g_products: avg_order_price, avg_quantity_per_order, brand, color, current_discount_price, current_price, days_since_last_order, first_order_date, group_id, is_active, is_active_last_30_days, is_active_last_365_days, is_active_last_90_days, last_order_date, link, margin_rate, max_order_price, medium_category_id, medium_category_label, min_order_price, product_id, return_rate, sku, stock, sub_category_id, sub_category_label, supplier_id, title, top_category_id, top_category_label, total_margin_gross, total_margin_net, total_orders_count, total_quantity_ordered, total_quantity_returned, total_revenue_gross, total_revenue_net, unique_customers_count\n  inventory_snapshots: is_out_of_stock, sku, snapshot_date, stock_quantity, units_received_last_7_days, units_sold_last_7_days, warehouse_location, warehouse_name, warehouse_zipcode\n  shipment_events: event_date, event_id, event_timestamp, event_type, is_exception, location, location_type, notes, shipment_id\n  suppliers: city, contact_email, contact_name, contract_end_date, contract_start_date, country, currency, is_active, lead_time_days, min_order_value, payment_terms, primary_category, supplier_id, supplier_name, supplier_rating, zipcode\n  warehouse_shifts: employee_id, errors_reported, hours_worked, items_loaded, items_packed, items_picked, overtime_hours, shift_date, shift_end, shift_id, shift_start, shift_type, warehouse_location\n"
+      }
+    },
+    {
+      "id": "filip.023",
+      "question": "For each top-level product category, what percentage of non-cancelled orders that contained at least one product from that category also had a voucher applied? Round the percentage to 2 decimal places, ordered from highest attach rate to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "WITH order_category AS (\n  SELECT DISTINCT o.order_id, p.top_category_label, o.has_voucher\n  FROM g_orders o\n  JOIN g_order_items oi ON o.order_id = oi.order_id\n  JOIN g_products p ON oi.product_sku = p.sku\n  WHERE o.is_cancelled = FALSE\n    AND oi.item_type = 'product'\n)\nSELECT top_category_label,\n       ROUND(100.0 * SUM(CASE WHEN has_voucher THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS voucher_attach_pct\nFROM order_category\nGROUP BY top_category_label\nORDER BY voucher_attach_pct DESC",
+      "expected_result": {
+        "columns": [
+          "top_category_label",
+          "voucher_attach_pct"
+        ],
+        "rows": [
+          [
+            "Toys & Games",
+            "41.16"
+          ],
+          [
+            "Clothing",
+            "40.39"
+          ],
+          [
+            "Health & Beauty",
+            "39.75"
+          ],
+          [
+            "Home & Garden",
+            "38.9"
+          ],
+          [
+            "Books & Media",
+            "37.6"
+          ],
+          [
+            "Sports & Outdoors",
+            "37.37"
+          ],
+          [
+            "Electronics",
+            "37.2"
+          ]
+        ],
+        "total_rows": 7,
+        "truncated": false
+      },
+      "agent": {
+        "sql": "WITH order_category AS (\n  SELECT DISTINCT oi.order_id, p.top_category_label\n  FROM g_order_items oi\n  JOIN g_products p ON oi.product_sku = p.sku\n  WHERE oi.item_type = 'product'\n),\norders_filtered AS (\n  SELECT o.order_id, o.has_voucher\n  FROM g_orders o\n  WHERE o.is_cancelled = FALSE\n)\nSELECT\n  oc.top_category_label,\n  ROUND(100.0 * SUM(CASE WHEN of.has_voucher THEN 1 ELSE 0 END) / COUNT(*), 2) AS voucher_attach_rate_pct\nFROM order_category oc\nJOIN orders_filtered of ON oc.order_id = of.order_id\nGROUP BY oc.top_category_label\nORDER BY voucher_attach_rate_pct DESC;",
+        "pass": true,
+        "soft": 1.0,
+        "time": 21.885159969329834,
+        "tools": 3,
+        "tokens": 49809,
+        "detail": "All 7 rows matched in order",
+        "result": {
+          "columns": [
+            "top_category_label",
+            "voucher_attach_rate_pct"
+          ],
+          "rows": [
+            [
+              "Toys & Games",
+              "41.16"
+            ],
+            [
+              "Clothing",
+              "40.39"
+            ],
+            [
+              "Health & Beauty",
+              "39.75"
+            ],
+            [
+              "Home & Garden",
+              "38.9"
+            ],
+            [
+              "Books & Media",
+              "37.6"
+            ],
+            [
+              "Sports & Outdoors",
+              "37.37"
+            ],
+            [
+              "Electronics",
+              "37.2"
+            ]
+          ],
+          "total_rows": 7,
+          "truncated": false
+        },
+        "tool_log": [
+          {
+            "name": "get_column_details",
+            "args": {
+              "table_name": "g_orders",
+              "column_name": "has_voucher"
+            },
+            "round": 1,
+            "error": null
+          },
+          {
+            "name": "validate_sql",
+            "args": {
+              "sql": "\nWITH order_category AS (\n  SELECT DISTINCT oi.order_id, p.top_category_label\n  FROM g_order_items oi\n  JOIN g_products p ON oi.product_sku = p.sku\n  WHERE oi.item_type = 'product'\n),\norders_filtered AS (\n  SELECT o.order_id, o.has_voucher\n  FROM g_orders o\n  WHERE o.is_cancelled = FALSE\n)\nSELECT oc.top_category_label,\n  ROUND(100.0 * SUM(CASE WHEN of.has_voucher THEN 1 ELSE 0 END) / COUNT(*), 2) AS voucher_attach_rate_pct\nFROM order_category oc\nJOIN orders_filtered of ON oc.order_id = of.order_id\nGROUP BY oc.top_category_label\nORDER BY voucher_attach_rate_pct DESC;\n"
+            },
+            "round": 2,
+            "error": null
+          },
+          {
+            "name": "execute_sql",
+            "args": {
+              "sql": "\nWITH order_category AS (\n  SELECT DISTINCT oi.order_id, p.top_category_label\n  FROM g_order_items oi\n  JOIN g_products p ON oi.product_sku = p.sku\n  WHERE oi.item_type = 'product'\n),\norders_filtered AS (\n  SELECT o.order_id, o.has_voucher\n  FROM g_orders o\n  WHERE o.is_cancelled = FALSE\n)\nSELECT oc.top_category_label,\n  ROUND(100.0 * SUM(CASE WHEN of.has_voucher THEN 1 ELSE 0 END) / COUNT(*), 2) AS voucher_attach_rate_pct\nFROM order_category oc\nJOIN orders_filtered of ON oc.order_id = of.order_id\nGROUP BY oc.top_category_label\nORDER BY voucher_attach_rate_pct DESC;\n"
+            },
+            "round": 3,
+            "error": null
+          },
+          {
+            "name": "_token_breakdown",
+            "prompt": 48210,
+            "completion": 1599,
+            "reasoning": 0,
+            "api_calls": 4
+          }
+        ],
+        "rounds": 3,
+        "seed": "=== Database Overview ===\n32 tables available:\n  application_incidents (14 cols, grain: incident_id) \u2014 Production application incidents tracking system outages, degradations\n  campaign_attributions (12 cols, grain: attribution_id) \u2014 Multi-touch attribution linking web sessions and orders to marketing c\n  campaign_daily_spend (8 cols, grain: spend_date + campaign_id + platform) \u2014 Daily advertising spend per campaign per platform. One row per (campai\n  crm_activities (22 cols, grain: activity_id) \u2014 Sales activities logged by representatives, including calls, emails, m\n  crm_contracts (29 cols, grain: contract_id) \u2014 Signed contracts and service agreements with customers. Each contract \n  crm_leads (30 cols, grain: lead_id) \u2014 Sales leads representing potential customers before conversion. Each l\n  crm_opportunities (34 cols, grain: opportunity_id) \u2014 Sales opportunities representing active deals in the pipeline. Each op\n  crm_pipeline_history (12 cols, grain: history_id) \u2014 Historical record of stage changes for sales opportunities. Each row c\n  crm_quotes (30 cols, grain: quote_id) \u2014 Formal price quotes generated for sales opportunities. Each quote cont\n  currency_exchange_rates (5 cols, grain: rate_date + from_currency + to_currency) \u2014 Daily foreign exchange rates used to convert amounts between currencie\n  data_subject_requests (13 cols, grain: request_id) \u2014 Data subject requests submitted by customers under GDPR (European Unio\n  employees (13 cols, grain: employee_id) \u2014 Company employees including warehouse workers, customer support agents\n  g_customer_analytics (49 cols, grain: customer_id) \u2014 Customer profile combining demographics, contact information, and life\n  g_order_items (30 cols, grain: order_id + line_item_number) \u2014 Order line items including products, vouchers, shipping costs, and ret\n  g_order_properties (10 cols, grain: order_id) \u2014 Order-level attributes and properties. One row per order containing pa\n  g_orders (33 cols, grain: order_id) \u2014 Order-level summary with totals, quantities, returns, cancellations, a\n  g_products (38 cols, grain: sku) \u2014 Product catalog with pricing, categories, stock levels, and lifetime p\n  gl_entries (12 cols, grain: entry_id) \u2014 General ledger entries implementing double-entry bookkeeping. Each bus\n  inventory_snapshots (9 cols, grain: snapshot_date + sku) \u2014 Weekly inventory snapshots per product SKU. Each row captures the stoc\n  loyalty_members (18 cols, grain: member_id) \u2014 Customer loyalty program membership. Each row represents one customer'\n  loyalty_transactions (15 cols, grain: transaction_id) \u2014 Point transactions in the loyalty program. Each row represents one eve\n  marketing_campaigns (11 cols, grain: campaign_id) \u2014 Marketing campaign master data. Each row represents one campaign run b\n  payment_transactions (13 cols, grain: transaction_id) \u2014 Payment processor transactions for customer orders. Each order can hav\n  product_property_optimized (9 cols, grain: product_id + property_name) \u2014 Product attributes stored in a key-value format. Each product has mult\n  product_reviews (11 cols, grain: review_id) \u2014 Customer product reviews at the product group level. Each row is one r\n  shipment_events (9 cols, grain: event_id) \u2014 Chronological tracking event log for shipments. Each shipment progress\n  shipments (19 cols, grain: shipment_id) \u2014 Physical shipments for customer orders. One order can be split into mu\n  silver_google_events_mock (7 cols, grain: event_timestamp + user_pseudo_id + session_id + event_name) \u2014 Google Analytics 4 style web events tracking user behavior on the webs\n  supplier_purchase_order_items (8 cols, grain: purchase_order_id + line_item_number) \u2014 Individual line items within supplier purchase orders. Each row repres\n  supplier_purchase_orders (9 cols, grain: purchase_order_id) \u2014 Inbound purchase orders placed with suppliers to replenish inventory. \n  suppliers (16 cols, grain: supplier_id) \u2014 Supplier master data containing company information, contract terms, a\n  warehouse_shifts (13 cols, grain: shift_id) \u2014 Shift schedule and work log for warehouse staff. Each row represents o\n\n=== Relevant Metrics (searched 2 concepts: ['top-level product category', 'non-cancelled order voucher rate']) ===\n  0.949  [METRIC] brand_retention_rate = 100.0 * COUNT(DISTINCT customer_id) FILTER (WHERE customer placed 2+ distinct non-cancelled orders containing the brand) / NULLIF(COUNT(DISTINCT customer_id) FILTER (WHERE customer placed 1+ non-cancelled order containing the brand), 0)\n         Customer-level retention rate per brand using the repeat-purchase definition: the percentage of cust\n         filter: Both numerator and denominator restrict to non-cancelled orders (g_orders.is_cancelled = FALSE). Brand membership of an order is determined by: at least one product in the order belongs to the brand, mapped through g_order_items.product_sku \u2192 g_products.brand. Do NOT also filter g_order_items.is_return \u2014 a returned item still represents a buy event.\n         note: Repeat-purchase definition (no time window \u2014 lifetime). Implementation: for each (customer_id, brand) pair count distinc\n         uses: g_orders.customer_id, g_orders.order_id, g_orders.is_cancelled, g_order_items.order_id, g_order_items.product_sku, g_products.brand, g_products.sku\n  0.879  [METRIC] brand_conversion_rate = 100.0 * COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand AND customer also has a non-cancelled order containing a product of that brand) / NULLIF(COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand), 0)\n         Customer-level conversion rate per brand: the percentage of customers who first showed intent for a \n         filter: Intent events: event_name IN ('view_item', 'add_to_cart') in silver_google_events_mock with customer_id IS NOT NULL and product_sku IS NOT NULL. Purchases: g_orders.is_cancelled = FALSE (cancellation removes the buy event; returns do not). Brand mapping: g_products.brand via product_sku.\n         note: Implementation typically uses two CTEs: brand_intent (DISTINCT customer_id, brand from filtered events JOIN g_products o\n         uses: silver_google_events_mock.customer_id, silver_google_events_mock.event_name, silver_google_events_mock.product_sku, g_orders.customer_id, g_orders.is_cancelled, g_order_items.order_id, g_order_items.product_sku, g_products.brand, g_products.sku\n  0.572  [METRIC] revenue_gross = SUM(g_orders.total_amount)\n         Total gross revenue including tax from product sales, after accounting for returns and voucher disco\n         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE\n         note: total_amount already includes voucher deductions and return adjustments. Do NOT subtract vouchers separately \u2014 they are \n         uses: g_orders.total_amount, g_orders.is_cancelled\n\n=== Relevant Columns ===\n  0.999  g_products.top_category_id (STRING) \u2014 Identifier for the broadest product category level\n         values: CAT-TOP-02, CAT-TOP-07\n  0.999  g_products.medium_category_label (STRING) \u2014 Human-readable name of the mid-level category within the top category (e.g., 'La\n         values: Accessories, Men\n  0.997  g_products.top_category_label (STRING) \u2014 Human-readable name of the broad product category, such as 'Electronics', 'Cloth\n         values: Clothing, Toys & Games\n  0.972  g_products.medium_category_id (STRING) \u2014 Identifier for the mid-level product category\n         values: CAT-MED-11, CAT-MED-07\n  0.477  g_products.sub_category_label (STRING) \u2014 Human-readable name of the most specific sub-category (e.g., 'Gaming Laptops', '\n         values: Body Sprays, Boots\n\n=== Value Matches ===\n  \"voucher\" \u2192 g_order_items.item_type \u2014 Type of line item: 'product' (purchased items), 'voucher' (d\n  \"contacted\" \u2192 crm_leads.status \u2014 Current status in the lead lifecycle: 'new' (just created), \n  \"order\" \u2192 gl_entries.source_document_type \u2014 Type of source document that triggered this entry: 'order' (\n\n=== Exact Column Names (hit columns + PK/FK) ===\n  g_order_items: creation_tm, customer_id, data_source_system, external_order_id, is_return, item_description, item_id, item_type, line_item_id, line_item_number, margin_gross, margin_net, order_date, order_datetime, order_id, order_month, order_sys_cd, order_year, original_date, persona_id, product_quantity, product_sku, product_total_list_price_gross, product_unit_discount_value, product_unit_list_price_gross, product_unit_sales_price_gross, revenue_gross, revenue_net, string_attributes, voucher_source\n  g_orders: cancel_reason, creation_tm, customer_id, distinct_products_final, distinct_products_original, distinct_products_returned, external_order_id, has_return, has_voucher, is_cancelled, last_return_date, nth_order, order_date, order_id, persona_id, products_margin_gross, products_margin_net, products_revenue_gross, products_revenue_net, quantity_initially_ordered, quantity_returned, return_rate, return_type, shipping_cost_gross, shipping_cost_net, total_amount, total_amount_net, total_margin_gross, total_margin_net, total_quantity, voucher_count, vouchers_revenue_gross, vouchers_revenue_net\n  g_products: avg_order_price, avg_quantity_per_order, brand, color, current_discount_price, current_price, days_since_last_order, first_order_date, group_id, is_active, is_active_last_30_days, is_active_last_365_days, is_active_last_90_days, last_order_date, link, margin_rate, max_order_price, medium_category_id, medium_category_label, min_order_price, product_id, return_rate, sku, stock, sub_category_id, sub_category_label, supplier_id, title, top_category_id, top_category_label, total_margin_gross, total_margin_net, total_orders_count, total_quantity_ordered, total_quantity_returned, total_revenue_gross, total_revenue_net, unique_customers_count\n  silver_google_events_mock: customer_id, device_category, event_name, event_timestamp, product_sku, session_id, user_pseudo_id\n"
+      }
+    },
+    {
+      "id": "filip.024",
+      "question": "For shipments created in 2025, what was the total shipping margin by carrier \u2014 the difference between what customers paid for shipping and what the company paid the carrier? Round to 2 decimal places and order from highest margin to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT carrier,\n       ROUND(SUM(shipping_cost - carrier_cost), 2) AS shipping_margin\nFROM shipments\nWHERE EXTRACT(YEAR FROM created_at) = 2025\nGROUP BY carrier\nORDER BY shipping_margin DESC",
+      "expected_result": {
+        "columns": [
+          "carrier",
+          "shipping_margin"
+        ],
+        "rows": [
+          [
+            "DHL",
+            "1711.56"
+          ],
+          [
+            "Swiss Post",
+            "1449.28"
+          ],
+          [
+            "DPD",
+            "1448.72"
+          ],
+          [
+            "UPS",
+            "620.47"
+          ],
+          [
+            "FedEx",
+            "536.98"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "agent": {
+        "sql": "SELECT\n    carrier,\n    ROUND(SUM(shipping_cost - carrier_cost), 2) AS shipping_margin\nFROM shipments\nWHERE EXTRACT(YEAR FROM CAST(created_at AS TIMESTAMP)) = 2025\nGROUP BY carrier\nORDER BY shipping_margin DESC",
+        "pass": true,
+        "soft": 1.0,
+        "time": 7.763697862625122,
+        "tools": 1,
+        "tokens": 22573,
+        "detail": "All 5 rows matched in order",
+        "result": {
+          "columns": [
+            "carrier",
+            "shipping_margin"
+          ],
+          "rows": [
+            [
+              "DHL",
+              "1711.56"
+            ],
+            [
+              "Swiss Post",
+              "1449.28"
+            ],
+            [
+              "DPD",
+              "1448.72"
+            ],
+            [
+              "UPS",
+              "620.47"
+            ],
+            [
+              "FedEx",
+              "536.98"
+            ]
+          ],
+          "total_rows": 5,
+          "truncated": false
+        },
+        "tool_log": [
+          {
+            "name": "validate_sql",
+            "args": {
+              "sql": "SELECT\n    carrier,\n    ROUND(SUM(shipping_cost - carrier_cost), 2) AS shipping_margin\nFROM shipments\nWHERE EXTRACT(YEAR FROM CAST(created_at AS TIMESTAMP)) = 2025\nGROUP BY carrier\nORDER BY shipping_margin DESC"
+            },
+            "round": 1,
+            "error": null
+          },
+          {
+            "name": "_token_breakdown",
+            "prompt": 22274,
+            "completion": 299,
+            "reasoning": 0,
+            "api_calls": 2
+          }
+        ],
+        "rounds": 1,
+        "seed": "=== Database Overview ===\n32 tables available:\n  application_incidents (14 cols, grain: incident_id) \u2014 Production application incidents tracking system outages, degradations\n  campaign_attributions (12 cols, grain: attribution_id) \u2014 Multi-touch attribution linking web sessions and orders to marketing c\n  campaign_daily_spend (8 cols, grain: spend_date + campaign_id + platform) \u2014 Daily advertising spend per campaign per platform. One row per (campai\n  crm_activities (22 cols, grain: activity_id) \u2014 Sales activities logged by representatives, including calls, emails, m\n  crm_contracts (29 cols, grain: contract_id) \u2014 Signed contracts and service agreements with customers. Each contract \n  crm_leads (30 cols, grain: lead_id) \u2014 Sales leads representing potential customers before conversion. Each l\n  crm_opportunities (34 cols, grain: opportunity_id) \u2014 Sales opportunities representing active deals in the pipeline. Each op\n  crm_pipeline_history (12 cols, grain: history_id) \u2014 Historical record of stage changes for sales opportunities. Each row c\n  crm_quotes (30 cols, grain: quote_id) \u2014 Formal price quotes generated for sales opportunities. Each quote cont\n  currency_exchange_rates (5 cols, grain: rate_date + from_currency + to_currency) \u2014 Daily foreign exchange rates used to convert amounts between currencie\n  data_subject_requests (13 cols, grain: request_id) \u2014 Data subject requests submitted by customers under GDPR (European Unio\n  employees (13 cols, grain: employee_id) \u2014 Company employees including warehouse workers, customer support agents\n  g_customer_analytics (49 cols, grain: customer_id) \u2014 Customer profile combining demographics, contact information, and life\n  g_order_items (30 cols, grain: order_id + line_item_number) \u2014 Order line items including products, vouchers, shipping costs, and ret\n  g_order_properties (10 cols, grain: order_id) \u2014 Order-level attributes and properties. One row per order containing pa\n  g_orders (33 cols, grain: order_id) \u2014 Order-level summary with totals, quantities, returns, cancellations, a\n  g_products (38 cols, grain: sku) \u2014 Product catalog with pricing, categories, stock levels, and lifetime p\n  gl_entries (12 cols, grain: entry_id) \u2014 General ledger entries implementing double-entry bookkeeping. Each bus\n  inventory_snapshots (9 cols, grain: snapshot_date + sku) \u2014 Weekly inventory snapshots per product SKU. Each row captures the stoc\n  loyalty_members (18 cols, grain: member_id) \u2014 Customer loyalty program membership. Each row represents one customer'\n  loyalty_transactions (15 cols, grain: transaction_id) \u2014 Point transactions in the loyalty program. Each row represents one eve\n  marketing_campaigns (11 cols, grain: campaign_id) \u2014 Marketing campaign master data. Each row represents one campaign run b\n  payment_transactions (13 cols, grain: transaction_id) \u2014 Payment processor transactions for customer orders. Each order can hav\n  product_property_optimized (9 cols, grain: product_id + property_name) \u2014 Product attributes stored in a key-value format. Each product has mult\n  product_reviews (11 cols, grain: review_id) \u2014 Customer product reviews at the product group level. Each row is one r\n  shipment_events (9 cols, grain: event_id) \u2014 Chronological tracking event log for shipments. Each shipment progress\n  shipments (19 cols, grain: shipment_id) \u2014 Physical shipments for customer orders. One order can be split into mu\n  silver_google_events_mock (7 cols, grain: event_timestamp + user_pseudo_id + session_id + event_name) \u2014 Google Analytics 4 style web events tracking user behavior on the webs\n  supplier_purchase_order_items (8 cols, grain: purchase_order_id + line_item_number) \u2014 Individual line items within supplier purchase orders. Each row repres\n  supplier_purchase_orders (9 cols, grain: purchase_order_id) \u2014 Inbound purchase orders placed with suppliers to replenish inventory. \n  suppliers (16 cols, grain: supplier_id) \u2014 Supplier master data containing company information, contract terms, a\n  warehouse_shifts (13 cols, grain: shift_id) \u2014 Shift schedule and work log for warehouse staff. Each row represents o\n\n=== Relevant Metrics (searched 3 concepts: ['shipment creation year 2025', 'total shipping margin', 'shipping carrier name']) ===\n  0.93  [METRIC] shipping_margin = SUM(shipments.shipping_cost - shipments.carrier_cost)\n         Profit margin on shipping \u2014 the difference between what customers pay for shipping and what the comp\n         note: shipping_cost is what the customer pays, carrier_cost is the actual logistics expense. A positive value means shipping i\n         uses: shipments.shipping_cost, shipments.carrier_cost\n\n=== Relevant Columns ===\n  0.999  shipments.created_at (STRING) \u2014 Timestamp when the shipment record was created in the system\n         values: 2024-10-12, 2025-04-12\n  0.999  shipments.carrier (STRING) \u2014 Name of the shipping carrier handling the delivery: 'Swiss Post', 'DHL', 'DPD', \n         values: DHL, Swiss Post\n  0.955  shipment_events.event_timestamp (STRING) \u2014 Timestamp when this tracking event occurred. Events within a shipment are in chr\n         values: 2024-10-12, 2025-04-12\n  0.95  shipments.carrier_tracking_number (STRING) \u2014 Tracking number assigned by the carrier for shipment tracking, with carrier-spec\n         values: JJD899104712611, CH047267748942\n  0.949  shipments.actual_delivery_date (STRING) \u2014 Date when the shipment was actually delivered to the customer. NULL if the shipm\n         values: 2025-01-29, 2025-12-20\n  0.936  g_orders.total_margin_net (FLOAT64) \u2014 Total net margin for the order, calculated as the sum of all line item margin_ne\n         values: 2.44, 3.35\n  0.925  shipments.estimated_delivery_date (STRING) \u2014 Expected delivery date provided by the carrier at time of dispatch\n         values: 2025-11-16, 2025-08-27\n  0.923  shipment_events.event_date (STRING) \u2014 Date portion of the event timestamp\n         values: 2024-10-12, 2025-04-12\n  0.885  g_orders.total_margin_gross (FLOAT64) \u2014 Total gross margin for the order, calculated as the sum of all line item margin_\n         values: 2.63, 3.61\n  0.763  g_orders.products_margin_net (FLOAT64) \u2014 Total net margin from product line items only\n         values: 0, 9.36\n  0.724  g_products.total_margin_net (FLOAT64) \u2014 Cumulative net margin generated by this product across all orders\n         values: 279.5, 171.01\n  0.644  shipment_events.event_type (STRING) \u2014 Type of tracking event in the delivery sequence: 'created' (shipment initiated),\n         values: at_sorting_hub, created\n  0.632  g_orders.products_margin_gross (FLOAT64) \u2014 Total gross margin from product line items only\n         values: 0, 10.08\n  0.628  supplier_purchase_orders.expected_delivery_date (STRING) \u2014 Estimated delivery date based on the supplier's lead time and the order date\n         values: 2024-10-14, 2025-10-29\n  0.539  g_products.total_margin_gross (FLOAT64) \u2014 Cumulative gross margin generated by this product across all orders\n         values: 467.36, 6524.25\n  0.467  supplier_purchase_orders.actual_delivery_date (STRING) \u2014 Date when the goods were actually received. NULL for orders that have not yet be\n         values: 2025-03-25, 2024-11-28\n\n=== Value Matches ===\n  \"Cretton\" \u2192 employees.last_name \u2014 Employee last name\n  \"Cretton\" \u2192 crm_leads.company \u2014 Company or organization the lead represents\n  \"created\" \u2192 shipment_events.event_type \u2014 Type of tracking event in the delivery sequence: 'created' (\n\n=== Exact Column Names (hit columns + PK/FK) ===\n  g_orders: cancel_reason, creation_tm, customer_id, distinct_products_final, distinct_products_original, distinct_products_returned, external_order_id, has_return, has_voucher, is_cancelled, last_return_date, nth_order, order_date, order_id, persona_id, products_margin_gross, products_margin_net, products_revenue_gross, products_revenue_net, quantity_initially_ordered, quantity_returned, return_rate, return_type, shipping_cost_gross, shipping_cost_net, total_amount, total_amount_net, total_margin_gross, total_margin_net, total_quantity, voucher_count, vouchers_revenue_gross, vouchers_revenue_net\n  g_products: avg_order_price, avg_quantity_per_order, brand, color, current_discount_price, current_price, days_since_last_order, first_order_date, group_id, is_active, is_active_last_30_days, is_active_last_365_days, is_active_last_90_days, last_order_date, link, margin_rate, max_order_price, medium_category_id, medium_category_label, min_order_price, product_id, return_rate, sku, stock, sub_category_id, sub_category_label, supplier_id, title, top_category_id, top_category_label, total_margin_gross, total_margin_net, total_orders_count, total_quantity_ordered, total_quantity_returned, total_revenue_gross, total_revenue_net, unique_customers_count\n  shipment_events: event_date, event_id, event_timestamp, event_type, is_exception, location, location_type, notes, shipment_id\n  shipments: actual_delivery_date, carrier, carrier_cost, carrier_tracking_number, created_at, customer_id, destination_city, destination_country, destination_zipcode, estimated_delivery_date, items_count, order_id, origin_warehouse, package_count, shipment_id, shipment_status, shipping_cost, shipping_method, weight_kg\n  supplier_purchase_orders: actual_delivery_date, currency, expected_delivery_date, num_items, order_date, purchase_order_id, status, supplier_id, total_amount\n"
+      }
+    },
+    {
+      "id": "filip.025",
+      "question": "Among suppliers with at least 5 delivered purchase orders, what is their on-time-in-full delivery rate \u2014 the percentage of delivered purchase orders where the actual delivery date was on or before the expected delivery date? Show the top 10 suppliers ranked from highest OTIF to lowest, rounded to 2 decimal places.",
+      "difficulty": "hard",
+      "expected_sql": "WITH supplier_pos AS (\n  SELECT s.supplier_name,\n         po.purchase_order_id,\n         CASE WHEN po.actual_delivery_date <= po.expected_delivery_date THEN 1 ELSE 0 END AS on_time\n  FROM supplier_purchase_orders po\n  JOIN suppliers s ON po.supplier_id = s.supplier_id\n  WHERE po.status = 'delivered'\n)\nSELECT supplier_name,\n       ROUND(100.0 * SUM(on_time) / NULLIF(COUNT(*), 0), 2) AS otif_rate_pct\nFROM supplier_pos\nGROUP BY supplier_name\nHAVING COUNT(*) >= 5\nORDER BY otif_rate_pct DESC\nLIMIT 10",
+      "expected_result": {
+        "columns": [
+          "supplier_name",
+          "otif_rate_pct"
+        ],
+        "rows": [
+          [
+            "Dragon Electronics Ltd",
+            "63.08"
+          ],
+          [
+            "SmartParts AG",
+            "61.64"
+          ],
+          [
+            "Alpine Textiles AG",
+            "61.04"
+          ],
+          [
+            "HomeGoods Europe GmbH",
+            "60.0"
+          ],
+          [
+            "TechSource GmbH",
+            "57.89"
+          ],
+          [
+            "MediaDistro GmbH",
+            "56.96"
+          ],
+          [
+            "ActiveGear GmbH",
+            "56.58"
+          ],
+          [
+            "BookSource Ltd",
+            "56.16"
+          ],
+          [
+            "NaturaCare SRL",
+            "54.55"
+          ],
+          [
+            "Nordic Fabrics AB",
+            "53.03"
+          ]
+        ],
+        "total_rows": 10,
+        "truncated": false
+      },
+      "agent": {
+        "sql": "WITH delivered AS (\n  SELECT\n    po.supplier_id,\n    po.purchase_order_id,\n    CAST(po.actual_delivery_date AS DATE) <= CAST(po.expected_delivery_date AS DATE) AS on_time\n  FROM supplier_purchase_orders po\n  WHERE po.status = 'delivered'\n    AND po.actual_delivery_date IS NOT NULL\n    AND po.expected_delivery_date IS NOT NULL\n),\nagg AS (\n  SELECT\n    supplier_id,\n    COUNT(*) AS delivered_po_count,\n    SUM(CASE WHEN on_time THEN 1 ELSE 0 END) AS otif_count\n  FROM delivered\n  GROUP BY supplier_id\n  HAVING COUNT(*) >= 5\n)\nSELECT\n  s.supplier_id,\n  s.supplier_name,\n  a.delivered_po_count,\n  ROUND(100.0 * a.otif_count / a.delivered_po_count, 2) AS otif_rate_pct\nFROM agg a\nJOIN suppliers s ON s.supplier_id = a.supplier_id\nORDER BY otif_rate_pct DESC\nLIMIT 10;",
+        "pass": false,
+        "soft": 0.0,
+        "time": 21.078566789627075,
+        "tools": 3,
+        "tokens": 47463,
+        "detail": "Ordered mismatch: 0/10 positional matches",
+        "result": {
+          "columns": [
+            "supplier_id",
+            "supplier_name",
+            "delivered_po_count",
+            "otif_rate_pct"
+          ],
+          "rows": [
+            [
+              "SUP-002",
+              "Dragon Electronics Ltd",
+              "65",
+              "63.08"
+            ],
+            [
+              "SUP-003",
+              "SmartParts AG",
+              "73",
+              "61.64"
+            ],
+            [
+              "SUP-005",
+              "Alpine Textiles AG",
+              "77",
+              "61.04"
+            ],
+            [
+              "SUP-008",
+              "HomeGoods Europe GmbH",
+              "80",
+              "60.0"
+            ],
+            [
+              "SUP-001",
+              "TechSource GmbH",
+              "76",
+              "57.89"
+            ],
+            [
+              "SUP-013",
+              "MediaDistro GmbH",
+              "79",
+              "56.96"
+            ],
+            [
+              "SUP-012",
+              "ActiveGear GmbH",
+              "76",
+              "56.58"
+            ],
+            [
+              "SUP-014",
+              "BookSource Ltd",
+              "73",
+              "56.16"
+            ],
+            [
+              "SUP-015",
+              "NaturaCare SRL",
+              "77",
+              "54.55"
+            ],
+            [
+              "SUP-007",
+              "Nordic Fabrics AB",
+              "66",
+              "53.03"
+            ]
+          ],
+          "total_rows": 10,
+          "truncated": false
+        },
+        "tool_log": [
+          {
+            "name": "get_table_columns",
+            "args": {
+              "table_name": "suppliers",
+              "compact": true
+            },
+            "round": 1,
+            "error": null
+          },
+          {
+            "name": "execute_sql",
+            "args": {
+              "sql": "WITH delivered AS (\n  SELECT\n    po.supplier_id,\n    po.purchase_order_id,\n    CAST(po.actual_delivery_date AS DATE) <= CAST(po.expected_delivery_date AS DATE) AS on_time\n  FROM supplier_purchase_orders po\n  WHERE po.status = 'delivered'\n    AND po.actual_delivery_date IS NOT NULL\n    AND po.expected_delivery_date IS NOT NULL\n),\nagg AS (\n  SELECT\n    supplier_id,\n    COUNT(*) AS delivered_po_count,\n    SUM(CASE WHEN on_time THEN 1 ELSE 0 END) AS otif_count\n  FROM delivered\n  GROUP BY supplier_id\n  HAVING COUNT(*) >= 5\n)\nSELECT\n  s.supplier_id,\n  s.supplier_name,\n  a.delivered_po_count,\n  ROUND(100.0 * a.otif_count / a.delivered_po_count, 2) AS otif_rate_pct\nFROM agg a\nJOIN suppliers s ON s.supplier_id = a.supplier_id\nORDER BY otif_rate_pct DESC\nLIMIT 10;"
+            },
+            "round": 2,
+            "error": null
+          },
+          {
+            "name": "validate_sql",
+            "args": {
+              "sql": "WITH delivered AS (\n  SELECT\n    po.supplier_id,\n    po.purchase_order_id,\n    CAST(po.actual_delivery_date AS DATE) <= CAST(po.expected_delivery_date AS DATE) AS on_time\n  FROM supplier_purchase_orders po\n  WHERE po.status = 'delivered'\n    AND po.actual_delivery_date IS NOT NULL\n    AND po.expected_delivery_date IS NOT NULL\n),\nagg AS (\n  SELECT\n    supplier_id,\n    COUNT(*) AS delivered_po_count,\n    SUM(CASE WHEN on_time THEN 1 ELSE 0 END) AS otif_count\n  FROM delivered\n  GROUP BY supplier_id\n  HAVING COUNT(*) >= 5\n)\nSELECT\n  s.supplier_id,\n  s.supplier_name,\n  a.delivered_po_count,\n  ROUND(100.0 * a.otif_count / a.delivered_po_count, 2) AS otif_rate_pct\nFROM agg a\nJOIN suppliers s ON s.supplier_id = a.supplier_id\nORDER BY otif_rate_pct DESC\nLIMIT 10;"
+            },
+            "round": 3,
+            "error": null
+          },
+          {
+            "name": "_token_breakdown",
+            "prompt": 45905,
+            "completion": 1558,
+            "reasoning": 0,
+            "api_calls": 4
+          }
+        ],
+        "rounds": 3,
+        "seed": "=== Database Overview ===\n32 tables available:\n  application_incidents (14 cols, grain: incident_id) \u2014 Production application incidents tracking system outages, degradations\n  campaign_attributions (12 cols, grain: attribution_id) \u2014 Multi-touch attribution linking web sessions and orders to marketing c\n  campaign_daily_spend (8 cols, grain: spend_date + campaign_id + platform) \u2014 Daily advertising spend per campaign per platform. One row per (campai\n  crm_activities (22 cols, grain: activity_id) \u2014 Sales activities logged by representatives, including calls, emails, m\n  crm_contracts (29 cols, grain: contract_id) \u2014 Signed contracts and service agreements with customers. Each contract \n  crm_leads (30 cols, grain: lead_id) \u2014 Sales leads representing potential customers before conversion. Each l\n  crm_opportunities (34 cols, grain: opportunity_id) \u2014 Sales opportunities representing active deals in the pipeline. Each op\n  crm_pipeline_history (12 cols, grain: history_id) \u2014 Historical record of stage changes for sales opportunities. Each row c\n  crm_quotes (30 cols, grain: quote_id) \u2014 Formal price quotes generated for sales opportunities. Each quote cont\n  currency_exchange_rates (5 cols, grain: rate_date + from_currency + to_currency) \u2014 Daily foreign exchange rates used to convert amounts between currencie\n  data_subject_requests (13 cols, grain: request_id) \u2014 Data subject requests submitted by customers under GDPR (European Unio\n  employees (13 cols, grain: employee_id) \u2014 Company employees including warehouse workers, customer support agents\n  g_customer_analytics (49 cols, grain: customer_id) \u2014 Customer profile combining demographics, contact information, and life\n  g_order_items (30 cols, grain: order_id + line_item_number) \u2014 Order line items including products, vouchers, shipping costs, and ret\n  g_order_properties (10 cols, grain: order_id) \u2014 Order-level attributes and properties. One row per order containing pa\n  g_orders (33 cols, grain: order_id) \u2014 Order-level summary with totals, quantities, returns, cancellations, a\n  g_products (38 cols, grain: sku) \u2014 Product catalog with pricing, categories, stock levels, and lifetime p\n  gl_entries (12 cols, grain: entry_id) \u2014 General ledger entries implementing double-entry bookkeeping. Each bus\n  inventory_snapshots (9 cols, grain: snapshot_date + sku) \u2014 Weekly inventory snapshots per product SKU. Each row captures the stoc\n  loyalty_members (18 cols, grain: member_id) \u2014 Customer loyalty program membership. Each row represents one customer'\n  loyalty_transactions (15 cols, grain: transaction_id) \u2014 Point transactions in the loyalty program. Each row represents one eve\n  marketing_campaigns (11 cols, grain: campaign_id) \u2014 Marketing campaign master data. Each row represents one campaign run b\n  payment_transactions (13 cols, grain: transaction_id) \u2014 Payment processor transactions for customer orders. Each order can hav\n  product_property_optimized (9 cols, grain: product_id + property_name) \u2014 Product attributes stored in a key-value format. Each product has mult\n  product_reviews (11 cols, grain: review_id) \u2014 Customer product reviews at the product group level. Each row is one r\n  shipment_events (9 cols, grain: event_id) \u2014 Chronological tracking event log for shipments. Each shipment progress\n  shipments (19 cols, grain: shipment_id) \u2014 Physical shipments for customer orders. One order can be split into mu\n  silver_google_events_mock (7 cols, grain: event_timestamp + user_pseudo_id + session_id + event_name) \u2014 Google Analytics 4 style web events tracking user behavior on the webs\n  supplier_purchase_order_items (8 cols, grain: purchase_order_id + line_item_number) \u2014 Individual line items within supplier purchase orders. Each row repres\n  supplier_purchase_orders (9 cols, grain: purchase_order_id) \u2014 Inbound purchase orders placed with suppliers to replenish inventory. \n  suppliers (16 cols, grain: supplier_id) \u2014 Supplier master data containing company information, contract terms, a\n  warehouse_shifts (13 cols, grain: shift_id) \u2014 Shift schedule and work log for warehouse staff. Each row represents o\n\n=== Relevant Columns ===\n  1.0  supplier_purchase_orders.status (STRING) \u2014 Current fulfillment status of the purchase order: 'delivered', 'partially_delive\n         values: delivered, partially_delivered\n  1.0  supplier_purchase_orders.expected_delivery_date (STRING) \u2014 Estimated delivery date based on the supplier's lead time and the order date\n         values: 2024-10-14, 2025-10-29\n  0.999  supplier_purchase_orders.actual_delivery_date (STRING) \u2014 Date when the goods were actually received. NULL for orders that have not yet be\n         values: 2025-03-25, 2024-11-28\n  0.999  supplier_purchase_order_items.quantity_ordered (INT64) \u2014 Number of units ordered from the supplier. Purchase orders are typically bulk or\n         values: 183, 110\n  0.999  supplier_purchase_order_items.quantity_received (FLOAT64) \u2014 Number of units actually received and counted at the warehouse. NULL for orders \n         values: 84, 138\n  0.999  supplier_purchase_orders.order_date (STRING) \u2014 Date when the purchase order was submitted to the supplier\n         values: 2025-08-10, 2025-10-28\n  0.998  supplier_purchase_orders.supplier_id (STRING FK\u2192suppliers.supplier_id) \u2014 Identifier of the supplier this purchase order was placed with\n         values: SUP-001, SUP-002\n  0.996  g_customer_analytics.first_order_date (STRING) \u2014 Date of the customer's earliest purchase\n         values: 2024-01-09, 2024-01-06\n  0.989  g_customer_analytics.last_order_date (STRING) \u2014 Date of the customer's most recent purchase\n         values: 2026-01-23, 2026-02-07\n  0.836  g_orders.order_date (STRING) \u2014 Date when the order was placed\n         values: 2024-05-30, 2025-02-14\n\n=== Value Matches ===\n  \"delivered\" \u2192 supplier_purchase_orders.status \u2014 Current fulfillment status of the purchase order: 'delivered\n  \"delivered\" \u2192 shipments.shipment_status \u2014 Final delivery outcome of the shipment: 'delivered' (success\n  \"delivered\" \u2192 shipment_events.event_type \u2014 Type of tracking event in the delivery sequence: 'created' (\n  \"purchase\" \u2192 silver_google_events_mock.event_name \u2014 Type of user interaction: 'page_view' (visited a page), 'vie\n\n=== Exact Column Names (hit columns + PK/FK) ===\n  g_customer_analytics: account_creation, address, avg_days_between_orders, avg_order_margin_gross, avg_order_margin_net, avg_order_size, avg_order_size_before_returns, avg_order_value_gross, avg_order_value_net, city, countryiso, customer_card, customer_id, customer_lifetime_days, customer_source, date_of_birth, days_since_last_order, email, emails, first_order_date, firstname, gender, is_active, is_repeat_customer, language, last_order_date, lastname, latitude, lifetime_margin_gross, lifetime_margin_net, lifetime_orders, lifetime_orders_regular, lifetime_orders_with_returns, lifetime_quantity, lifetime_quantity_ordered, lifetime_quantity_returned, lifetime_revenue_gross, lifetime_revenue_net, longitude, mobile_phone, order_dates, phone, primary_persona_id, region_cd, return_rate_percent, salutation, subscriber_id, verified_mobile_phone, zipcode\n  g_orders: cancel_reason, creation_tm, customer_id, distinct_products_final, distinct_products_original, distinct_products_returned, external_order_id, has_return, has_voucher, is_cancelled, last_return_date, nth_order, order_date, order_id, persona_id, products_margin_gross, products_margin_net, products_revenue_gross, products_revenue_net, quantity_initially_ordered, quantity_returned, return_rate, return_type, shipping_cost_gross, shipping_cost_net, total_amount, total_amount_net, total_margin_gross, total_margin_net, total_quantity, voucher_count, vouchers_revenue_gross, vouchers_revenue_net\n  supplier_purchase_order_items: line_item_number, purchase_order_id, quality_status, quantity_ordered, quantity_received, sku, total_cost, unit_cost\n  supplier_purchase_orders: actual_delivery_date, currency, expected_delivery_date, num_items, order_date, purchase_order_id, status, supplier_id, total_amount\n"
+      }
+    },
+    {
+      "id": "filip.026",
+      "question": "Take the cohort of customers whose very first ever order (across their entire history with the company, regardless of whether that first order ended up cancelled or not) was placed between January 1 and March 31, 2024 inclusive. Of that cohort, what percentage placed at least one additional non-cancelled order on a date strictly after their first-order date and on or before December 31, 2024? Round the percentage to 2 decimal places.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH cohort AS (\n  SELECT customer_id, first_order_date\n  FROM g_customer_analytics\n  WHERE first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n),\nretained AS (\n  SELECT DISTINCT c.customer_id\n  FROM cohort c\n  JOIN g_orders o ON o.customer_id = c.customer_id\n  WHERE o.is_cancelled = FALSE\n    AND o.order_date > c.first_order_date\n    AND o.order_date <= DATE '2024-12-31'\n)\nSELECT ROUND(100.0 * (SELECT COUNT(*) FROM retained)\n             / NULLIF((SELECT COUNT(*) FROM cohort), 0), 2) AS retention_pct",
+      "expected_result": {
+        "columns": [
+          "retention_pct"
+        ],
+        "rows": [
+          [
+            "78.76"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "agent": {
+        "sql": "WITH first_orders AS (\n  SELECT customer_id, order_date AS first_order_date\n  FROM g_orders\n  WHERE nth_order = 1\n),\ncohort AS (\n  SELECT customer_id, first_order_date\n  FROM first_orders\n  WHERE CAST(first_order_date AS DATE) BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n),\nrepeat_customers AS (\n  SELECT DISTINCT c.customer_id\n  FROM cohort c\n  JOIN g_orders o ON o.customer_id = c.customer_id\n  WHERE o.is_cancelled = FALSE\n    AND CAST(o.order_date AS DATE) > CAST(c.first_order_date AS DATE)\n    AND CAST(o.order_date AS DATE) <= DATE '2024-12-31'\n)\nSELECT\n  COUNT(DISTINCT c.customer_id) AS cohort_size,\n  COUNT(DISTINCT r.customer_id) AS repeat_size,\n  ROUND(100.0 * COUNT(DISTINCT r.customer_id) / COUNT(DISTINCT c.customer_id), 2) AS pct_repeat\nFROM cohort c\nLEFT JOIN repeat_customers r ON r.customer_id = c.customer_id;",
+        "pass": true,
+        "soft": 1.0,
+        "time": 24.226417064666748,
+        "tools": 2,
+        "tokens": 40985,
+        "detail": "All expected values found",
+        "result": {
+          "columns": [
+            "cohort_size",
+            "repeat_size",
+            "pct_repeat"
+          ],
+          "rows": [
+            [
+              "193",
+              "152",
+              "78.76"
+            ]
+          ],
+          "total_rows": 1,
+          "truncated": false
+        },
+        "tool_log": [
+          {
+            "name": "validate_sql",
+            "args": {
+              "sql": "\nWITH first_orders AS (\n  SELECT customer_id, order_date AS first_order_date\n  FROM g_orders\n  WHERE nth_order = 1\n),\ncohort AS (\n  SELECT customer_id, first_order_date\n  FROM first_orders\n  WHERE CAST(first_order_date AS DATE) BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n),\nrepeat_customers AS (\n  SELECT DISTINCT c.customer_id\n  FROM cohort c\n  JOIN g_orders o ON o.customer_id = c.customer_id\n  WHERE o.is_cancelled = FALSE\n    AND CAST(o.order_date AS DATE) > CAST(c.first_order_date AS DATE)\n    AND CAST(o.order_date AS DATE) <= DATE '2024-12-31'\n)\nSELECT\n  COUNT(DISTINCT c.customer_id) AS cohort_size,\n  COUNT(DISTINCT r.customer_id) AS repeat_size,\n  ROUND(100.0 * COUNT(DISTINCT r.customer_id) / COUNT(DISTINCT c.customer_id), 2) AS pct_repeat\nFROM cohort c\nLEFT JOIN repeat_customers r ON r.customer_id = c.customer_id;\n"
+            },
+            "round": 1,
+            "error": null
+          },
+          {
+            "name": "execute_sql",
+            "args": {
+              "sql": "\nWITH first_orders AS (\n  SELECT customer_id, order_date AS first_order_date\n  FROM g_orders\n  WHERE nth_order = 1\n),\ncohort AS (\n  SELECT customer_id, first_order_date\n  FROM first_orders\n  WHERE CAST(first_order_date AS DATE) BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n),\nrepeat_customers AS (\n  SELECT DISTINCT c.customer_id\n  FROM cohort c\n  JOIN g_orders o ON o.customer_id = c.customer_id\n  WHERE o.is_cancelled = FALSE\n    AND CAST(o.order_date AS DATE) > CAST(c.first_order_date AS DATE)\n    AND CAST(o.order_date AS DATE) <= DATE '2024-12-31'\n)\nSELECT\n  COUNT(DISTINCT c.customer_id) AS cohort_size,\n  COUNT(DISTINCT r.customer_id) AS repeat_size,\n  ROUND(100.0 * COUNT(DISTINCT r.customer_id) / COUNT(DISTINCT c.customer_id), 2) AS pct_repeat\nFROM cohort c\nLEFT JOIN repeat_customers r ON r.customer_id = c.customer_id;\n"
+            },
+            "round": 2,
+            "error": null
+          },
+          {
+            "name": "_token_breakdown",
+            "prompt": 38848,
+            "completion": 2137,
+            "reasoning": 0,
+            "api_calls": 3
+          }
+        ],
+        "rounds": 2,
+        "seed": "=== Database Overview ===\n32 tables available:\n  application_incidents (14 cols, grain: incident_id) \u2014 Production application incidents tracking system outages, degradations\n  campaign_attributions (12 cols, grain: attribution_id) \u2014 Multi-touch attribution linking web sessions and orders to marketing c\n  campaign_daily_spend (8 cols, grain: spend_date + campaign_id + platform) \u2014 Daily advertising spend per campaign per platform. One row per (campai\n  crm_activities (22 cols, grain: activity_id) \u2014 Sales activities logged by representatives, including calls, emails, m\n  crm_contracts (29 cols, grain: contract_id) \u2014 Signed contracts and service agreements with customers. Each contract \n  crm_leads (30 cols, grain: lead_id) \u2014 Sales leads representing potential customers before conversion. Each l\n  crm_opportunities (34 cols, grain: opportunity_id) \u2014 Sales opportunities representing active deals in the pipeline. Each op\n  crm_pipeline_history (12 cols, grain: history_id) \u2014 Historical record of stage changes for sales opportunities. Each row c\n  crm_quotes (30 cols, grain: quote_id) \u2014 Formal price quotes generated for sales opportunities. Each quote cont\n  currency_exchange_rates (5 cols, grain: rate_date + from_currency + to_currency) \u2014 Daily foreign exchange rates used to convert amounts between currencie\n  data_subject_requests (13 cols, grain: request_id) \u2014 Data subject requests submitted by customers under GDPR (European Unio\n  employees (13 cols, grain: employee_id) \u2014 Company employees including warehouse workers, customer support agents\n  g_customer_analytics (49 cols, grain: customer_id) \u2014 Customer profile combining demographics, contact information, and life\n  g_order_items (30 cols, grain: order_id + line_item_number) \u2014 Order line items including products, vouchers, shipping costs, and ret\n  g_order_properties (10 cols, grain: order_id) \u2014 Order-level attributes and properties. One row per order containing pa\n  g_orders (33 cols, grain: order_id) \u2014 Order-level summary with totals, quantities, returns, cancellations, a\n  g_products (38 cols, grain: sku) \u2014 Product catalog with pricing, categories, stock levels, and lifetime p\n  gl_entries (12 cols, grain: entry_id) \u2014 General ledger entries implementing double-entry bookkeeping. Each bus\n  inventory_snapshots (9 cols, grain: snapshot_date + sku) \u2014 Weekly inventory snapshots per product SKU. Each row captures the stoc\n  loyalty_members (18 cols, grain: member_id) \u2014 Customer loyalty program membership. Each row represents one customer'\n  loyalty_transactions (15 cols, grain: transaction_id) \u2014 Point transactions in the loyalty program. Each row represents one eve\n  marketing_campaigns (11 cols, grain: campaign_id) \u2014 Marketing campaign master data. Each row represents one campaign run b\n  payment_transactions (13 cols, grain: transaction_id) \u2014 Payment processor transactions for customer orders. Each order can hav\n  product_property_optimized (9 cols, grain: product_id + property_name) \u2014 Product attributes stored in a key-value format. Each product has mult\n  product_reviews (11 cols, grain: review_id) \u2014 Customer product reviews at the product group level. Each row is one r\n  shipment_events (9 cols, grain: event_id) \u2014 Chronological tracking event log for shipments. Each shipment progress\n  shipments (19 cols, grain: shipment_id) \u2014 Physical shipments for customer orders. One order can be split into mu\n  silver_google_events_mock (7 cols, grain: event_timestamp + user_pseudo_id + session_id + event_name) \u2014 Google Analytics 4 style web events tracking user behavior on the webs\n  supplier_purchase_order_items (8 cols, grain: purchase_order_id + line_item_number) \u2014 Individual line items within supplier purchase orders. Each row repres\n  supplier_purchase_orders (9 cols, grain: purchase_order_id) \u2014 Inbound purchase orders placed with suppliers to replenish inventory. \n  suppliers (16 cols, grain: supplier_id) \u2014 Supplier master data containing company information, contract terms, a\n  warehouse_shifts (13 cols, grain: shift_id) \u2014 Shift schedule and work log for warehouse staff. Each row represents o\n\n=== Relevant Metrics (searched 3 concepts: ['customer first order date', 'order cancellation status', 'order placement date']) ===\n  0.895  [METRIC] customer_acquisition_cost = SUM(campaign_daily_spend.spend_amount) / NULLIF(COUNT(DISTINCT CASE WHEN g_orders.nth_order = 1 THEN campaign_attributions.customer_id END), 0)\n         Customer Acquisition Cost (CAC) \u2014 the average cost to acquire one new customer via marketing. Comput\n         filter: Match spend window to first-order window; consider only attributed orders (campaign_attributions.order_id IS NOT NULL)\n         note: Only count NEW customers (nth_order = 1). For cohort-specific CAC, group by first_order_date month.\n         uses: campaign_daily_spend.spend_amount, campaign_attributions.customer_id, g_orders.nth_order\n  0.542  [METRIC] order_count = COUNT(DISTINCT g_orders.order_id)\n         Total number of orders placed by customers. Each order is counted once regardless of how many items \n         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE\n         note: Always use COUNT(DISTINCT order_id) rather than COUNT(*) when joining with other tables to avoid double-counting from on\n         uses: g_orders.order_id, g_orders.is_cancelled\n\n=== Relevant Columns ===\n  1.0  g_customer_analytics.first_order_date (STRING) \u2014 Date of the customer's earliest purchase\n         values: 2024-01-09, 2024-01-06\n  1.0  supplier_purchase_orders.status (STRING) \u2014 Current fulfillment status of the purchase order: 'delivered', 'partially_delive\n         values: delivered, partially_delivered\n  0.999  g_orders.order_date (STRING) \u2014 Date when the order was placed\n         values: 2024-05-30, 2025-02-14\n  0.998  g_order_items.order_date (STRING) \u2014 Date when the order was placed\n         values: 2024-12-03, 2024-05-30\n  0.998  g_order_properties.order_date (STRING) \u2014 Date when the order was placed\n         values: 2024-05-30, 2025-02-14\n  0.996  g_order_items.order_datetime (STRING) \u2014 Full timestamp when the order was placed, including time of day\n         values: 2024-12-03, 2024-05-30\n  0.994  g_products.first_order_date (STRING) \u2014 Date of the earliest order that included this product\n         values: 2024-01-09, 2024-01-14\n  0.964  g_customer_analytics.last_order_date (STRING) \u2014 Date of the customer's most recent purchase\n         values: 2026-01-23, 2026-02-07\n  0.952  g_customer_analytics.customer_lifetime_days (INT64) \u2014 Number of days between the customer's first and last order. 0 if the customer ha\n         values: 0, 740\n  0.947  g_orders.cancel_reason (STRING) \u2014 Reason for cancellation from the source system, such as 'CUSTOMER', 'INVENTORY',\n         values: FRAUD, INVENTORY\n  0.916  g_customer_analytics.order_dates (STRING) \u2014 JSON array of all order dates sorted chronologically\n         values: [\"2024-10-14\"], [\"2025-07-05\"]\n  0.833  g_orders.is_cancelled (BOOLEAN) \u2014 TRUE if the order was cancelled. FALSE for accounts without cancellation trackin\n         values: False, True\n  0.833  supplier_purchase_orders.order_date (STRING) \u2014 Date when the purchase order was submitted to the supplier\n         values: 2025-08-10, 2025-10-28\n  0.826  g_orders.nth_order (INT64) \u2014 Sequential order number for this customer across all their orders, including can\n         values: 1, 2\n  0.823  loyalty_members.enrollment_date (STRING) \u2014 Date when the customer first enrolled in the loyalty program\n         values: 2024-10-21, 2025-04-21\n\n=== Value Matches ===\n  \"cancelled\" \u2192 supplier_purchase_orders.status \u2014 Current fulfillment status of the purchase order: 'delivered\n  \"cancelled\" \u2192 crm_activities.status \u2014 Completion status: 'completed' (done), 'scheduled' (upcoming\n\n=== Exact Column Names (hit columns + PK/FK) ===\n  campaign_attributions: attribution_id, attribution_type, attribution_weight, campaign_id, customer_id, order_id, session_id, touchpoint_date, touchpoint_position, utm_campaign, utm_medium, utm_source\n  campaign_daily_spend: campaign_id, clicks, impressions, platform, reported_conversions, spend_amount, spend_currency, spend_date\n  g_customer_analytics: account_creation, address, avg_days_between_orders, avg_order_margin_gross, avg_order_margin_net, avg_order_size, avg_order_size_before_returns, avg_order_value_gross, avg_order_value_net, city, countryiso, customer_card, customer_id, customer_lifetime_days, customer_source, date_of_birth, days_since_last_order, email, emails, first_order_date, firstname, gender, is_active, is_repeat_customer, language, last_order_date, lastname, latitude, lifetime_margin_gross, lifetime_margin_net, lifetime_orders, lifetime_orders_regular, lifetime_orders_with_returns, lifetime_quantity, lifetime_quantity_ordered, lifetime_quantity_returned, lifetime_revenue_gross, lifetime_revenue_net, longitude, mobile_phone, order_dates, phone, primary_persona_id, region_cd, return_rate_percent, salutation, subscriber_id, verified_mobile_phone, zipcode\n  g_order_items: creation_tm, customer_id, data_source_system, external_order_id, is_return, item_description, item_id, item_type, line_item_id, line_item_number, margin_gross, margin_net, order_date, order_datetime, order_id, order_month, order_sys_cd, order_year, original_date, persona_id, product_quantity, product_sku, product_total_list_price_gross, product_unit_discount_value, product_unit_list_price_gross, product_unit_sales_price_gross, revenue_gross, revenue_net, string_attributes, voucher_source\n  g_order_properties: currency_code, external_order_id, language, order_date, order_id, order_sys_cd, payment_method, shipping_description, shipping_method, store\n  g_orders: cancel_reason, creation_tm, customer_id, distinct_products_final, distinct_products_original, distinct_products_returned, external_order_id, has_return, has_voucher, is_cancelled, last_return_date, nth_order, order_date, order_id, persona_id, products_margin_gross, products_margin_net, products_revenue_gross, products_revenue_net, quantity_initially_ordered, quantity_returned, return_rate, return_type, shipping_cost_gross, shipping_cost_net, total_amount, total_amount_net, total_margin_gross, total_margin_net, total_quantity, voucher_count, vouchers_revenue_gross, vouchers_revenue_net\n  g_products: avg_order_price, avg_quantity_per_order, brand, color, current_discount_price, current_price, days_since_last_order, first_order_date, group_id, is_active, is_active_last_30_days, is_active_last_365_days, is_active_last_90_days, last_order_date, link, margin_rate, max_order_price, medium_category_id, medium_category_label, min_order_price, product_id, return_rate, sku, stock, sub_category_id, sub_category_label, supplier_id, title, top_category_id, top_category_label, total_margin_gross, total_margin_net, total_orders_count, total_quantity_ordered, total_quantity_returned, total_revenue_gross, total_revenue_net, unique_customers_count\n  loyalty_members: annual_spend_current_year, created_date, customer_id, enrollment_date, last_activity_date, last_modified_date, lifetime_points_earned, lifetime_points_redeemed, member_id, opt_in_email, opt_in_sms, points_balance, preferred_reward_type, referral_code, status, tier, tier_expiry_date, tier_upgrade_date\n  supplier_purchase_orders: actual_delivery_date, currency, expected_delivery_date, num_items, order_date, purchase_order_id, status, supplier_id, total_amount\n"
+      }
+    },
+    {
+      "id": "filip.027",
+      "question": "For each device category, what was the session-level conversion rate from product view to purchase in 2025? A session counts as converted if it had at least one view_item event and at least one purchase event. Express the rate as a percentage rounded to 2 decimal places and order from highest conversion to lowest.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH session_summary AS (\n  SELECT session_id,\n         MAX(device_category) AS device_category,\n         MAX(CASE WHEN event_name = 'view_item' THEN 1 ELSE 0 END) AS had_view,\n         MAX(CASE WHEN event_name = 'purchase'  THEN 1 ELSE 0 END) AS had_purchase\n  FROM silver_google_events_mock\n  WHERE EXTRACT(YEAR FROM event_timestamp) = 2025\n  GROUP BY session_id\n)\nSELECT device_category,\n       ROUND(100.0 * SUM(CASE WHEN had_view = 1 AND had_purchase = 1 THEN 1 ELSE 0 END)\n             / NULLIF(SUM(had_view), 0), 2) AS view_to_purchase_pct\nFROM session_summary\nWHERE had_view = 1\nGROUP BY device_category\nORDER BY view_to_purchase_pct DESC",
+      "expected_result": {
+        "columns": [
+          "device_category",
+          "view_to_purchase_pct"
+        ],
+        "rows": [
+          [
+            "mobile",
+            "16.96"
+          ],
+          [
+            "tablet",
+            "16.26"
+          ],
+          [
+            "desktop",
+            "15.39"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "agent": {
+        "sql": "WITH sessions AS (\n  SELECT session_id,\n         MAX(device_category) AS device_category,\n         MAX(CASE WHEN event_name = 'view_item' THEN 1 ELSE 0 END) AS has_view,\n         MAX(CASE WHEN event_name = 'purchase' THEN 1 ELSE 0 END) AS has_purchase\n  FROM silver_google_events_mock\n  WHERE EXTRACT(YEAR FROM CAST(event_timestamp AS TIMESTAMP)) = 2025\n  GROUP BY session_id\n)\nSELECT\n  device_category,\n  ROUND(\n    100.0 * SUM(CASE WHEN has_view = 1 AND has_purchase = 1 THEN 1 ELSE 0 END)\n    / NULLIF(SUM(CASE WHEN has_view = 1 THEN 1 ELSE 0 END), 0),\n    2\n  ) AS conversion_rate_pct\nFROM sessions\nGROUP BY device_category\nORDER BY conversion_rate_pct DESC;",
+        "pass": true,
+        "soft": 1.0,
+        "time": 20.345449924468994,
+        "tools": 3,
+        "tokens": 49597,
+        "detail": "All 3 rows matched in order",
+        "result": {
+          "columns": [
+            "device_category",
+            "conversion_rate_pct"
+          ],
+          "rows": [
+            [
+              "mobile",
+              "16.96"
+            ],
+            [
+              "tablet",
+              "16.26"
+            ],
+            [
+              "desktop",
+              "15.39"
+            ]
+          ],
+          "total_rows": 3,
+          "truncated": false
+        },
+        "tool_log": [
+          {
+            "name": "get_table_columns",
+            "args": {
+              "table_name": "silver_google_events_mock",
+              "compact": false
+            },
+            "round": 1,
+            "error": null
+          },
+          {
+            "name": "execute_sql",
+            "args": {
+              "sql": "\nWITH sessions AS (\n  SELECT session_id,\n         MAX(device_category) AS device_category,\n         MAX(CASE WHEN event_name='view_item' THEN 1 ELSE 0 END) AS has_view,\n         MAX(CASE WHEN event_name='purchase' THEN 1 ELSE 0 END) AS has_purchase\n  FROM silver_google_events_mock\n  WHERE EXTRACT(YEAR FROM CAST(event_timestamp AS TIMESTAMP)) = 2025\n  GROUP BY session_id\n)\nSELECT device_category,\n       COUNT(*) AS total_sessions,\n       SUM(CASE WHEN has_view=1 THEN 1 ELSE 0 END) AS view_sessions,\n       SUM(CASE WHEN has_view=1 AND has_purchase=1 THEN 1 ELSE 0 END) AS converted_sessions,\n       ROUND(100.0 * SUM(CASE WHEN has_view=1 AND has_purchase=1 THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN has_view=1 THEN 1 ELSE 0 END),0), 2) AS conversion_rate_pct\nFROM sessions\nGROUP BY device_category\nORDER BY conversion_rate_pct DESC\n"
+            },
+            "round": 2,
+            "error": null
+          },
+          {
+            "name": "validate_sql",
+            "args": {
+              "sql": "\nWITH sessions AS (\n  SELECT session_id,\n         MAX(device_category) AS device_category,\n         MAX(CASE WHEN event_name='view_item' THEN 1 ELSE 0 END) AS has_view,\n         MAX(CASE WHEN event_name='purchase' THEN 1 ELSE 0 END) AS has_purchase\n  FROM silver_google_events_mock\n  WHERE EXTRACT(YEAR FROM CAST(event_timestamp AS TIMESTAMP)) = 2025\n  GROUP BY session_id\n)\nSELECT device_category,\n       ROUND(100.0 * SUM(CASE WHEN has_view=1 AND has_purchase=1 THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN has_view=1 THEN 1 ELSE 0 END),0), 2) AS conversion_rate_pct\nFROM sessions\nGROUP BY device_category\nORDER BY conversion_rate_pct DESC\n"
+            },
+            "round": 3,
+            "error": null
+          },
+          {
+            "name": "_token_breakdown",
+            "prompt": 48073,
+            "completion": 1524,
+            "reasoning": 0,
+            "api_calls": 4
+          }
+        ],
+        "rounds": 3,
+        "seed": "=== Database Overview ===\n32 tables available:\n  application_incidents (14 cols, grain: incident_id) \u2014 Production application incidents tracking system outages, degradations\n  campaign_attributions (12 cols, grain: attribution_id) \u2014 Multi-touch attribution linking web sessions and orders to marketing c\n  campaign_daily_spend (8 cols, grain: spend_date + campaign_id + platform) \u2014 Daily advertising spend per campaign per platform. One row per (campai\n  crm_activities (22 cols, grain: activity_id) \u2014 Sales activities logged by representatives, including calls, emails, m\n  crm_contracts (29 cols, grain: contract_id) \u2014 Signed contracts and service agreements with customers. Each contract \n  crm_leads (30 cols, grain: lead_id) \u2014 Sales leads representing potential customers before conversion. Each l\n  crm_opportunities (34 cols, grain: opportunity_id) \u2014 Sales opportunities representing active deals in the pipeline. Each op\n  crm_pipeline_history (12 cols, grain: history_id) \u2014 Historical record of stage changes for sales opportunities. Each row c\n  crm_quotes (30 cols, grain: quote_id) \u2014 Formal price quotes generated for sales opportunities. Each quote cont\n  currency_exchange_rates (5 cols, grain: rate_date + from_currency + to_currency) \u2014 Daily foreign exchange rates used to convert amounts between currencie\n  data_subject_requests (13 cols, grain: request_id) \u2014 Data subject requests submitted by customers under GDPR (European Unio\n  employees (13 cols, grain: employee_id) \u2014 Company employees including warehouse workers, customer support agents\n  g_customer_analytics (49 cols, grain: customer_id) \u2014 Customer profile combining demographics, contact information, and life\n  g_order_items (30 cols, grain: order_id + line_item_number) \u2014 Order line items including products, vouchers, shipping costs, and ret\n  g_order_properties (10 cols, grain: order_id) \u2014 Order-level attributes and properties. One row per order containing pa\n  g_orders (33 cols, grain: order_id) \u2014 Order-level summary with totals, quantities, returns, cancellations, a\n  g_products (38 cols, grain: sku) \u2014 Product catalog with pricing, categories, stock levels, and lifetime p\n  gl_entries (12 cols, grain: entry_id) \u2014 General ledger entries implementing double-entry bookkeeping. Each bus\n  inventory_snapshots (9 cols, grain: snapshot_date + sku) \u2014 Weekly inventory snapshots per product SKU. Each row captures the stoc\n  loyalty_members (18 cols, grain: member_id) \u2014 Customer loyalty program membership. Each row represents one customer'\n  loyalty_transactions (15 cols, grain: transaction_id) \u2014 Point transactions in the loyalty program. Each row represents one eve\n  marketing_campaigns (11 cols, grain: campaign_id) \u2014 Marketing campaign master data. Each row represents one campaign run b\n  payment_transactions (13 cols, grain: transaction_id) \u2014 Payment processor transactions for customer orders. Each order can hav\n  product_property_optimized (9 cols, grain: product_id + property_name) \u2014 Product attributes stored in a key-value format. Each product has mult\n  product_reviews (11 cols, grain: review_id) \u2014 Customer product reviews at the product group level. Each row is one r\n  shipment_events (9 cols, grain: event_id) \u2014 Chronological tracking event log for shipments. Each shipment progress\n  shipments (19 cols, grain: shipment_id) \u2014 Physical shipments for customer orders. One order can be split into mu\n  silver_google_events_mock (7 cols, grain: event_timestamp + user_pseudo_id + session_id + event_name) \u2014 Google Analytics 4 style web events tracking user behavior on the webs\n  supplier_purchase_order_items (8 cols, grain: purchase_order_id + line_item_number) \u2014 Individual line items within supplier purchase orders. Each row repres\n  supplier_purchase_orders (9 cols, grain: purchase_order_id) \u2014 Inbound purchase orders placed with suppliers to replenish inventory. \n  suppliers (16 cols, grain: supplier_id) \u2014 Supplier master data containing company information, contract terms, a\n  warehouse_shifts (13 cols, grain: shift_id) \u2014 Shift schedule and work log for warehouse staff. Each row represents o\n\n=== Relevant Metrics (searched 4 concepts: ['device category', 'session conversion rate', 'product view to purchase conversion', 'event year 2025']) ===\n  0.939  [METRIC] brand_conversion_rate = 100.0 * COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand AND customer also has a non-cancelled order containing a product of that brand) / NULLIF(COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand), 0)\n         Customer-level conversion rate per brand: the percentage of customers who first showed intent for a \n         filter: Intent events: event_name IN ('view_item', 'add_to_cart') in silver_google_events_mock with customer_id IS NOT NULL and product_sku IS NOT NULL. Purchases: g_orders.is_cancelled = FALSE (cancellation removes the buy event; returns do not). Brand mapping: g_products.brand via product_sku.\n         note: Implementation typically uses two CTEs: brand_intent (DISTINCT customer_id, brand from filtered events JOIN g_products o\n         uses: silver_google_events_mock.customer_id, silver_google_events_mock.event_name, silver_google_events_mock.product_sku, g_orders.customer_id, g_orders.is_cancelled, g_order_items.order_id, g_order_items.product_sku, g_products.brand, g_products.sku\n\n=== Relevant Columns ===\n  0.996  silver_google_events_mock.device_category (STRING) \u2014 Type of device used for the interaction: 'desktop', 'mobile', or 'tablet'\n         values: mobile, desktop\n  0.984  shipment_events.event_date (STRING) \u2014 Date portion of the event timestamp\n         values: 2024-10-12, 2025-04-12\n  0.972  shipment_events.event_timestamp (STRING) \u2014 Timestamp when this tracking event occurred. Events within a shipment are in chr\n         values: 2024-10-12, 2025-04-12\n  0.547  g_order_items.order_year (INT64) \u2014 Year extracted from the order date as a string (e.g., '2025')\n         values: 2025, 2024\n\n=== Value Matches ===\n  \"purchase\" \u2192 silver_google_events_mock.event_name \u2014 Type of user interaction: 'page_view' (visited a page), 'vie\n  \"converted\" \u2192 crm_leads.status \u2014 Current status in the lead lifecycle: 'new' (just created), \n  \"express\" \u2192 g_order_properties.shipping_method \u2014 Shipping method selected for the order: 'standard' (3-5 days\n  \"express\" \u2192 shipments.shipping_method \u2014 Shipping speed selected for this shipment: 'standard' (3-5 b\n\n=== Exact Column Names (hit columns + PK/FK) ===\n  g_order_items: creation_tm, customer_id, data_source_system, external_order_id, is_return, item_description, item_id, item_type, line_item_id, line_item_number, margin_gross, margin_net, order_date, order_datetime, order_id, order_month, order_sys_cd, order_year, original_date, persona_id, product_quantity, product_sku, product_total_list_price_gross, product_unit_discount_value, product_unit_list_price_gross, product_unit_sales_price_gross, revenue_gross, revenue_net, string_attributes, voucher_source\n  g_orders: cancel_reason, creation_tm, customer_id, distinct_products_final, distinct_products_original, distinct_products_returned, external_order_id, has_return, has_voucher, is_cancelled, last_return_date, nth_order, order_date, order_id, persona_id, products_margin_gross, products_margin_net, products_revenue_gross, products_revenue_net, quantity_initially_ordered, quantity_returned, return_rate, return_type, shipping_cost_gross, shipping_cost_net, total_amount, total_amount_net, total_margin_gross, total_margin_net, total_quantity, voucher_count, vouchers_revenue_gross, vouchers_revenue_net\n  g_products: avg_order_price, avg_quantity_per_order, brand, color, current_discount_price, current_price, days_since_last_order, first_order_date, group_id, is_active, is_active_last_30_days, is_active_last_365_days, is_active_last_90_days, last_order_date, link, margin_rate, max_order_price, medium_category_id, medium_category_label, min_order_price, product_id, return_rate, sku, stock, sub_category_id, sub_category_label, supplier_id, title, top_category_id, top_category_label, total_margin_gross, total_margin_net, total_orders_count, total_quantity_ordered, total_quantity_returned, total_revenue_gross, total_revenue_net, unique_customers_count\n  shipment_events: event_date, event_id, event_timestamp, event_type, is_exception, location, location_type, notes, shipment_id\n  silver_google_events_mock: customer_id, device_category, event_name, event_timestamp, product_sku, session_id, user_pseudo_id\n"
+      }
+    }
+  ]
+}

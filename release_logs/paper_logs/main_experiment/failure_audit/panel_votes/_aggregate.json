@@ -1,0 +1,2689 @@
+{
+ "histogram": {
+  "5": 168,
+  "4": 20,
+  "3": 17,
+  "2": 1
+ },
+ "rows": [
+  {
+   "key": "filip.001__ocg24__agent__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg24__agent__iter3",
+   "votes": [
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL"
+   ],
+   "majority": "SCHEMA_LINKING_FAIL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg24__baseline__iter1",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg32__agent__iter2",
+   "votes": [
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL"
+   ],
+   "majority": "SCHEMA_LINKING_FAIL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg32__agent__iter3",
+   "votes": [
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH"
+   ],
+   "majority": "AGENT_CRASH",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.001__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.002__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.002__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.003__ocg32__agent__iter1",
+   "votes": [
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "WRONG_COLUMN"
+   ],
+   "majority": "SCHEMA_LINKING_FAIL",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.003__ocg32__agent__iter2",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.003__ocg32__baseline__iter1",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "ANNOTATION_NOISE",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "filip.003__ocg32__baseline__iter2",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "filip.003__ocg32__baseline__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.004__ocg24__agent__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.004__ocg24__baseline__iter1",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "ANNOTATION_NOISE",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.004__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.004__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.004__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.004__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.004__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg24__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.005__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg24__agent__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg24__agent__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "ANNOTATION_NOISE",
+    "LOGIC_JOIN",
+    "ANNOTATION_NOISE",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg24__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg24__baseline__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg32__agent__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg32__agent__iter3",
+   "votes": [
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH"
+   ],
+   "majority": "AGENT_CRASH",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.006__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.008__ocg32__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.009__ocg32__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.011__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.012__ocg24__agent__iter1",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.012__ocg24__agent__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.012__ocg24__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.012__ocg32__agent__iter2",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.012__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.012__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.012__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg14__agent__iter1",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg14__agent__iter2",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg24__agent__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_JOIN",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg24__agent__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg24__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg32__agent__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.013__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg14__agent__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg14__agent__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg14__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg14__baseline__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg24__agent__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg24__agent__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg32__agent__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.014__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "filip.015__ocg24__agent__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.015__ocg32__agent__iter2",
+   "votes": [
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH"
+   ],
+   "majority": "AGENT_CRASH",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.016__ocg24__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.016__ocg24__baseline__iter1",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.016__ocg24__baseline__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.016__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.016__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.016__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_JOIN",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "filip.022__ocg24__agent__iter1",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.025__ocg14__agent__iter3",
+   "votes": [
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL"
+   ],
+   "majority": "SCHEMA_LINKING_FAIL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.025__ocg24__agent__iter1",
+   "votes": [
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL"
+   ],
+   "majority": "SCHEMA_LINKING_FAIL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.025__ocg32__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.027__ocg24__agent__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "filip.027__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg14__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg14__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg24__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg24__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg24__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg24__baseline__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg32__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "LOGIC_ORDERING",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg32__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg32__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg32__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.002__ocg32__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.003__ocg24__agent__iter1",
+   "votes": [
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH"
+   ],
+   "majority": "AGENT_CRASH",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.004__ocg14__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.004__ocg24__agent__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.004__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.005__ocg14__agent__iter1",
+   "votes": [
+    "LOGIC_OTHER",
+    "LOGIC_OTHER",
+    "LOGIC_OTHER",
+    "LOGIC_OTHER",
+    "LOGIC_OTHER"
+   ],
+   "majority": "LOGIC_OTHER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.008__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.009__ocg32__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.011__ocg14__agent__iter1",
+   "votes": [
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL"
+   ],
+   "majority": "VALUE_LITERAL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.011__ocg14__agent__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.011__ocg14__agent__iter3",
+   "votes": [
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL"
+   ],
+   "majority": "VALUE_LITERAL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.011__ocg14__baseline__iter3",
+   "votes": [
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL"
+   ],
+   "majority": "VALUE_LITERAL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.011__ocg24__agent__iter1",
+   "votes": [
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL"
+   ],
+   "majority": "VALUE_LITERAL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.011__ocg32__agent__iter2",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.011__ocg32__agent__iter3",
+   "votes": [
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL",
+    "VALUE_LITERAL"
+   ],
+   "majority": "VALUE_LITERAL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg14__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg14__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg14__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg14__baseline__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg14__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg14__baseline__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg24__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg24__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg24__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg24__baseline__iter1",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg24__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg24__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg32__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg32__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg32__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg32__baseline__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.013__ocg32__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.015__ocg32__agent__iter2",
+   "votes": [
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH"
+   ],
+   "majority": "AGENT_CRASH",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.019__ocg14__agent__iter3",
+   "votes": [
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH"
+   ],
+   "majority": "AGENT_CRASH",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.022__ocg32__baseline__iter1",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "ANNOTATION_NOISE",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "luka.022__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.027__ocg24__agent__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "luka.027__ocg24__baseline__iter1",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "luka.027__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "luka.027__ocg24__baseline__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "luka.027__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.027__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "luka.027__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_ARITHMETIC",
+    "WRONG_COLUMN"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "luka.028__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.008__ocg14__agent__iter2",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.008__ocg24__baseline__iter1",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "ANNOTATION_NOISE",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.008__ocg24__baseline__iter3",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "ANNOTATION_NOISE",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.008__ocg32__agent__iter2",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "ANNOTATION_NOISE",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.008__ocg32__agent__iter3",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "ANNOTATION_NOISE",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.008__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_ARITHMETIC",
+    "LOGIC_JOIN",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "LOGIC_ARITHMETIC",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg24__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg24__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg24__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg24__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg24__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg32__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "LOGIC_ORDERING",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg32__agent__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg32__baseline__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg32__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "LOGIC_ORDERING",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "LOGIC_ARITHMETIC"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "marko.011__ocg32__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg24__agent__iter2",
+   "votes": [
+    "LOGIC_AGGREGATION",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_AGGREGATION"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg24__baseline__iter1",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg24__baseline__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.012__ocg32__baseline__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "marko.015__ocg32__agent__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.015__ocg32__agent__iter2",
+   "votes": [
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH",
+    "AGENT_CRASH"
+   ],
+   "majority": "AGENT_CRASH",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.015__ocg32__agent__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.015__ocg32__baseline__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "LOGIC_ORDERING",
+    "SEMANTIC_EQUIVALENT",
+    "ANNOTATION_NOISE",
+    "LOGIC_ORDERING"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 2,
+   "human": null
+  },
+  {
+   "key": "marko.015__ocg32__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "ANNOTATION_NOISE",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "marko.019__ocg24__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.019__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.019__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.019__ocg32__baseline__iter1",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "ANNOTATION_NOISE",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "marko.019__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.019__ocg32__baseline__iter3",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "marko.021__ocg14__baseline__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.021__ocg24__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.021__ocg32__baseline__iter1",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.021__ocg32__baseline__iter2",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.021__ocg32__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.029__ocg32__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "marko.030__ocg32__agent__iter2",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "LOGIC_FILTER",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "ratko.005__ocg24__agent__iter2",
+   "votes": [
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL",
+    "SCHEMA_LINKING_FAIL"
+   ],
+   "majority": "SCHEMA_LINKING_FAIL",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.005__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.007__ocg32__baseline__iter3",
+   "votes": [
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT",
+    "SEMANTIC_EQUIVALENT"
+   ],
+   "majority": "SEMANTIC_EQUIVALENT",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.018__ocg24__baseline__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "ratko.018__ocg24__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.018__ocg32__baseline__iter1",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "ANNOTATION_NOISE",
+    "LOGIC_FILTER",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 3,
+   "human": null
+  },
+  {
+   "key": "ratko.018__ocg32__baseline__iter2",
+   "votes": [
+    "ANNOTATION_NOISE",
+    "LOGIC_FILTER",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE",
+    "ANNOTATION_NOISE"
+   ],
+   "majority": "ANNOTATION_NOISE",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "ratko.018__ocg32__baseline__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.020__ocg24__baseline__iter1",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.020__ocg24__baseline__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.020__ocg32__agent__iter2",
+   "votes": [
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION"
+   ],
+   "majority": "LOGIC_AGGREGATION",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.020__ocg32__baseline__iter3",
+   "votes": [
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN",
+    "WRONG_COLUMN"
+   ],
+   "majority": "WRONG_COLUMN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.021__ocg24__agent__iter2",
+   "votes": [
+    "LOGIC_AGGREGATION",
+    "LOGIC_JOIN",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION"
+   ],
+   "majority": "LOGIC_AGGREGATION",
+   "agreement": 4,
+   "human": null
+  },
+  {
+   "key": "ratko.021__ocg24__baseline__iter2",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.021__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.021__ocg32__agent__iter2",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.021__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.027__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION",
+    "LOGIC_AGGREGATION"
+   ],
+   "majority": "LOGIC_AGGREGATION",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.030__ocg32__agent__iter1",
+   "votes": [
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN",
+    "LOGIC_JOIN"
+   ],
+   "majority": "LOGIC_JOIN",
+   "agreement": 5,
+   "human": null
+  },
+  {
+   "key": "ratko.030__ocg32__agent__iter3",
+   "votes": [
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER",
+    "LOGIC_FILTER"
+   ],
+   "majority": "LOGIC_FILTER",
+   "agreement": 5,
+   "human": null
+  }
+ ],
+ "revisions": []
+}

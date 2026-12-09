@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.025__ocg24__agent__iter1",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped/output by supplier_id",
+    "confidence": 0.75,
+    "reason": "The OTIF percentages and their ranking are identical to gold, but the system labels suppliers by supplier_id because suppliers.supplier_name was not in the seed (the seed's exact-column block lists only supplier_purchase_orders and its items) and no tool call surfaced it. The agent never joined suppliers at all, so the required gold column was neither seeded nor retrieved."
+  },
+  {
+    "key": "filip.027__ocg24__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.7,
+    "reason": "Gold divides converted sessions by sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)), while the system divides by COUNT(session_id) over all 2025 sessions, so every rate comes out uniformly lower (13.71 vs 16.96 etc.). The missing had_view restriction on the base population is the only structural difference."
+  },
+  {
+    "key": "luka.002__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among equal p90 values",
+    "confidence": 0.85,
+    "reason": "MEDIAN/QUANTILE_CONT and the day difference reproduce gold's PERCENTILE_CONT and JULIAN arithmetic exactly: all five carriers and all ten values match, and only the rows tied at p90 = 3.0 (DPD/Swiss Post) and p90 = 0.0 (FedEx/UPS) sit in a different order under an identical ORDER BY. Gold's own row order for these ties differs between the two iterations of this question in this batch, so the tie order is arbitrary rather than a system error."
+  },
+  {
+    "key": "luka.003__ocg24__agent__iter1",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, no tool calls",
+    "confidence": 0.97,
+    "reason": "The system produced no SQL at all and made no tool calls; the comparator reports 'SQL error: Empty or invalid SQL'. Nothing about the schema or the question can be blamed because no query was ever attempted."
+  },
+  {
+    "key": "luka.011__ocg24__agent__iter1",
+    "category": "VALUE_LITERAL",
+    "subtype": "brand casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The system filtered gp.brand IN ('Digitaledge', 'Smarttech') using the question's casing instead of the stored values, returning zero rows; the seed's value-match block even showed the correct literal 'DigitalEdge' for g_products.brand. Right column, wrong literal."
+  },
+  {
+    "key": "luka.013__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "same three values in a different column order",
+    "confidence": 0.85,
+    "reason": "The system returns exactly gold's numbers (219, 0.5479, 11.0) but orders the columns rate-count-median (following the question's own phrasing) while gold uses count-rate-median, so the positional comparator scores 1/3. The filters, join and formulas are equivalent, so the mismatch is a presentation artefact, not a different answer."
+  },
+  {
+    "key": "marko.011__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order on equal absolute change",
+    "confidence": 0.8,
+    "reason": "All visible values match gold and both results have 8 rows, with only 2 positions differing, which is the signature of a swap between departments tied on absolute change (ties at change = 2 and change = 1 are directly visible in the second iteration of this same question in this batch). The system's zero-denominator guard cannot be the cause: every department has a 2024 headcount row, so gold's NULLIF never fires and the two formulas are equivalent on this data."
+  },
+  {
+    "key": "filip.001__ocg24__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter drops voucher/shipping lines",
+    "confidence": 0.55,
+    "reason": "Shift count, worker count and average items picked are exact; only revenue is 2-5 % below gold per warehouse, and the one restriction the system added beyond the question's 'non-cancelled, non-returned line items' is goi.item_type = 'product', which removes the voucher and shipping line items gold sums. A secondary candidate is that the system's DISTINCT (warehouse, order_id) avoids the order-item fan-out gold gets from orders split across several delivered shipments, which would also make gold larger."
+  },
+  {
+    "key": "filip.006__ocg24__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN on spend where gold INNER JOINs, yielding a 12th cohort month",
+    "confidence": 0.7,
+    "reason": "Every shared cohort month matches to the cent; the system returns 12 rows against gold's 11 because it LEFT JOINs monthly CHF spend (COALESCE to 0) whereas gold INNER JOINs cohort_spend and silently drops the month with no CHF-booked spend, and the extra row shifts all later positions. The gold is arguably debatable here since the question asks for every 2024 cohort month, but the mechanical difference is the INNER-vs-LEFT choice."
+  },
+  {
+    "key": "filip.013__ocg24__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "return quantities left negative (no sign flip/ABS), producing negative rates",
+    "confidence": 0.6,
+    "reason": "Return line items carry negative product_quantity and gold negates them (-oi.product_quantity), while the system sums them as-is, so every returned share comes out negative (-49.36, -51.10, ...) and the DESC ranking surfaces an entirely different brand set. A second, compounding defect is the sku-level LEFT JOIN between the ordered-lines and return-lines CTEs, a many-to-many fan-out that inflates both sums, but the sign error occurs first in the chain."
+  },
+  {
+    "key": "filip.014__ocg24__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id to g_products.group_id instead of sku",
+    "confidence": 0.7,
+    "reason": "The question states each review is about one specific product and asks for that product's top category, which gold gets by joining product_reviews.sku to g_products.sku; the system joined on group_id, attaching reviews to whole product groups and changing every category average (3.73 vs 3.77 for Electronics, and a different ranking). product_reviews.sku was present in the seed, so the wrong key was chosen, apparently following the seed's table note that reviews live at the product group level rather than the question's wording."
+  },
+  {
+    "key": "luka.002__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among equal p90 values",
+    "confidence": 0.9,
+    "reason": "All five carriers and all ten delay values are identical to gold; only DPD and Swiss Post, both at p90 = 3.0, appear in the opposite order under the same ORDER BY. Gold's own ordering of that tie differs between this iteration and the first one in this batch, so the ordering is not deterministic and the query is functionally equivalent."
+  },
+  {
+    "key": "luka.004__ocg24__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 removes zero-net SKUs from the count",
+    "confidence": 0.7,
+    "reason": "Revenue totals and top-SKU shares match gold exactly, but the SKU counts are short by one for InnovateTech (11 vs 12) and ElectroMax (11 vs 12) because the system added a per-SKU HAVING SUM(revenue_net) > 0 that discards SKUs whose sales and returns net to zero, which gold still counts. The unchanged totals confirm the dropped SKUs contributed 0, so the extra filter alone explains the mismatch."
+  },
+  {
+    "key": "luka.013__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "same three values in a different column order",
+    "confidence": 0.9,
+    "reason": "The system reproduces gold's values (0.5479, 219, 11.0) with the same join, filters and median definition, but emits the rate before the count while gold emits the count first, so the positional comparison scores 1/3. The divergence is column ordering, not a different answer."
+  },
+  {
+    "key": "marko.011__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order on equal absolute change",
+    "confidence": 0.85,
+    "reason": "Every department's headcounts, change, growth rate and projection match gold; the only differences are sales and engineering (both change = 2) swapped and hr/finance (both change = 1) swapped under an identical ORDER BY absolute change DESC. Gold's own ordering of the change = 2 pair is the reverse of what it produced for the first iteration of this question in this batch, showing the tie order is arbitrary."
+  }
+]

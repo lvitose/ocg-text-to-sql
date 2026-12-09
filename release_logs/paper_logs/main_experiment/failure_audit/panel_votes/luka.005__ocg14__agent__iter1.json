@@ -1,0 +1,74 @@
+{
+ "key": "luka.005__ocg14__agent__iter1",
+ "qid": "luka.005",
+ "tier": 14,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_OTHER",
+    "subtype": "non-executable SQL: binder error, LEFT-joined column missing from GROUP BY",
+    "confidence": 0.65,
+    "reason": "The query failed to run at all (Binder Error: units_sold_2025 must appear in the GROUP BY clause) after repeated post_check retry rounds, so no rows were produced; SQL was emitted, so this is not AGENT_CRASH. LOGIC_AGGREGATION is the alternative reading since it is a GROUP BY omission, but the query never executed, so there is no grain error to assess."
+   },
+   "raw": "{\"key\": \"luka.005__ocg14__agent__iter1\", \"category\": \"LOGIC_OTHER\", \"subtype\": \"non-executable SQL: binder error, LEFT-joined column missing from GROUP BY\", \"confidence\": 0.65, \"reason\": \"The query failed to run at all (Binder Error: units_sold_2025 must appear in the GROUP BY clause) after repeated post_check retry rounds, so no rows were produced; SQL was emitted, so this is not AGENT_CRASH. LOGIC_AGGREGATION is the alternative reading since it is a GROUP BY omission, but the query never executed, so there is no grain error to assess.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_OTHER",
+    "subtype": "invalid SQL: binder error, aggregate/GROUP BY mismatch",
+    "confidence": 0.8,
+    "reason": "The final query never executed: units_sold_2025 from the LEFT JOINed CTE is selected without being aggregated or listed in the GROUP BY, so DuckDB raised a binder error and no rows were produced. It is not AGENT_CRASH because non-empty SQL was emitted; the repair loop was also derailed by a spurious post_check complaint that 'avg_rating' does not exist in product_reviews (the pr alias points at the CTE, not the base table)."
+   },
+   "raw": "{\"key\": \"luka.005__ocg14__agent__iter1\", \"category\": \"LOGIC_OTHER\", \"subtype\": \"invalid SQL: binder error, aggregate/GROUP BY mismatch\", \"confidence\": 0.8, \"reason\": \"The final query never executed: units_sold_2025 from the LEFT JOINed CTE is selected without being aggregated or listed in the GROUP BY, so DuckDB raised a binder error and no rows were produced. It is not AGENT_CRASH because non-empty SQL was emitted; the repair loop was also derailed by a spurious post_check complaint that 'avg_rating' does not exist in product_reviews (the pr alias points at the CTE, not the base table).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_OTHER",
+    "subtype": "invalid SQL - GROUP BY binder error, query never executed",
+    "confidence": 0.68,
+    "reason": "The final SELECT projects COALESCE(ps.units_sold_2025, 0) without including it in the GROUP BY, so DuckDB raised a binder error and no rows were produced; the surrounding logic (group_id ratings CTE, 2025 non-cancelled non-return units) otherwise matched the gold. SQL was emitted, so this is not AGENT_CRASH."
+   },
+   "raw": "{\"key\": \"luka.005__ocg14__agent__iter1\", \"category\": \"LOGIC_OTHER\", \"subtype\": \"invalid SQL - GROUP BY binder error, query never executed\", \"confidence\": 0.68, \"reason\": \"The final SELECT projects COALESCE(ps.units_sold_2025, 0) without including it in the GROUP BY, so DuckDB raised a binder error and no rows were produced; the surrounding logic (group_id ratings CTE, 2025 non-cancelled non-return units) otherwise matched the gold. SQL was emitted, so this is not AGENT_CRASH.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_OTHER",
+    "subtype": "invalid SQL - non-grouped LEFT JOIN column in SELECT (binder error)",
+    "confidence": 0.6,
+    "reason": "The final query never executed: COALESCE(ps.units_sold_2025, 0) is selected without being aggregated or listed in GROUP BY, so DuckDB raised a binder error and no result set exists to compare. The agent burned its retries against a misleading post_check message ('avg_rating does not exist in product_reviews') and shipped SQL it had never seen run; SQL was produced, so this is not AGENT_CRASH."
+   },
+   "raw": "{\"key\": \"luka.005__ocg14__agent__iter1\", \"category\": \"LOGIC_OTHER\", \"subtype\": \"invalid SQL - non-grouped LEFT JOIN column in SELECT (binder error)\", \"confidence\": 0.6, \"reason\": \"The final query never executed: COALESCE(ps.units_sold_2025, 0) is selected without being aggregated or listed in GROUP BY, so DuckDB raised a binder error and no result set exists to compare. The agent burned its retries against a misleading post_check message ('avg_rating does not exist in product_reviews') and shipped SQL it had never seen run; SQL was produced, so this is not AGENT_CRASH.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_OTHER",
+    "subtype": "invalid SQL: binder error, non-aggregated column omitted from GROUP BY",
+    "confidence": 0.75,
+    "reason": "The final SELECT returns COALESCE(ps.units_sold_2025, 0) while GROUP BY lists only pr.group_id/avg_rating/review_count, so the query never executes (Binder Error) \u2014 SQL was produced, so this is not AGENT_CRASH, and the g_order_items/g_orders columns missing from the seed were surfaced via get_table_columns, so it is not a schema-linking miss either. The forced post_check kept reporting a false schema error about 'avg_rating' (a CTE alias, not a product_reviews column), burning the retries without ever pointing at the real GROUP BY defect."
+   },
+   "raw": "{\"key\": \"luka.005__ocg14__agent__iter1\", \"category\": \"LOGIC_OTHER\", \"subtype\": \"invalid SQL: binder error, non-aggregated column omitted from GROUP BY\", \"confidence\": 0.75, \"reason\": \"The final SELECT returns COALESCE(ps.units_sold_2025, 0) while GROUP BY lists only pr.group_id/avg_rating/review_count, so the query never executes (Binder Error) \\u2014 SQL was produced, so this is not AGENT_CRASH, and the g_order_items/g_orders columns missing from the seed were surfaced via get_table_columns, so it is not a schema-linking miss either. The forced post_check kept reporting a false schema error about 'avg_rating' (a CTE alias, not a product_reviews column), burning the retries without ever pointing at the real GROUP BY defect.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "luka.011__ocg24__agent__iter1",
+ "qid": "luka.011",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literals 'Digitaledge'/'Smarttech' instead of 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing rather than the stored values, so the query returned zero rows; the seed's Value Matches block even showed 'DigitalEdge' as the stored brand spelling. Right column, wrong literal."
+   },
+   "raw": "{\"key\": \"luka.011__ocg24__agent__iter1\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literals 'Digitaledge'/'Smarttech' instead of 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing rather than the stored values, so the query returned zero rows; the seed's Value Matches block even showed 'DigitalEdge' as the stored brand spelling. Right column, wrong literal.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand case mismatch: 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The right column (g_products.brand) was used but with the question's casing rather than the stored values, so brand IN ('Digitaledge','Smarttech') matched nothing and the query returned 0 rows; the seed's value-match section even showed the correct literal 'DigitalEdge'."
+   },
+   "raw": "{\"key\": \"luka.011__ocg24__agent__iter1\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand case mismatch: 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.93, \"reason\": \"The right column (g_products.brand) was used but with the question's casing rather than the stored values, so brand IN ('Digitaledge','Smarttech') matched nothing and the query returned 0 rows; the seed's value-match section even showed the correct literal 'DigitalEdge'.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal case ('Digitaledge'/'Smarttech')",
+    "confidence": 0.95,
+    "reason": "The system filtered g_products.brand IN ('Digitaledge','Smarttech') copying the question's casing, while the stored values are 'DigitalEdge'/'SmartTech' (the seed's Value Matches even showed \"DigitalEdge\" -> g_products.brand), so the query returned 0 rows. The subsequent empty-SQL retry is downstream of this literal miss, not an independent crash."
+   },
+   "raw": "{\"key\": \"luka.011__ocg24__agent__iter1\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literal case ('Digitaledge'/'Smarttech')\", \"confidence\": 0.95, \"reason\": \"The system filtered g_products.brand IN ('Digitaledge','Smarttech') copying the question's casing, while the stored values are 'DigitalEdge'/'SmartTech' (the seed's Value Matches even showed \\\"DigitalEdge\\\" -> g_products.brand), so the query returned 0 rows. The subsequent empty-SQL retry is downstream of this literal miss, not an independent crash.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand case: 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing, which matches nothing and returns 0 rows; the right column was used and the seed's Value Matches even showed \"DigitalEdge\" -> g_products.brand, so this is purely a wrong literal."
+   },
+   "raw": "{\"key\": \"luka.011__ocg24__agent__iter1\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand case: 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.93, \"reason\": \"The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing, which matches nothing and returns 0 rows; the right column was used and the seed's Value Matches even showed \\\"DigitalEdge\\\" -> g_products.brand, so this is purely a wrong literal.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The system filtered gp.brand IN ('Digitaledge', 'Smarttech') using the question's casing instead of the stored values, returning zero rows; the seed's value-match block even showed the correct literal 'DigitalEdge' for g_products.brand. Right column, wrong literal."
+   },
+   "raw": "{\"key\": \"luka.011__ocg24__agent__iter1\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.93, \"reason\": \"The system filtered gp.brand IN ('Digitaledge', 'Smarttech') using the question's casing instead of the stored values, returning zero rows; the seed's value-match block even showed the correct literal 'DigitalEdge' for g_products.brand. Right column, wrong literal.\"}",
+   "usage": null
+  }
+ ]
+}

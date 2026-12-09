@@ -1,0 +1,74 @@
+{
+ "key": "ratko.021__ocg32__agent__iter1",
+ "qid": "ratko.021",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: no DISTINCT on campaign_attributions",
+    "confidence": 0.9,
+    "reason": "Gold pre-aggregates attributions to DISTINCT order_id; the system LEFT JOINed the raw multi-touchpoint table, so orders with several touchpoints are counted once per touchpoint (114 instead of 68) and the attributed average is touchpoint-weighted (593.51 vs 586.79)."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out: no DISTINCT on campaign_attributions\", \"confidence\": 0.9, \"reason\": \"Gold pre-aggregates attributions to DISTINCT order_id; the system LEFT JOINed the raw multi-touchpoint table, so orders with several touchpoints are counted once per touchpoint (114 instead of 68) and the attributed average is touchpoint-weighted (593.51 vs 586.79).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out from multiple attribution touchpoints per order",
+    "confidence": 0.85,
+    "reason": "The system joined campaign_attributions row-by-row instead of gold's DISTINCT order_id, so multi-touch orders are counted once per touchpoint (114 vs 68) and the attributed average order value is touchpoint-weighted (593.51 vs 586.79)."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out from multiple attribution touchpoints per order\", \"confidence\": 0.85, \"reason\": \"The system joined campaign_attributions row-by-row instead of gold's DISTINCT order_id, so multi-touch orders are counted once per touchpoint (114 vs 68) and the attributed average order value is touchpoint-weighted (593.51 vs 586.79).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: campaign_attributions not deduplicated to DISTINCT order_id",
+    "confidence": 0.8,
+    "reason": "Gold joins a DISTINCT order_id list while the system joined raw campaign_attributions, so an order with several touchpoints is counted once per touchpoint (114 instead of 68) and the attributed average order value becomes touchpoint-weighted (593.51 vs 586.79)."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out: campaign_attributions not deduplicated to DISTINCT order_id\", \"confidence\": 0.8, \"reason\": \"Gold joins a DISTINCT order_id list while the system joined raw campaign_attributions, so an order with several touchpoints is counted once per touchpoint (114 instead of 68) and the attributed average order value becomes touchpoint-weighted (593.51 vs 586.79).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: one row per attribution touchpoint, no DISTINCT",
+    "confidence": 0.86,
+    "reason": "The system LEFT JOINed campaign_attributions row-by-row instead of joining a DISTINCT order_id set, so first orders with several touchpoints were counted once per touchpoint: 114 attributed orders instead of 68, and the attributed average (593.51 vs 586.79) is weighted by touchpoint count. The customer count and the non-attributed average, which are immune to the fan-out, match."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out: one row per attribution touchpoint, no DISTINCT\", \"confidence\": 0.86, \"reason\": \"The system LEFT JOINed campaign_attributions row-by-row instead of joining a DISTINCT order_id set, so first orders with several touchpoints were counted once per touchpoint: 114 attributed orders instead of 68, and the attributed average (593.51 vs 586.79) is weighted by touchpoint count. The customer count and the non-attributed average, which are immune to the fan-out, match.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: attributions not de-duplicated to one row per order",
+    "confidence": 0.9,
+    "reason": "Gold joins a DISTINCT order_id list from campaign_attributions, while the system LEFT JOINed the raw table, so an order with several touchpoints is counted once per touchpoint \u2014 the attributed count inflates from 68 to 114 and the attributed average order value is skewed (593.51 vs 586.79). The non-attributed average and the DISTINCT customer count are unaffected, confirming the fan-out."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out: attributions not de-duplicated to one row per order\", \"confidence\": 0.9, \"reason\": \"Gold joins a DISTINCT order_id list from campaign_attributions, while the system LEFT JOINed the raw table, so an order with several touchpoints is counted once per touchpoint \\u2014 the attributed count inflates from 68 to 114 and the attributed average order value is skewed (593.51 vs 586.79). The non-attributed average and the DISTINCT customer count are unaffected, confirming the fan-out.\"}",
+   "usage": null
+  }
+ ]
+}

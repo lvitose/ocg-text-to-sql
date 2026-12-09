@@ -1,0 +1,74 @@
+{
+ "key": "luka.011__ocg14__agent__iter3",
+ "qid": "luka.011",
+ "tier": 14,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_01/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "'Smarttech' vs stored 'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The DigitalEdge row matches the gold on all five measures, but the brand filter kept the question's spelling 'Smarttech' against the stored 'SmartTech', so the second required row is missing. Right column, right logic, wrong literal."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"'Smarttech' vs stored 'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The DigitalEdge row matches the gold on all five measures, but the brand filter kept the question's spelling 'Smarttech' against the stored 'SmartTech', so the second required row is missing. Right column, right logic, wrong literal.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_01/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal 'Smarttech' instead of 'SmartTech'",
+    "confidence": 0.95,
+    "reason": "Correct column and otherwise correct query \u2014 the DigitalEdge row matches the gold exactly \u2014 but the second brand literal was copied from the question's casing, so SmartTech matched nothing and only one of the two expected rows came back."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literal 'Smarttech' instead of 'SmartTech'\", \"confidence\": 0.95, \"reason\": \"Correct column and otherwise correct query \\u2014 the DigitalEdge row matches the gold exactly \\u2014 but the second brand literal was copied from the question's casing, so SmartTech matched nothing and only one of the two expected rows came back.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_01/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal 'Smarttech' instead of 'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The IN-list kept the question's casing 'Smarttech' while fixing 'DigitalEdge', so only one of the two brands matched and the SmartTech row is missing; the DigitalEdge row matches the gold on all five measures. Right column, wrong literal value."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literal 'Smarttech' instead of 'SmartTech'\", \"confidence\": 0.93, \"reason\": \"The IN-list kept the question's casing 'Smarttech' while fixing 'DigitalEdge', so only one of the two brands matched and the SmartTech row is missing; the DigitalEdge row matches the gold on all five measures. Right column, wrong literal value.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_01/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal case: 'Smarttech' vs 'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The query is otherwise correct - the DigitalEdge row matches gold on all five measures - but the brand filter used 'Smarttech' as spelled in the question rather than the stored 'SmartTech', so the second brand returned no rows. Right column, wrong literal."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literal case: 'Smarttech' vs 'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The query is otherwise correct - the DigitalEdge row matches gold on all five measures - but the brand filter used 'Smarttech' as spelled in the question rather than the stored 'SmartTech', so the second brand returned no rows. Right column, wrong literal.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_01/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "'Smarttech' instead of 'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The brand column and all the arithmetic are right \u2014 the DigitalEdge row matches gold exactly \u2014 but the literal 'Smarttech' (copied from the question's casing) matches nothing, so only one of the two required rows comes back. The agent fixed 'Digitaledge' after the 0-row post_check but never value-checked the second brand."
+   },
+   "raw": "{\"key\": \"luka.011__ocg14__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"'Smarttech' instead of 'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The brand column and all the arithmetic are right \\u2014 the DigitalEdge row matches gold exactly \\u2014 but the literal 'Smarttech' (copied from the question's casing) matches nothing, so only one of the two required rows comes back. The agent fixed 'Digitaledge' after the 0-row post_check but never value-checked the second brand.\"}",
+   "usage": null
+  }
+ ]
+}

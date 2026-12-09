@@ -1,0 +1,74 @@
+{
+ "key": "marko.021__ocg32__baseline__iter3",
+ "qid": "marko.021",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.9,
+    "reason": "Both rows carry identical customer counts, revenue and margin; the only difference is the label text ('30-50 years' vs '30-50'), a formatting choice the question's phrasing ('20-30, 30-50, 50-70, and 70+ years') invites. The query is otherwise functionally identical to gold."
+   },
+   "raw": "{\"key\": \"marko.021__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"age-group labels suffixed with ' years'\", \"confidence\": 0.9, \"reason\": \"Both rows carry identical customer counts, revenue and margin; the only difference is the label text ('30-50 years' vs '30-50'), a formatting choice the question's phrasing ('20-30, 30-50, 50-70, and 70+ years') invites. The query is otherwise functionally identical to gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.85,
+    "reason": "Customer counts, revenue and margin are identical for both populated buckets; the only difference is the label text ('30-50 years' vs '30-50'), a cosmetic formatting mismatch."
+   },
+   "raw": "{\"key\": \"marko.021__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"age-group labels suffixed with ' years'\", \"confidence\": 0.85, \"reason\": \"Customer counts, revenue and margin are identical for both populated buckets; the only difference is the label text ('30-50 years' vs '30-50'), a cosmetic formatting mismatch.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.9,
+    "reason": "Both rows carry identical customer counts, revenue and margin; the only difference is the bucket label text ('30-50 years' vs '30-50'), which the question's own wording ('20-30, 30-50, 50-70, and 70+ years') makes a defensible rendering. The comparator's 0/2 is a string-formatting artefact, not a different answer."
+   },
+   "raw": "{\"key\": \"marko.021__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"age-group labels suffixed with ' years'\", \"confidence\": 0.9, \"reason\": \"Both rows carry identical customer counts, revenue and margin; the only difference is the bucket label text ('30-50 years' vs '30-50'), which the question's own wording ('20-30, 30-50, 50-70, and 70+ years') makes a defensible rendering. The comparator's 0/2 is a string-formatting artefact, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.85,
+    "reason": "Bucketing, the age >= 20 restriction, the non-cancelled order join and all three numeric columns are identical to the gold for both populated groups. The comparator fails only because the system labelled the buckets '30-50 years' / '50-70 years' instead of '30-50' / '50-70', a cosmetic formatting difference."
+   },
+   "raw": "{\"key\": \"marko.021__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"age-group labels suffixed with ' years'\", \"confidence\": 0.85, \"reason\": \"Bucketing, the age >= 20 restriction, the non-cancelled order join and all three numeric columns are identical to the gold for both populated groups. The comparator fails only because the system labelled the buckets '30-50 years' / '50-70 years' instead of '30-50' / '50-70', a cosmetic formatting difference.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_14/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group label text ('30-50 years' vs '30-50')",
+    "confidence": 0.9,
+    "reason": "Customer counts, gross revenue and gross margin are identical row for row and the bucket boundaries are the same; only the label carries a ' years' suffix, which the question's own wording ('70+ years') invites. Pure string-formatting artefact of the comparison."
+   },
+   "raw": "{\"key\": \"marko.021__ocg32__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"age-group label text ('30-50 years' vs '30-50')\", \"confidence\": 0.9, \"reason\": \"Customer counts, gross revenue and gross margin are identical row for row and the bucket boundaries are the same; only the label carries a ' years' suffix, which the question's own wording ('70+ years') invites. Pure string-formatting artefact of the comparison.\"}",
+   "usage": null
+  }
+ ]
+}

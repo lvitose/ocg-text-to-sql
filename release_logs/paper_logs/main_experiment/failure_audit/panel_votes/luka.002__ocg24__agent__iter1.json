@@ -1,0 +1,74 @@
+{
+ "key": "luka.002__ocg24__agent__iter1",
+ "qid": "luka.002",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break order among equal p90 values",
+    "confidence": 0.85,
+    "reason": "MEDIAN/QUANTILE_CONT is equivalent to the gold's PERCENTILE_CONT and every carrier's p50 and p90 value is identical; only the order of the tied pairs (DPD/Swiss Post at 3.0, FedEx/UPS at 0.0) differs. The gold specifies no tie-break and its own row order for this question differs between iteration files, so the mismatch is a comparison artefact."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break order among equal p90 values\", \"confidence\": 0.85, \"reason\": \"MEDIAN/QUANTILE_CONT is equivalent to the gold's PERCENTILE_CONT and every carrier's p50 and p90 value is identical; only the order of the tied pairs (DPD/Swiss Post at 3.0, FedEx/UPS at 0.0) differs. The gold specifies no tie-break and its own row order for this question differs between iteration files, so the mismatch is a comparison artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal p90 values",
+    "confidence": 0.8,
+    "reason": "MEDIAN/QUANTILE_CONT and DATE_DIFF are equivalent to gold's PERCENTILE_CONT and JULIAN difference and every value matches exactly; only tied rows (DPD/Swiss Post at 3.0, FedEx/UPS at 0.0) sit in a different order, and neither the question nor either query specifies a tie-break. Gold's own row order for this question flips between iter1 and iter2, proving the mismatch is comparator nondeterminism rather than a system ordering choice."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break row order among equal p90 values\", \"confidence\": 0.8, \"reason\": \"MEDIAN/QUANTILE_CONT and DATE_DIFF are equivalent to gold's PERCENTILE_CONT and JULIAN difference and every value matches exactly; only tied rows (DPD/Swiss Post at 3.0, FedEx/UPS at 0.0) sit in a different order, and neither the question nor either query specifies a tie-break. Gold's own row order for this question flips between iter1 and iter2, proving the mismatch is comparator nondeterminism rather than a system ordering choice.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-order artefact of ordered comparison",
+    "confidence": 0.85,
+    "reason": "All five carriers and both delay values are identical to gold; only the two tied pairs (DPD/Swiss Post at p90 3.0 and FedEx/UPS at 0.0) come out in the opposite order. The ORDER BY is the same as gold's and the question specifies no tie-break, so this is a comparison artefact rather than a wrong ordering."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-order artefact of ordered comparison\", \"confidence\": 0.85, \"reason\": \"All five carriers and both delay values are identical to gold; only the two tied pairs (DPD/Swiss Post at p90 3.0 and FedEx/UPS at 0.0) come out in the opposite order. The ORDER BY is the same as gold's and the question specifies no tie-break, so this is a comparison artefact rather than a wrong ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie_order: DPD/Swiss Post and FedEx/UPS tied on p90",
+    "confidence": 0.7,
+    "reason": "Row set and all values are identical to gold; only tied rows are permuted (DPD and Swiss Post both -2.0/3.0, FedEx and UPS both -2.0/0.0) and the ORDER BY key matches gold exactly, so the ordered comparator penalises a tie the gold itself does not break. A reviewer could instead call this LOGIC_ORDERING since the taxonomy lists 'tie-break issue' there."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie_order: DPD/Swiss Post and FedEx/UPS tied on p90\", \"confidence\": 0.7, \"reason\": \"Row set and all values are identical to gold; only tied rows are permuted (DPD and Swiss Post both -2.0/3.0, FedEx and UPS both -2.0/0.0) and the ORDER BY key matches gold exactly, so the ordered comparator penalises a tie the gold itself does not break. A reviewer could instead call this LOGIC_ORDERING since the taxonomy lists 'tie-break issue' there.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among equal p90 values",
+    "confidence": 0.85,
+    "reason": "MEDIAN/QUANTILE_CONT and the day difference reproduce gold's PERCENTILE_CONT and JULIAN arithmetic exactly: all five carriers and all ten values match, and only the rows tied at p90 = 3.0 (DPD/Swiss Post) and p90 = 0.0 (FedEx/UPS) sit in a different order under an identical ORDER BY. Gold's own row order for these ties differs between the two iterations of this question in this batch, so the tie order is arbitrary rather than a system error."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order among equal p90 values\", \"confidence\": 0.85, \"reason\": \"MEDIAN/QUANTILE_CONT and the day difference reproduce gold's PERCENTILE_CONT and JULIAN arithmetic exactly: all five carriers and all ten values match, and only the rows tied at p90 = 3.0 (DPD/Swiss Post) and p90 = 0.0 (FedEx/UPS) sit in a different order under an identical ORDER BY. Gold's own row order for these ties differs between the two iterations of this question in this batch, so the tie order is arbitrary rather than a system error.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,1036 @@
+# =============================================================================
+# Table Relationships for Text-to-SQL Benchmark
+# =============================================================================
+# Defines all relationships between tables including:
+#   - Primary keys and grain (what uniquely identifies a row)
+#   - Foreign keys
+#   - Relationships with join columns, cardinality, join type, semantic labels,
+#     and detailed description
+#
+# Semantic labels read as:  source_table --[semantic_label]--> target_table
+# Reverse labels read as:   target_table --[reverse_label]--> source_table
+# =============================================================================
+
+# =============================================================================
+# ORDER ANALYTICS — Core Tables
+# =============================================================================
+
+g_orders:
+  grain: "order_id"
+  primary_key: ["order_id"]
+  foreign_keys:
+    customer_id: "g_customer_analytics.customer_id"
+  relationships:
+    - target: g_order_items
+      join:
+        source: order_id
+        target: order_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "contains"
+      reverse_label: "belongs_to"
+      description: "Each order is composed of one or more line items representing products purchased, vouchers applied, shipping charges, and any returns"
+
+    - target: g_order_properties
+      join:
+        source: order_id
+        target: order_id
+      cardinality: one-to-one
+      join_type: inner
+      semantic_label: "has_properties"
+      reverse_label: "describes"
+      description: "Each order has exactly one set of properties describing the payment method, shipping method, store, language, and currency"
+
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "placed_by"
+      reverse_label: "placed"
+      description: "Each order belongs to one customer. A customer can place many orders over time. Left join because some orders may have a NULL customer_id"
+
+    - target: shipments
+      join:
+        source: order_id
+        target: order_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "shipped_via"
+      reverse_label: "fulfills"
+      description: "Each non-cancelled, non-pickup order generates one or more physical shipments. Orders can be split across multiple shipments when items ship separately. Cancelled and pickup orders have no shipments"
+
+g_order_items:
+  grain: "order_id + line_item_number"
+  primary_key: ["order_id", "line_item_number"]
+  foreign_keys:
+    order_id: "g_orders.order_id"
+    product_sku: "g_products.sku"
+    customer_id: "g_customer_analytics.customer_id"
+  relationships:
+    - target: g_orders
+      join:
+        source: order_id
+        target: order_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "belongs_to"
+      reverse_label: "contains"
+      description: "Each line item belongs to exactly one order. Use this join to access order-level totals, dates, and return classifications"
+
+    - target: g_products
+      join:
+        source: product_sku
+        target: sku
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "purchases"
+      reverse_label: "purchased_in"
+      description: "Each product line item references one product from the catalog. Left join because non-product items (vouchers, shipping, fees) have NULL product_sku"
+
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "ordered_by"
+      reverse_label: "ordered"
+      description: "Each line item is associated with the customer who placed the order. Gives access to customer demographics and lifetime metrics"
+
+    - target: g_order_properties
+      join:
+        source: order_id
+        target: order_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "has_properties"
+      reverse_label: "applies_to"
+      description: "Connects line items to order-level attributes like payment method, shipping method, and store"
+
+g_order_properties:
+  grain: "order_id"
+  primary_key: ["order_id"]
+  foreign_keys:
+    order_id: "g_orders.order_id"
+  relationships:
+    - target: g_orders
+      join:
+        source: order_id
+        target: order_id
+      cardinality: one-to-one
+      join_type: inner
+      semantic_label: "describes"
+      reverse_label: "has_properties"
+      description: "Each order property row corresponds to exactly one order, providing payment, shipping, store, and language details"
+
+# =============================================================================
+# PRODUCT CATALOG
+# =============================================================================
+
+g_products:
+  grain: "sku"
+  primary_key: ["sku"]
+  foreign_keys:
+    supplier_id: "suppliers.supplier_id"
+  relationships:
+    - target: g_order_items
+      join:
+        source: sku
+        target: product_sku
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "purchased_in"
+      reverse_label: "purchases"
+      description: "Each product can appear in many order line items across different orders. Use this to analyze product sales volume, revenue, and customer purchasing patterns"
+
+    - target: product_property_optimized
+      join:
+        source: product_id
+        target: product_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "has_attributes"
+      reverse_label: "describes"
+      description: "Each product has multiple property rows in key-value format (size, material, weight). A product typically has 3 property rows"
+
+    - target: product_reviews
+      join:
+        source: group_id
+        target: group_id
+      cardinality: many-to-many
+      join_type: left
+      semantic_label: "reviewed_in"
+      reverse_label: "reviews"
+      description: "Reviews are written at the product group level, so all product variants (e.g., different sizes of the same shirt) share the same set of reviews. Multiple products in a group map to the same reviews"
+
+    - target: inventory_snapshots
+      join:
+        source: sku
+        target: sku
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "stocked_in"
+      reverse_label: "tracks_stock_of"
+      description: "Each product has weekly inventory snapshots tracking stock levels, sales, and restocking over approximately one year"
+
+    - target: suppliers
+      join:
+        source: supplier_id
+        target: supplier_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "supplied_by"
+      reverse_label: "supplies"
+      description: "Each product is provided by exactly one supplier. Use this to analyze supplier-level product performance and pricing"
+
+    - target: supplier_purchase_order_items
+      join:
+        source: sku
+        target: sku
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "replenished_via"
+      reverse_label: "replenishes"
+      description: "Each product can appear in multiple supplier purchase order line items, representing replenishment orders placed with the supplier over time"
+
+    - target: silver_google_events_mock
+      join:
+        source: sku
+        target: product_sku
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "browsed_in"
+      reverse_label: "interacts_with"
+      description: "Each product can have many web analytics events (views, add to cart, purchases). Not all products have web events, and not all events have a product_sku"
+
+product_property_optimized:
+  grain: "product_id + property_name"
+  primary_key: ["product_id", "property_name"]
+  foreign_keys:
+    product_id: "g_products.product_id"
+  relationships:
+    - target: g_products
+      join:
+        source: product_id
+        target: product_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "describes"
+      reverse_label: "has_attributes"
+      description: "Each property row belongs to one product. Multiple properties per product are stored as separate rows (key-value pattern)"
+
+# =============================================================================
+# CUSTOMER ANALYTICS
+# =============================================================================
+
+g_customer_analytics:
+  grain: "customer_id"
+  primary_key: ["customer_id"]
+  foreign_keys: {}
+  relationships:
+    - target: g_orders
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "placed"
+      reverse_label: "placed_by"
+      description: "Each customer can place many orders. Use this to analyze ordering patterns, frequency, and customer value over time"
+
+    - target: g_order_items
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "ordered"
+      reverse_label: "ordered_by"
+      description: "Each customer has many order line items across all their orders. Useful for product-level purchase analysis per customer"
+
+    - target: product_reviews
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "authored"
+      reverse_label: "authored_by"
+      description: "Each customer can write reviews for products they have purchased or used. Not all customers write reviews"
+
+    - target: silver_google_events_mock
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "browsed"
+      reverse_label: "generated_by"
+      description: "Each customer can generate many web analytics events across browsing sessions. Only logged-in sessions have a customer_id; anonymous sessions have NULL"
+
+    - target: shipments
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "received"
+      reverse_label: "delivered_to"
+      description: "Each customer can have many shipments delivered to them across different orders"
+
+# =============================================================================
+# WEB ANALYTICS
+# =============================================================================
+
+silver_google_events_mock:
+  grain: "event_timestamp + user_pseudo_id + session_id + event_name"
+  primary_key: []
+  foreign_keys:
+    customer_id: "g_customer_analytics.customer_id"
+    product_sku: "g_products.sku"
+  relationships:
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "generated_by"
+      reverse_label: "browsed"
+      description: "Links web events to identified customers. Only events from logged-in sessions have a customer_id; anonymous sessions will not match"
+
+    - target: g_products
+      join:
+        source: product_sku
+        target: sku
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "interacts_with"
+      reverse_label: "browsed_in"
+      description: "Links product-related events (view_item, add_to_cart, purchase) to the product catalog. Events like page_view and search have NULL product_sku"
+
+# =============================================================================
+# PRODUCT REVIEWS
+# =============================================================================
+
+product_reviews:
+  grain: "review_id"
+  primary_key: ["review_id"]
+  foreign_keys:
+    group_id: "g_products.group_id"
+    customer_id: "g_customer_analytics.customer_id"
+    sku: "g_products.sku"
+  relationships:
+    - target: g_products
+      join:
+        source: group_id
+        target: group_id
+      cardinality: many-to-many
+      join_type: inner
+      semantic_label: "reviews"
+      reverse_label: "reviewed_in"
+      description: "Reviews are linked to products through product groups. Since multiple product variants share a group_id, joining produces a many-to-many result — one review maps to all variants in the group"
+
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "authored_by"
+      reverse_label: "authored"
+      description: "Each review is written by one customer. Use this to correlate review behavior with customer demographics and purchasing patterns"
+
+# =============================================================================
+# INVENTORY
+# =============================================================================
+
+inventory_snapshots:
+  grain: "snapshot_date + sku"
+  primary_key: ["snapshot_date", "sku"]
+  foreign_keys:
+    sku: "g_products.sku"
+  relationships:
+    - target: g_products
+      join:
+        source: sku
+        target: sku
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "tracks_stock_of"
+      reverse_label: "stocked_in"
+      description: "Each inventory snapshot belongs to one product. Use this to analyze stock trends, out-of-stock frequency, and restock patterns for specific products or categories"
+
+# =============================================================================
+# SUPPLIERS
+# =============================================================================
+
+suppliers:
+  grain: "supplier_id"
+  primary_key: ["supplier_id"]
+  foreign_keys: {}
+  relationships:
+    - target: g_products
+      join:
+        source: supplier_id
+        target: supplier_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "supplies"
+      reverse_label: "supplied_by"
+      description: "Each supplier provides multiple products. Use this to analyze which supplier's products generate the most revenue, have the highest return rates, or best customer ratings"
+
+    - target: supplier_purchase_orders
+      join:
+        source: supplier_id
+        target: supplier_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "receives"
+      reverse_label: "ordered_from"
+      description: "Each supplier receives multiple purchase orders over time. Use this to analyze ordering frequency, delivery reliability, and spend per supplier"
+
+supplier_purchase_orders:
+  grain: "purchase_order_id"
+  primary_key: ["purchase_order_id"]
+  foreign_keys:
+    supplier_id: "suppliers.supplier_id"
+  relationships:
+    - target: suppliers
+      join:
+        source: supplier_id
+        target: supplier_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "ordered_from"
+      reverse_label: "receives"
+      description: "Each purchase order is placed with one supplier. Use this to access supplier details like lead time, country, and payment terms"
+
+    - target: supplier_purchase_order_items
+      join:
+        source: purchase_order_id
+        target: purchase_order_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "contains"
+      reverse_label: "belongs_to"
+      description: "Each purchase order contains one or more line items, each representing a different product SKU being ordered from the supplier"
+
+supplier_purchase_order_items:
+  grain: "purchase_order_id + line_item_number"
+  primary_key: ["purchase_order_id", "line_item_number"]
+  foreign_keys:
+    purchase_order_id: "supplier_purchase_orders.purchase_order_id"
+    sku: "g_products.sku"
+  relationships:
+    - target: supplier_purchase_orders
+      join:
+        source: purchase_order_id
+        target: purchase_order_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "belongs_to"
+      reverse_label: "contains"
+      description: "Each line item belongs to one purchase order. Use this to access order-level information like status, dates, and supplier"
+
+    - target: g_products
+      join:
+        source: sku
+        target: sku
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "replenishes"
+      reverse_label: "replenished_via"
+      description: "Each purchase order line item references one product. Use this to compare supplier acquisition cost (unit_cost) with retail price (current_price) to understand true product margins"
+
+# =============================================================================
+# SHIPPING & LOGISTICS
+# =============================================================================
+
+shipments:
+  grain: "shipment_id"
+  primary_key: ["shipment_id"]
+  foreign_keys:
+    order_id: "g_orders.order_id"
+    customer_id: "g_customer_analytics.customer_id"
+  relationships:
+    - target: g_orders
+      join:
+        source: order_id
+        target: order_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "fulfills"
+      reverse_label: "shipped_via"
+      description: "Each shipment fulfills one customer order. Multiple shipments can exist per order when items are split across different packages or warehouses"
+
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "delivered_to"
+      reverse_label: "received"
+      description: "Each shipment is delivered to one customer. Use this to analyze delivery patterns by customer location, country, or segment"
+
+    - target: shipment_events
+      join:
+        source: shipment_id
+        target: shipment_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "tracked_by"
+      reverse_label: "tracks"
+      description: "Each shipment has a chronological sequence of tracking events from warehouse creation through final delivery or return. Typically 4 to 14 events per shipment"
+
+    - target: g_order_properties
+      join:
+        source: order_id
+        target: order_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "associated_with"
+      reverse_label: "associated_with"
+      description: "Connects shipments to order-level attributes. Useful for analyzing shipping performance by payment method, store, or language"
+
+shipment_events:
+  grain: "event_id"
+  primary_key: ["event_id"]
+  foreign_keys:
+    shipment_id: "shipments.shipment_id"
+  relationships:
+    - target: shipments
+      join:
+        source: shipment_id
+        target: shipment_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "tracks"
+      reverse_label: "tracked_by"
+      description: "Each tracking event belongs to one shipment. Use this to access shipment-level information like carrier, warehouse, delivery dates, and costs"
+
+# =============================================================================
+# FINANCE
+# =============================================================================
+
+payment_transactions:
+  grain: "transaction_id"
+  primary_key: ["transaction_id"]
+  foreign_keys:
+    order_id: "g_orders.order_id"
+  relationships:
+    - target: g_orders
+      join:
+        source: order_id
+        target: order_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "settles"
+      reverse_label: "settled_by"
+      description: "Each payment transaction belongs to one order. A single order can have multiple transactions — typically an authorization followed by a capture, plus any refunds or chargebacks"
+
+currency_exchange_rates:
+  grain: "rate_date + from_currency + to_currency"
+  primary_key: ["rate_date", "from_currency", "to_currency"]
+  foreign_keys: {}
+  relationships: []
+
+gl_entries:
+  grain: "entry_id"
+  primary_key: ["entry_id"]
+  foreign_keys: {}
+  relationships: []
+  notes: "source_document_id is a polymorphic foreign key whose meaning depends on source_document_type. It may reference g_orders.order_id, payment_transactions.transaction_id, or supplier_purchase_orders.purchase_order_id depending on the document type"
+
+# =============================================================================
+# MARKETING
+# =============================================================================
+
+marketing_campaigns:
+  grain: "campaign_id"
+  primary_key: ["campaign_id"]
+  foreign_keys: {}
+  relationships:
+    - target: campaign_daily_spend
+      join:
+        source: campaign_id
+        target: campaign_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "spends_via"
+      reverse_label: "belongs_to"
+      description: "Each campaign has daily spend records across one or more advertising platforms. Use this to track day-over-day ad spend, impressions, and clicks"
+
+    - target: campaign_attributions
+      join:
+        source: campaign_id
+        target: campaign_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "attributed_to"
+      reverse_label: "attributes_from"
+      description: "Each campaign can be credited for many customer touchpoints through multi-touch attribution. Use this to measure ROAS, customer acquisition cost, and campaign-driven revenue"
+
+campaign_daily_spend:
+  grain: "spend_date + campaign_id + platform"
+  primary_key: ["spend_date", "campaign_id", "platform"]
+  foreign_keys:
+    campaign_id: "marketing_campaigns.campaign_id"
+  relationships:
+    - target: marketing_campaigns
+      join:
+        source: campaign_id
+        target: campaign_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "belongs_to"
+      reverse_label: "spends_via"
+      description: "Each daily spend record belongs to one campaign. Use this to sum total spend for reporting or budget tracking"
+
+campaign_attributions:
+  grain: "attribution_id"
+  primary_key: ["attribution_id"]
+  foreign_keys:
+    session_id: "silver_google_events_mock.session_id"
+    customer_id: "g_customer_analytics.customer_id"
+    order_id: "g_orders.order_id"
+    campaign_id: "marketing_campaigns.campaign_id"
+  relationships:
+    - target: marketing_campaigns
+      join:
+        source: campaign_id
+        target: campaign_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "credits"
+      reverse_label: "credited_by"
+      description: "Each attribution record credits one campaign for a customer touchpoint or conversion"
+
+    - target: g_orders
+      join:
+        source: order_id
+        target: order_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "attributes_to"
+      reverse_label: "attributed_from"
+      description: "Each attribution may reference an order as the conversion event. Left join because pre-purchase touchpoints (awareness, consideration) do not yet have an order_id"
+
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "attributed_customer"
+      reverse_label: "has_attributions"
+      description: "Each attribution may reference a known customer. Left join because anonymous pre-login touchpoints have NULL customer_id"
+
+    - target: silver_google_events_mock
+      join:
+        source: session_id
+        target: session_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "originated_in"
+      reverse_label: "generated_attribution"
+      description: "Each attribution originates from a web session. Use this to connect marketing attribution to the underlying browsing behavior"
+
+# =============================================================================
+# HR & OPERATIONS
+# =============================================================================
+
+employees:
+  grain: "employee_id"
+  primary_key: ["employee_id"]
+  foreign_keys:
+    manager_id: "employees.employee_id"
+  relationships:
+    - target: employees
+      join:
+        source: manager_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "reports_to"
+      reverse_label: "manages"
+      description: "Each employee reports to one manager (self-referential). Use this to traverse the org hierarchy. Left join because top-level executives have NULL manager_id"
+
+    - target: warehouse_shifts
+      join:
+        source: employee_id
+        target: employee_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "works_shifts"
+      reverse_label: "worked_by"
+      description: "Each warehouse employee has many shift records over time. Non-warehouse employees have no shift records"
+
+    - target: application_incidents
+      join:
+        source: employee_id
+        target: incident_commander
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "commands_incidents"
+      reverse_label: "commanded_by"
+      description: "Some employees (typically engineers and ops managers) lead incident response. Each employee may have commanded many incidents"
+
+    - target: data_subject_requests
+      join:
+        source: employee_id
+        target: assigned_to
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "handles_requests"
+      reverse_label: "handled_by"
+      description: "Data protection officers and HR specialists handle privacy requests. Each employee may be assigned many requests"
+
+warehouse_shifts:
+  grain: "shift_id"
+  primary_key: ["shift_id"]
+  foreign_keys:
+    employee_id: "employees.employee_id"
+  relationships:
+    - target: employees
+      join:
+        source: employee_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "worked_by"
+      reverse_label: "works_shifts"
+      description: "Each shift was worked by exactly one employee. Use this to compute per-worker productivity metrics"
+
+# =============================================================================
+# IT & COMPLIANCE
+# =============================================================================
+
+application_incidents:
+  grain: "incident_id"
+  primary_key: ["incident_id"]
+  foreign_keys:
+    incident_commander: "employees.employee_id"
+  relationships:
+    - target: employees
+      join:
+        source: incident_commander
+        target: employee_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "commanded_by"
+      reverse_label: "commands_incidents"
+      description: "Each incident has one commander leading the response. Left join because some low-severity incidents may have no formal commander assigned"
+
+data_subject_requests:
+  grain: "request_id"
+  primary_key: ["request_id"]
+  foreign_keys:
+    customer_id: "g_customer_analytics.customer_id"
+    assigned_to: "employees.employee_id"
+  relationships:
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "submitted_by"
+      reverse_label: "has_submitted_requests"
+      description: "Each request is submitted by one customer if the identity could be verified. Left join because anonymous or unverified requests have NULL customer_id"
+
+    - target: employees
+      join:
+        source: assigned_to
+        target: employee_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "assigned_to"
+      reverse_label: "handles_requests"
+      description: "Each request is assigned to one employee (typically privacy officer or HR specialist). Left join because unassigned requests exist during intake"
+
+# =============================================================================
+# CRM / SALES
+# =============================================================================
+
+crm_leads:
+  grain: "lead_id"
+  primary_key: ["lead_id"]
+  foreign_keys:
+    owner_id: "employees.employee_id"
+    converted_to_customer_id: "g_customer_analytics.customer_id"
+    converted_opportunity_id: "crm_opportunities.opportunity_id"
+  relationships:
+    - target: g_customer_analytics
+      join:
+        source: converted_to_customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "converted_to"
+      reverse_label: "originated_from_lead"
+      description: "Converted leads become customers. Left join because only ~40% of leads convert. Use this to trace which customers came through the sales pipeline"
+    - target: employees
+      join:
+        source: owner_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "owned_by"
+      reverse_label: "owns_leads"
+      description: "Each lead is assigned to one sales representative who is responsible for qualification and conversion"
+    - target: crm_opportunities
+      join:
+        source: converted_opportunity_id
+        target: opportunity_id
+      cardinality: one-to-one
+      join_type: left
+      semantic_label: "generated"
+      reverse_label: "originated_from"
+      description: "When a lead converts, it generates one opportunity. Left join because unconverted leads have no opportunity"
+
+crm_opportunities:
+  grain: "opportunity_id"
+  primary_key: ["opportunity_id"]
+  foreign_keys:
+    customer_id: "g_customer_analytics.customer_id"
+    owner_id: "employees.employee_id"
+    lead_id: "crm_leads.lead_id"
+  relationships:
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "deals_with"
+      reverse_label: "has_opportunities"
+      description: "Each opportunity is associated with one customer. A customer can have multiple opportunities (new business, upsell, renewal)"
+    - target: employees
+      join:
+        source: owner_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "owned_by"
+      reverse_label: "owns_opportunities"
+      description: "Each opportunity is owned by one sales representative who drives the deal to close"
+    - target: crm_leads
+      join:
+        source: lead_id
+        target: lead_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "originated_from"
+      reverse_label: "generated"
+      description: "Opportunities created from lead conversion reference the original lead. Left join because some opportunities are created directly without a lead"
+    - target: crm_quotes
+      join:
+        source: opportunity_id
+        target: opportunity_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "quoted_via"
+      reverse_label: "quotes_for"
+      description: "Each opportunity can have multiple quote versions. Not all opportunities receive formal quotes"
+    - target: crm_contracts
+      join:
+        source: opportunity_id
+        target: opportunity_id
+      cardinality: one-to-one
+      join_type: left
+      semantic_label: "contracted_via"
+      reverse_label: "contract_for"
+      description: "Won opportunities may result in a signed contract. Left join because lost opportunities and early-stage deals have no contract"
+    - target: crm_pipeline_history
+      join:
+        source: opportunity_id
+        target: opportunity_id
+      cardinality: one-to-many
+      join_type: inner
+      semantic_label: "progressed_through"
+      reverse_label: "tracks_progression_of"
+      description: "Each opportunity has a chronological record of stage changes used for pipeline velocity analysis"
+
+crm_activities:
+  grain: "activity_id"
+  primary_key: ["activity_id"]
+  foreign_keys:
+    owner_id: "employees.employee_id"
+  relationships:
+    - target: employees
+      join:
+        source: owner_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "performed_by"
+      reverse_label: "performed_activities"
+      description: "Each activity is logged by one sales representative. Use this to measure sales rep productivity and activity patterns"
+  notes: "related_to_id is a polymorphic foreign key. When related_to_type='lead', it references crm_leads.lead_id. When related_to_type='opportunity', it references crm_opportunities.opportunity_id. When related_to_type='customer', it references g_customer_analytics.customer_id."
+
+crm_quotes:
+  grain: "quote_id"
+  primary_key: ["quote_id"]
+  foreign_keys:
+    opportunity_id: "crm_opportunities.opportunity_id"
+    customer_id: "g_customer_analytics.customer_id"
+    owner_id: "employees.employee_id"
+  relationships:
+    - target: crm_opportunities
+      join:
+        source: opportunity_id
+        target: opportunity_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "quotes_for"
+      reverse_label: "quoted_via"
+      description: "Each quote belongs to one opportunity. Multiple quotes can exist for revisions and version control"
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "addressed_to"
+      reverse_label: "received_quotes"
+      description: "Each quote is addressed to one customer"
+    - target: employees
+      join:
+        source: owner_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "created_by_rep"
+      reverse_label: "created_quotes"
+      description: "Each quote is created by one sales representative"
+
+crm_contracts:
+  grain: "contract_id"
+  primary_key: ["contract_id"]
+  foreign_keys:
+    customer_id: "g_customer_analytics.customer_id"
+    opportunity_id: "crm_opportunities.opportunity_id"
+    signed_by_employee_id: "employees.employee_id"
+  relationships:
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "signed_with"
+      reverse_label: "has_contracts"
+      description: "Each contract is signed with one customer. A customer can have multiple contracts (renewals, different products)"
+    - target: crm_opportunities
+      join:
+        source: opportunity_id
+        target: opportunity_id
+      cardinality: one-to-one
+      join_type: inner
+      semantic_label: "contract_for"
+      reverse_label: "contracted_via"
+      description: "Each contract results from one won opportunity"
+    - target: employees
+      join:
+        source: signed_by_employee_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "signed_by"
+      reverse_label: "signed_contracts"
+      description: "The company-side signatory, typically an account manager or sales VP. Left join because draft contracts may not have a signatory yet"
+
+crm_pipeline_history:
+  grain: "history_id"
+  primary_key: ["history_id"]
+  foreign_keys:
+    opportunity_id: "crm_opportunities.opportunity_id"
+    changed_by_id: "employees.employee_id"
+  relationships:
+    - target: crm_opportunities
+      join:
+        source: opportunity_id
+        target: opportunity_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "tracks_progression_of"
+      reverse_label: "progressed_through"
+      description: "Each history record tracks one stage change for one opportunity. Use this with GROUP BY and date arithmetic to compute pipeline velocity per stage"
+    - target: employees
+      join:
+        source: changed_by_id
+        target: employee_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "changed_by"
+      reverse_label: "changed_stages"
+      description: "The employee who triggered the stage change, typically the opportunity owner"
+
+# =============================================================================
+# LOYALTY PROGRAM
+# =============================================================================
+
+loyalty_members:
+  grain: "member_id"
+  primary_key: ["member_id"]
+  foreign_keys:
+    customer_id: "g_customer_analytics.customer_id"
+  relationships:
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: one-to-one
+      join_type: inner
+      semantic_label: "member_of"
+      reverse_label: "has_loyalty_membership"
+      description: "Each loyalty membership belongs to exactly one customer. Not all customers are loyalty members — only those who enrolled"
+    - target: loyalty_transactions
+      join:
+        source: member_id
+        target: member_id
+      cardinality: one-to-many
+      join_type: left
+      semantic_label: "has_transactions"
+      reverse_label: "belongs_to_member"
+      description: "Each member can have many point transactions over time (earns, redeems, bonuses, expirations)"
+
+loyalty_transactions:
+  grain: "transaction_id"
+  primary_key: ["transaction_id"]
+  foreign_keys:
+    member_id: "loyalty_members.member_id"
+    customer_id: "g_customer_analytics.customer_id"
+    order_id: "g_orders.order_id"
+  relationships:
+    - target: loyalty_members
+      join:
+        source: member_id
+        target: member_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "belongs_to_member"
+      reverse_label: "has_transactions"
+      description: "Each transaction belongs to one loyalty membership"
+    - target: g_orders
+      join:
+        source: order_id
+        target: order_id
+      cardinality: many-to-one
+      join_type: left
+      semantic_label: "earned_from"
+      reverse_label: "generated_loyalty_points"
+      description: "Earn transactions reference the order that generated the points. Left join because bonus, expiration, and adjustment transactions have no associated order"
+    - target: g_customer_analytics
+      join:
+        source: customer_id
+        target: customer_id
+      cardinality: many-to-one
+      join_type: inner
+      semantic_label: "transacted_by"
+      reverse_label: "has_loyalty_transactions"
+      description: "Each transaction is associated with one customer"

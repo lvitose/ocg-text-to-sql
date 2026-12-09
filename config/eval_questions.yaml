@@ -1,0 +1,818 @@
+questions:
+- id: 1
+  question: How many non-cancelled orders are in the database?
+  expected_sql:
+  - SELECT COUNT(*) as order_count FROM g_orders WHERE is_cancelled = FALSE
+  difficulty: easy
+  min_schema_size: 14
+- id: 2
+  question: What is the average review rating across all reviews, rounded to 2 decimal places?
+  expected_sql:
+  - SELECT ROUND(AVG(rating), 2) as avg_rating FROM product_reviews
+  difficulty: easy
+  min_schema_size: 14
+- id: 3
+  question: How many shipments were delivered? Return a single number.
+  expected_sql:
+  - SELECT COUNT(*) as cnt FROM shipments WHERE shipment_status = 'delivered'
+  difficulty: easy
+  min_schema_size: 14
+- id: 4
+  question: How many customers have a lifetime return rate above 30%?
+  expected_sql:
+  - SELECT COUNT(*) as cnt FROM g_customer_analytics WHERE return_rate_percent > 30
+  difficulty: easy
+  min_schema_size: 14
+- id: 5
+  question: How many active suppliers are there?
+  expected_sql:
+  - SELECT COUNT(*) as cnt FROM suppliers WHERE is_active = TRUE
+  difficulty: easy
+  min_schema_size: 14
+- id: 6
+  question: What is the total number of delivered purchase orders?
+  expected_sql:
+  - SELECT COUNT(*) as cnt FROM supplier_purchase_orders WHERE status = 'delivered'
+  difficulty: easy
+  min_schema_size: 14
+- id: 7
+  question: How many distinct products went out of stock at least once?
+  expected_sql:
+  - SELECT COUNT(DISTINCT sku) as cnt FROM inventory_snapshots WHERE is_out_of_stock = TRUE
+  difficulty: easy
+  min_schema_size: 14
+- id: 8
+  question: How many shipments have at least one tracking event where the carrier attempted delivery but could not complete it on that attempt?
+  expected_sql:
+  - SELECT COUNT(DISTINCT shipment_id) as cnt FROM shipment_events WHERE event_type = 'delivery_attempted'
+  difficulty: easy
+  min_schema_size: 14
+- id: 9
+  question: What is the total gross revenue from all non-cancelled orders? Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(SUM(total_amount), 2) as total_revenue FROM g_orders WHERE is_cancelled = FALSE
+  difficulty: easy
+  min_schema_size: 14
+- id: 10
+  question: How many distinct tracking event types exist in the shipment events?
+  expected_sql:
+  - SELECT COUNT(DISTINCT event_type) as cnt FROM shipment_events
+  difficulty: easy
+  min_schema_size: 14
+- id: 11
+  question: What is the total gross revenue from product sales per top-level product category (top_category_label)? Only include original sales, not returns. Round to 2 decimal places. Order by revenue descending.
+  expected_sql:
+  - SELECT p.top_category_label, ROUND(SUM(oi.revenue_gross), 2) as total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku WHERE oi.item_type = 'product' AND oi.is_return = FALSE GROUP BY p.top_category_label ORDER BY total_revenue DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 12
+  question: How many non-cancelled orders were placed per payment method? Order by count descending.
+  expected_sql:
+  - SELECT op.payment_method, COUNT(DISTINCT o.order_id) as order_count FROM g_orders o JOIN g_order_properties op ON o.order_id = op.order_id WHERE o.is_cancelled = FALSE GROUP BY op.payment_method ORDER BY order_count DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 13
+  question: Which supplier has the most products in the catalog? Return one row with supplier name and product count.
+  expected_sql:
+  - SELECT s.supplier_name, COUNT(DISTINCT p.sku) as product_count FROM g_products p JOIN suppliers s ON p.supplier_id = s.supplier_id GROUP BY s.supplier_name ORDER BY product_count DESC LIMIT 1
+  difficulty: hard
+  min_schema_size: 14
+- id: 14
+  question: What is the total purchase order value per supplier? Show supplier name and total value rounded to 2 decimal places. Order by value descending.
+  expected_sql:
+  - SELECT s.supplier_name, ROUND(SUM(po.total_amount), 2) as total_value FROM supplier_purchase_orders po JOIN suppliers s ON po.supplier_id = s.supplier_id WHERE po.status != 'cancelled' GROUP BY s.supplier_name ORDER BY total_value DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 15
+  question: What is the average review rating per top-level product category (top_category_label)? Round to 2 decimals. Order by rating descending.
+  expected_sql:
+  - SELECT p.top_category_label, ROUND(AVG(r.rating), 2) as avg_rating FROM product_reviews r JOIN g_products p ON r.group_id = p.group_id GROUP BY p.top_category_label ORDER BY avg_rating DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 16
+  question: For each carrier, how many shipments went through customs clearance? Order by count descending.
+  expected_sql:
+  - SELECT s.carrier, COUNT(DISTINCT se.shipment_id) as customs_count FROM shipment_events se JOIN shipments s ON se.shipment_id = s.shipment_id WHERE se.event_type = 'customs_clearance' GROUP BY s.carrier ORDER BY customs_count DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 17
+  question: What is the total gross order value (total_amount) from non-cancelled orders shipped from each warehouse? Only include delivered shipments. Round to 2 decimal places. Order by value descending.
+  expected_sql:
+  - SELECT s.origin_warehouse, ROUND(SUM(o.total_amount), 2) as total_revenue FROM shipments s JOIN g_orders o ON s.order_id = o.order_id WHERE s.shipment_status = 'delivered' AND o.is_cancelled = FALSE GROUP BY s.origin_warehouse ORDER BY total_revenue DESC
+  - SELECT s.origin_warehouse, ROUND(SUM(DISTINCT o.total_amount), 2) as total_revenue FROM shipments s JOIN g_orders o ON s.order_id = o.order_id WHERE s.shipment_status = 'delivered' AND o.is_cancelled = FALSE GROUP BY s.origin_warehouse ORDER BY total_revenue DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 18
+  question: What is the average order value for repeat customers versus one-time customers? Round to 2 decimal places. Only include non-cancelled orders.
+  expected_sql:
+  - SELECT CASE WHEN c.is_repeat_customer = 1 THEN 'repeat' ELSE 'one_time' END as customer_type, ROUND(AVG(o.total_amount), 2) as avg_order_value FROM g_orders o JOIN g_customer_analytics c ON o.customer_id = c.customer_id WHERE o.is_cancelled = FALSE GROUP BY customer_type ORDER BY customer_type
+  difficulty: hard
+  min_schema_size: 14
+- id: 19
+  question: How many shipments have more than one tracking event where the carrier attempted delivery but could not complete it?
+  expected_sql:
+  - SELECT COUNT(*) as cnt FROM (SELECT shipment_id FROM shipment_events WHERE event_type = 'delivery_attempted' GROUP BY shipment_id HAVING COUNT(*) > 1)
+  difficulty: hard
+  min_schema_size: 14
+- id: 20
+  question: What is the total shipping profit margin per carrier? Margin is the difference between what the customer pays and what we pay the carrier. Round to 2 decimal places. Order by margin descending.
+  expected_sql:
+  - SELECT carrier, ROUND(SUM(shipping_cost - carrier_cost), 2) as total_margin FROM shipments GROUP BY carrier ORDER BY total_margin DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 21
+  question: What is the total gross revenue from product sales per supplier country? Only original sales, not returns. Round to 2 decimal places. Order by revenue descending.
+  expected_sql:
+  - SELECT s.country, ROUND(SUM(oi.revenue_gross), 2) as total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN suppliers s ON p.supplier_id = s.supplier_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE GROUP BY s.country ORDER BY total_revenue DESC
+  - SELECT s.country, ROUND(SUM(oi.revenue_gross), 2) as total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN suppliers s ON p.supplier_id = s.supplier_id JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE GROUP BY s.country ORDER BY total_revenue DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 22
+  question: What are the top 5 brands by total gross margin from orders paid with credit card? Only include original product sales, not returns. Round to 2 decimal places.
+  expected_sql:
+  - SELECT p.brand, ROUND(SUM(oi.margin_gross), 2) as total_margin FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_order_properties op ON oi.order_id = op.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND op.payment_method = 'credit_card' GROUP BY p.brand ORDER BY total_margin DESC LIMIT 5
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 23
+  question: What is the total gross revenue from products supplied by Swiss suppliers that were shipped via express? Only original product sales from non-cancelled orders. Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(SUM(oi.revenue_gross), 2) as total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN suppliers s ON p.supplier_id = s.supplier_id JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND s.country = 'CH' AND o.is_cancelled = FALSE AND oi.order_id IN (SELECT DISTINCT order_id FROM shipments WHERE shipping_method = 'express')
+  - SELECT ROUND(SUM(oi.revenue_gross), 2) as total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN suppliers s ON p.supplier_id = s.supplier_id JOIN shipments sh ON oi.order_id = sh.order_id JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND s.country = 'CH' AND sh.shipping_method = 'express' AND o.is_cancelled = FALSE
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 24
+  question: For each carrier, what is the average review rating of products that were shipped by that carrier? Round to 2 decimal places. Order by rating descending.
+  expected_sql:
+  - SELECT s.carrier, ROUND(AVG(r.rating), 2) as avg_rating FROM shipments s JOIN g_orders o ON s.order_id = o.order_id JOIN g_order_items oi ON o.order_id = oi.order_id JOIN g_products p ON oi.product_sku = p.sku JOIN product_reviews r ON p.group_id = r.group_id WHERE oi.item_type = 'product' GROUP BY s.carrier ORDER BY avg_rating DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 25
+  question: How many distinct customers bought products from at least 3 different suppliers? Return a single number.
+  expected_sql:
+  - SELECT COUNT(*) as cnt FROM (SELECT oi.customer_id FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku WHERE oi.item_type = 'product' GROUP BY oi.customer_id HAVING COUNT(DISTINCT p.supplier_id) >= 3)
+  - SELECT COUNT(*) as cnt FROM (SELECT oi.customer_id FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND o.is_cancelled = FALSE GROUP BY oi.customer_id HAVING COUNT(DISTINCT p.supplier_id) >= 3)
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 26
+  question: For each supplier, what is the total customer gross revenue (revenue_gross) from non-return product items in non-cancelled orders, and total supplier acquisition cost (total_cost from purchase order items)? Show supplier name, total revenue, total cost, and net margin (revenue minus cost). Round to 2 decimal places. Order by net margin descending.
+  expected_sql:
+  - SELECT s.supplier_name, ROUND(COALESCE(rev.total_revenue, 0), 2) as total_revenue, ROUND(COALESCE(cost.total_cost, 0), 2) as total_cost, ROUND(COALESCE(rev.total_revenue, 0) - COALESCE(cost.total_cost, 0), 2) as net_margin FROM suppliers s LEFT JOIN (SELECT p.supplier_id, SUM(oi.revenue_gross) as total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE GROUP BY p.supplier_id) rev ON s.supplier_id = rev.supplier_id LEFT JOIN (SELECT po.supplier_id, SUM(poi.total_cost) as total_cost FROM supplier_purchase_order_items poi JOIN supplier_purchase_orders po ON poi.purchase_order_id = po.purchase_order_id GROUP BY po.supplier_id) cost ON s.supplier_id = cost.supplier_id ORDER BY net_margin DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 27
+  question: What is the average delivery delay in days per supplier on their purchase orders? Only include POs that have an actual delivery date. Round to 2 decimal places. Order by delay descending.
+  expected_sql:
+  - SELECT s.supplier_name, ROUND(AVG(po.actual_delivery_date - po.expected_delivery_date), 2) as avg_delay_days FROM supplier_purchase_orders po JOIN suppliers s ON po.supplier_id = s.supplier_id WHERE po.actual_delivery_date IS NOT NULL GROUP BY s.supplier_name ORDER BY avg_delay_days DESC
+  - SELECT s.supplier_name, ROUND(AVG(po.actual_delivery_date - po.expected_delivery_date), 2) as avg_delay_days FROM supplier_purchase_orders po JOIN suppliers s ON po.supplier_id = s.supplier_id WHERE po.status = 'delivered' GROUP BY s.supplier_name ORDER BY avg_delay_days DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 28
+  question: For each payment method, what is the average delivery time in days from order placement to shipment delivery? Only include delivered shipments from non-cancelled orders. Round to 2 decimal places. Order by average days ascending.
+  expected_sql:
+  - SELECT op.payment_method, ROUND(AVG(s.actual_delivery_date - o.order_date), 2) as avg_days FROM g_orders o JOIN g_order_properties op ON o.order_id = op.order_id JOIN shipments s ON o.order_id = s.order_id WHERE o.is_cancelled = FALSE AND s.shipment_status = 'delivered' AND s.actual_delivery_date IS NOT NULL GROUP BY op.payment_method ORDER BY avg_days
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 29
+  question: What is the month-over-month percentage change in number of non-cancelled orders for 2025? Show month as integer (1-12) and percentage change rounded to 2 decimal places. Order by month ascending.
+  expected_sql:
+  - WITH monthly AS (SELECT EXTRACT(MONTH FROM order_date) as month, COUNT(*) as order_count FROM g_orders WHERE EXTRACT(YEAR FROM order_date) = 2025 AND is_cancelled = FALSE GROUP BY month) SELECT month, ROUND(100.0 * (order_count - LAG(order_count) OVER (ORDER BY month)) / LAG(order_count) OVER (ORDER BY month), 2) as pct_change FROM monthly ORDER BY month
+  - WITH monthly AS (SELECT EXTRACT(MONTH FROM order_date) as month, COUNT(*) as order_count FROM g_orders WHERE EXTRACT(YEAR FROM order_date) = 2025 AND is_cancelled = FALSE GROUP BY month) SELECT month, ROUND(100.0 * (order_count - LAG(order_count) OVER (ORDER BY month)) / LAG(order_count) OVER (ORDER BY month), 2) as pct_change FROM monthly WHERE month > 1 ORDER BY month
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 30
+  question: 'Build a supplier scorecard: for each supplier show supplier name, number of products, average product review rating (average across all reviews), and total gross revenue from non-return product items in non-cancelled orders. Round rating and revenue to 2 decimal places. Order by revenue descending.'
+  expected_sql:
+  - WITH products AS (SELECT supplier_id, COUNT(DISTINCT sku) AS product_count FROM g_products GROUP BY supplier_id), supplier_groups AS (SELECT DISTINCT supplier_id, group_id FROM g_products), ratings AS (SELECT sg.supplier_id, ROUND(AVG(r.rating), 2) AS avg_rating FROM supplier_groups sg JOIN product_reviews r ON sg.group_id = r.group_id GROUP BY sg.supplier_id), revenue AS (SELECT p.supplier_id, ROUND(SUM(oi.revenue_gross), 2) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE GROUP BY p.supplier_id) SELECT s.supplier_name, pr.product_count, ra.avg_rating, rv.total_revenue FROM suppliers s LEFT JOIN products pr ON s.supplier_id = pr.supplier_id LEFT JOIN ratings ra ON s.supplier_id = ra.supplier_id LEFT JOIN revenue rv ON s.supplier_id = rv.supplier_id ORDER BY rv.total_revenue DESC NULLS LAST
+  - WITH products AS (SELECT supplier_id, COUNT(DISTINCT sku) AS product_count FROM g_products GROUP BY supplier_id), ratings AS (SELECT p.supplier_id, ROUND(AVG(r.rating), 2) AS avg_rating FROM g_products p JOIN product_reviews r ON p.group_id = r.group_id GROUP BY p.supplier_id), revenue AS (SELECT p.supplier_id, ROUND(SUM(oi.revenue_gross), 2) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE GROUP BY p.supplier_id) SELECT s.supplier_name, pr.product_count, ra.avg_rating, rv.total_revenue FROM suppliers s LEFT JOIN products pr ON s.supplier_id = pr.supplier_id LEFT JOIN ratings ra ON s.supplier_id = ra.supplier_id LEFT JOIN revenue rv ON s.supplier_id = rv.supplier_id ORDER BY rv.total_revenue DESC NULLS LAST
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 31
+  question: How many non-cancelled orders were placed in the German language? Return a single number.
+  expected_sql:
+  - SELECT COUNT(DISTINCT o.order_id) as cnt FROM g_orders o JOIN g_order_properties op ON o.order_id = op.order_id WHERE o.is_cancelled = FALSE AND op.language = 'de'
+  difficulty: hard
+  min_schema_size: 14
+- id: 32
+  question: What is the total number of verified reviews versus unverified reviews? Show verified_purchase status and count. Order by count descending.
+  expected_sql:
+  - SELECT verified_purchase, COUNT(*) as cnt FROM product_reviews GROUP BY verified_purchase ORDER BY cnt DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 33
+  question: How many distinct products have the material 'Cotton'? Material is stored in product_property_optimized where property_name = 'material'. Return a single number.
+  expected_sql:
+  - SELECT COUNT(DISTINCT product_id) as cnt FROM product_property_optimized WHERE property_name = 'material' AND property_value = 'Cotton'
+  difficulty: hard
+  min_schema_size: 14
+- id: 34
+  question: What is the total gross revenue from first-time orders only (nth_order = 1)? Only non-cancelled orders. Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(SUM(total_amount), 2) as revenue FROM g_orders WHERE nth_order = 1 AND is_cancelled = FALSE
+  difficulty: hard
+  min_schema_size: 14
+- id: 35
+  question: For each top-level product category (top_category_label), how many distinct customers placed at least one non-cancelled order? Order by count descending.
+  expected_sql:
+  - SELECT p.top_category_label, COUNT(DISTINCT oi.customer_id) as customer_count FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND o.is_cancelled = FALSE GROUP BY p.top_category_label ORDER BY customer_count DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 36
+  question: What is the total number of web sessions (distinct session_id values) per device category? Order by count descending.
+  expected_sql:
+  - SELECT device_category, COUNT(DISTINCT session_id) as session_count FROM silver_google_events_mock GROUP BY device_category ORDER BY session_count DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 37
+  question: How many purchase orders were delivered late (actual_delivery_date > expected_delivery_date)? Return a single number.
+  expected_sql:
+  - SELECT COUNT(*) as cnt FROM supplier_purchase_orders WHERE actual_delivery_date IS NOT NULL AND actual_delivery_date > expected_delivery_date
+  - SELECT COUNT(*) as cnt FROM supplier_purchase_orders WHERE status = 'delivered' AND actual_delivery_date > expected_delivery_date
+  difficulty: hard
+  min_schema_size: 14
+- id: 38
+  question: For non-cancelled orders placed by customers older than 40 years, what is the average quantity of products ordered per order before counting returns vs after counting returns? Show both values rounded to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(AVG(o.quantity_initially_ordered), 2) AS avg_quantity_before_returns, ROUND(AVG(o.quantity_initially_ordered - o.quantity_returned), 2) AS avg_quantity_after_returns FROM g_orders o JOIN g_customer_analytics c ON o.customer_id = c.customer_id WHERE o.is_cancelled = FALSE AND c.date_of_birth IS NOT NULL AND c.date_of_birth < CURRENT_DATE - INTERVAL '40 years'
+  difficulty: hard
+  min_schema_size: 14
+- id: 39
+  question: For each store location, what is the number of non-cancelled orders and the total gross revenue? Round revenue to 2 decimal places. Order by revenue descending.
+  expected_sql:
+  - SELECT op.store, COUNT(DISTINCT o.order_id) as order_count, ROUND(SUM(o.total_amount), 2) as total_revenue FROM g_orders o JOIN g_order_properties op ON o.order_id = op.order_id WHERE o.is_cancelled = FALSE GROUP BY op.store ORDER BY total_revenue DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 40
+  question: What is the average helpful_votes for 5-star reviews versus 1-star reviews? Round to 2 decimal places. Show rating and avg_helpful_votes. Order by rating.
+  expected_sql:
+  - SELECT rating, ROUND(AVG(helpful_votes), 2) as avg_helpful_votes FROM product_reviews WHERE rating IN (1, 5) GROUP BY rating ORDER BY rating
+  difficulty: hard
+  min_schema_size: 14
+- id: 41
+  question: What is the total gross revenue per top-level product category (top_category_label) for orders placed by customers from Switzerland (countryiso = 'CH')? Only non-return product items from non-cancelled orders. Round to 2 decimal places. Order by revenue descending.
+  expected_sql:
+  - SELECT p.top_category_label, ROUND(SUM(oi.revenue_gross), 2) as total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id JOIN g_customer_analytics c ON o.customer_id = c.customer_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND c.countryiso = 'CH' GROUP BY p.top_category_label ORDER BY total_revenue DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 42
+  question: For each supplier, what is the number of distinct products that received at least one review? Show supplier name and reviewed_product_count. Order by count descending.
+  expected_sql:
+  - SELECT s.supplier_name, COUNT(DISTINCT p.sku) as reviewed_product_count FROM suppliers s JOIN g_products p ON s.supplier_id = p.supplier_id JOIN product_reviews r ON p.group_id = r.group_id GROUP BY s.supplier_name ORDER BY reviewed_product_count DESC
+  - SELECT s.supplier_name, COUNT(DISTINCT r.group_id) as reviewed_product_count FROM suppliers s JOIN g_products p ON s.supplier_id = p.supplier_id JOIN product_reviews r ON p.group_id = r.group_id GROUP BY s.supplier_name ORDER BY reviewed_product_count DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 43
+  question: What is the total gross revenue from non-cancelled orders that were placed online (store = 'online') and paid with PayPal? Only non-return product items. Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(SUM(oi.revenue_gross), 2) as total_revenue FROM g_order_items oi JOIN g_orders o ON oi.order_id = o.order_id JOIN g_order_properties op ON o.order_id = op.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND op.store = 'online' AND op.payment_method = 'paypal'
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 44
+  question: For each carrier, what is the number of shipments that had at least one customs clearance event and the total number of shipments? Show carrier, customs_shipments, total_shipments. Order by carrier.
+  expected_sql:
+  - SELECT s.carrier, COUNT(DISTINCT CASE WHEN se.event_type = 'customs_clearance' THEN s.shipment_id END) as customs_shipments, COUNT(DISTINCT s.shipment_id) as total_shipments FROM shipments s LEFT JOIN shipment_events se ON s.shipment_id = se.shipment_id GROUP BY s.carrier ORDER BY s.carrier
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 45
+  question: What is the average review rating for products with material 'Cotton' versus products with material 'Plastic'? Material is in product_property_optimized. Round to 2 decimal places. Show material and avg_rating. Order by material.
+  expected_sql:
+  - WITH group_materials AS (SELECT DISTINCT gp.group_id, pp.property_value AS material FROM product_property_optimized pp JOIN g_products gp ON pp.product_id = gp.product_id WHERE pp.property_name = 'material' AND pp.property_value IN ('Cotton', 'Plastic')) SELECT gm.material, ROUND(AVG(r.rating), 2) AS avg_rating FROM group_materials gm JOIN product_reviews r ON gm.group_id = r.group_id GROUP BY gm.material ORDER BY gm.material
+  - WITH group_ratings AS (SELECT group_id, AVG(rating) AS avg_rating FROM product_reviews GROUP BY group_id) SELECT pp.property_value AS material, ROUND(AVG(gr.avg_rating), 2) AS avg_rating FROM product_property_optimized pp JOIN g_products p ON pp.product_id = p.product_id JOIN group_ratings gr ON p.group_id = gr.group_id WHERE pp.property_name = 'material' AND pp.property_value IN ('Cotton', 'Plastic') GROUP BY pp.property_value ORDER BY pp.property_value
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 46
+  question: For each warehouse, what is the number of distinct suppliers whose products were shipped from that warehouse? Show warehouse and supplier_count. Order by count descending.
+  expected_sql:
+  - SELECT s.origin_warehouse, COUNT(DISTINCT p.supplier_id) as supplier_count FROM shipments s JOIN g_orders o ON s.order_id = o.order_id JOIN g_order_items oi ON o.order_id = oi.order_id JOIN g_products p ON oi.product_sku = p.sku WHERE oi.item_type = 'product' GROUP BY s.origin_warehouse ORDER BY supplier_count DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 47
+  question: What is the total quantity of units received from purchase orders per supplier country? Only include items with quality_status = 'accepted'. Round to whole number. Show country and total_units_received. Order by total descending.
+  expected_sql:
+  - SELECT s.country, SUM(poi.quantity_received) as total_units_received FROM supplier_purchase_order_items poi JOIN supplier_purchase_orders po ON poi.purchase_order_id = po.purchase_order_id JOIN suppliers s ON po.supplier_id = s.supplier_id WHERE poi.quality_status = 'accepted' GROUP BY s.country ORDER BY total_units_received DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 48
+  question: How many customers who placed more than 3 orders also had at least one shipment returned to sender? Return a single number.
+  expected_sql:
+  - SELECT COUNT(DISTINCT c.customer_id) as cnt FROM g_customer_analytics c JOIN shipments s ON c.customer_id = s.customer_id WHERE c.lifetime_orders > 3 AND s.shipment_status = 'returned_to_sender'
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 49
+  question: 'For each top-level product category (top_category_label), compute the return rate defined as: total returned units divided by total purchased units, where "purchased units" comes only from non-return rows (gross quantity before returns are subtracted) and "returned units" is the count of returned units expressed as a positive number. Restrict to non-cancelled orders and product line items only. Show category (top_category_label) and return_ratio rounded to 4 decimal places. Order by return_ratio descending.'
+  expected_sql:
+  - SELECT p.top_category_label, ROUND(SUM(CASE WHEN oi.is_return = TRUE THEN ABS(oi.product_quantity) ELSE 0 END) * 1.0 / NULLIF(SUM(CASE WHEN oi.is_return = FALSE THEN oi.product_quantity ELSE 0 END), 0), 4) as return_ratio FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND o.is_cancelled = FALSE GROUP BY p.top_category_label ORDER BY return_ratio DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 50
+  question: For each supplier, what is the number of purchase orders, the total number of line items across all POs, and the average number of line items per PO? Round average to 2 decimal places. Show supplier_name, po_count, total_items, avg_items_per_po. Order by po_count descending.
+  expected_sql:
+  - SELECT s.supplier_name, COUNT(DISTINCT po.purchase_order_id) as po_count, COUNT(poi.line_item_number) as total_items, ROUND(COUNT(poi.line_item_number) * 1.0 / COUNT(DISTINCT po.purchase_order_id), 2) as avg_items_per_po FROM suppliers s JOIN supplier_purchase_orders po ON s.supplier_id = po.supplier_id JOIN supplier_purchase_order_items poi ON po.purchase_order_id = poi.purchase_order_id GROUP BY s.supplier_name ORDER BY po_count DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 51
+  question: Based on the financial attribution date, which brand generated the most net gross revenue (including returns) from product sales in 2024? Exclude cancelled orders. Show brand and total revenue rounded to 2 decimal places.
+  expected_sql:
+  - SELECT p.brand, ROUND(SUM(oi.revenue_gross), 2) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND o.is_cancelled = FALSE AND oi.original_date >= '2024-01-01' AND oi.original_date < '2025-01-01' GROUP BY p.brand ORDER BY total_revenue DESC LIMIT 1
+  - SELECT p.brand, ROUND(SUM(oi.revenue_gross), 2) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND o.is_cancelled = FALSE AND oi.order_date >= '2024-01-01' AND oi.order_date < '2025-01-01' GROUP BY p.brand ORDER BY total_revenue DESC LIMIT 1
+  difficulty: hard
+  min_schema_size: 14
+- id: 52
+  question: What are the colors of the top 3 most sold products (by quantity, excluding returns) in 2024? Show SKU, title, color, and quantity.
+  expected_sql:
+  - SELECT p.sku, p.title, p.color, SUM(oi.product_quantity) AS total_quantity FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku WHERE oi.item_type = 'product' AND NOT oi.is_return AND oi.order_date >= '2024-01-01' AND oi.order_date < '2025-01-01' GROUP BY p.sku, p.title, p.color ORDER BY total_quantity DESC LIMIT 3
+  difficulty: hard
+  min_schema_size: 14
+- id: 53
+  question: What was the brand that has the closest value to the average quantity sold in February 2025? Filter out brands starting with 'S'. Exclude returns. If tie, rank by brand name ascending. Show brand, quantity, average, and distance.
+  expected_sql:
+  - WITH feb AS (SELECT p.brand, SUM(oi.product_quantity) AS fq FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku WHERE oi.item_type = 'product' AND NOT oi.is_return AND oi.order_date >= '2025-02-01' AND oi.order_date < '2025-03-01' AND p.brand IS NOT NULL AND NOT STARTS_WITH(p.brand, 'S') GROUP BY p.brand), avg_c AS (SELECT AVG(fq) AS aq FROM feb) SELECT f.brand, f.fq, a.aq, ABS(f.fq - a.aq) AS dist FROM feb f CROSS JOIN avg_c a ORDER BY dist ASC, f.brand ASC LIMIT 1
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 54
+  question: What is the average order value for voucher orders vs. non-voucher orders in Q2 2025 (April to June)? Show has_voucher, avg order value rounded to 2 decimals, and order count.
+  expected_sql:
+  - SELECT has_voucher, ROUND(AVG(total_amount), 2) AS avg_order_value, COUNT(*) AS order_count FROM g_orders WHERE order_date >= '2025-04-01' AND order_date < '2025-07-01' GROUP BY has_voucher
+  - SELECT has_voucher, ROUND(AVG(total_amount), 2) AS avg_order_value, COUNT(*) AS order_count FROM g_orders WHERE order_date >= '2025-04-01' AND order_date < '2025-07-01' AND is_cancelled = FALSE GROUP BY has_voucher
+  difficulty: hard
+  min_schema_size: 14
+- id: 55
+  question: What brand-color combination was ordered most often in March 2025 by the customer who spent the most money on non-cancelled orders in that same month? Count only completed product purchases in March 2025, not returns. Return one row with brand, color, and total quantity ordered. If there is a tie, choose the brand that comes first alphabetically, then the color that comes first alphabetically.
+  expected_sql:
+  - WITH top_spender AS (SELECT o.customer_id, SUM(o.total_amount) AS spend FROM g_orders o WHERE o.order_date >= '2025-03-01' AND o.order_date < '2025-04-01' AND o.customer_id IS NOT NULL AND o.is_cancelled = FALSE GROUP BY o.customer_id ORDER BY spend DESC, o.customer_id ASC LIMIT 1) SELECT p.brand, p.color, SUM(oi.product_quantity) AS total_quantity FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE o.customer_id = (SELECT customer_id FROM top_spender) AND o.order_date >= '2025-03-01' AND o.order_date < '2025-04-01' AND o.is_cancelled = FALSE AND oi.item_type = 'product' AND oi.is_return = FALSE AND p.brand IS NOT NULL AND p.color IS NOT NULL GROUP BY p.brand, p.color ORDER BY total_quantity DESC, p.brand ASC, p.color ASC LIMIT 1
+  difficulty: hard
+  min_schema_size: 14
+- id: 56
+  question: What were the total net revenue, order count, and total quantity for completed Green product purchases in the Smartphones category during November and December 2025? Exclude returns and cancelled orders. Return one row and round revenue to 2 decimals.
+  expected_sql:
+  - SELECT ROUND(SUM(oi.revenue_net), 2) AS total_revenue_net, COUNT(DISTINCT oi.order_id) AS order_count, SUM(oi.product_quantity) AS total_quantity FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND p.medium_category_label = 'Smartphones' AND LOWER(p.color) = 'green' AND oi.order_date >= '2025-11-01' AND oi.order_date < '2026-01-01'
+  difficulty: hard
+  min_schema_size: 14
+- id: 57
+  question: In 2025, for completed Smartphone product purchases only, what was the total quantity sold to customers born before 1990 and the total quantity sold to customers born in 1990 or later? Exclude returns and cancelled orders, and only include customers with a known date of birth. Return one row with the two totals.
+  expected_sql:
+  - SELECT SUM(CASE WHEN EXTRACT(YEAR FROM ca.date_of_birth) < 1990 THEN oi.product_quantity ELSE 0 END) AS demand_before_1990, SUM(CASE WHEN EXTRACT(YEAR FROM ca.date_of_birth) >= 1990 THEN oi.product_quantity ELSE 0 END) AS demand_1990_or_after FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id JOIN g_customer_analytics ca ON o.customer_id = ca.customer_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND p.medium_category_label = 'Smartphones' AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01' AND ca.date_of_birth IS NOT NULL
+  difficulty: hard
+  min_schema_size: 14
+- id: 58
+  question: How many orders in 2025 contained more than 5 different products and what was the average gross product revenue for these orders, among customers in the BE region? Show order count and average revenue rounded to 2 decimals.
+  expected_sql:
+  - SELECT COUNT(DISTINCT o.order_id) AS order_count, ROUND(AVG(o.products_revenue_gross), 2) AS avg_gross_revenue FROM g_orders o JOIN g_customer_analytics ca ON o.customer_id = ca.customer_id WHERE o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' AND o.distinct_products_original > 5 AND ca.region_cd = 'BE'
+  - SELECT COUNT(DISTINCT o.order_id) AS order_count, ROUND(AVG(o.products_revenue_gross), 2) AS avg_gross_revenue FROM g_orders o JOIN g_customer_analytics ca ON o.customer_id = ca.customer_id WHERE o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' AND o.distinct_products_original > 5 AND ca.region_cd = 'BE' AND o.is_cancelled = FALSE
+  difficulty: hard
+  min_schema_size: 14
+- id: 59
+  question: Compare sales quantities of brand UrbanWear in periods of promotion vs. non-promotion. A product is on promotion when the sales price is lower than the list price. Show promotion status, total quantity sold (excluding returns), order count, and average sales price rounded to 2 decimals.
+  expected_sql:
+  - WITH brand_sales AS (SELECT oi.order_id, oi.product_quantity, oi.is_return, oi.product_unit_list_price_gross, oi.product_unit_sales_price_gross, CASE WHEN oi.product_unit_sales_price_gross < oi.product_unit_list_price_gross THEN 'Promotion' ELSE 'Non-Promotion' END AS promotion_status FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku WHERE oi.item_type = 'product' AND p.brand = 'UrbanWear') SELECT promotion_status, SUM(CASE WHEN is_return = FALSE THEN product_quantity ELSE 0 END) AS total_quantity_sold, COUNT(DISTINCT order_id) AS order_count, ROUND(AVG(product_unit_sales_price_gross), 2) AS avg_sales_price FROM brand_sales GROUP BY promotion_status ORDER BY promotion_status DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 60
+  question: What material is most dominant in our products? Material is stored in product_property_optimized. Show material name and product count.
+  expected_sql:
+  - SELECT property_value AS material, COUNT(*) AS product_count FROM product_property_optimized WHERE property_name = 'material' GROUP BY property_value ORDER BY product_count DESC LIMIT 1
+  difficulty: hard
+  min_schema_size: 14
+- id: 61
+  question: What is the total gross product revenue by top-level product category in 2025 for non-cancelled orders placed by customers from Germany that included at least one express shipment? Only count completed product purchases, not returns. Round to 2 decimal places and order by revenue descending.
+  expected_sql:
+  - SELECT p.top_category_label, ROUND(SUM(oi.revenue_gross), 2) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id JOIN g_customer_analytics c ON o.customer_id = c.customer_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND c.countryiso = 'DE' AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01' AND EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = oi.order_id AND s.shipping_method = 'express') GROUP BY p.top_category_label ORDER BY total_revenue DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 62
+  question: 'Build a supplier scorecard for 2025: for each supplier show supplier name, number of active catalog products, all-time average rating from verified reviews, and total gross revenue in 2025 from completed product purchases. Exclude returns and cancelled orders. Round rating and revenue to 2 decimal places. Order by revenue descending.'
+  expected_sql:
+  - WITH active_products AS (SELECT supplier_id, COUNT(DISTINCT sku) AS active_product_count FROM g_products WHERE is_active = 1 GROUP BY supplier_id), supplier_groups AS (SELECT DISTINCT supplier_id, group_id FROM g_products), reviews AS (SELECT sg.supplier_id, AVG(r.rating) AS avg_verified_rating FROM supplier_groups sg JOIN product_reviews r ON sg.group_id = r.group_id WHERE r.verified_purchase = TRUE GROUP BY sg.supplier_id), revenue AS (SELECT p.supplier_id, SUM(oi.revenue_gross) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01' GROUP BY p.supplier_id) SELECT s.supplier_name, COALESCE(ap.active_product_count, 0) AS active_product_count, ROUND(r.avg_verified_rating, 2) AS avg_verified_rating, ROUND(COALESCE(rev.total_revenue, 0), 2) AS total_revenue FROM suppliers s LEFT JOIN active_products ap ON s.supplier_id = ap.supplier_id LEFT JOIN reviews r ON s.supplier_id = r.supplier_id LEFT JOIN revenue rev ON s.supplier_id = rev.supplier_id ORDER BY total_revenue DESC, s.supplier_name ASC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 63
+  question: Which supplier had the highest average delivery delay in days for purchase orders placed in 2025 that were eventually delivered? Measure delay as actual delivery date minus expected delivery date. Only include purchase orders that have already been delivered. Return one row with supplier name, delivered purchase order count, and average delay rounded to 2 decimals.
+  expected_sql:
+  - SELECT s.supplier_name, COUNT(*) AS delivered_po_count, ROUND(AVG(po.actual_delivery_date - po.expected_delivery_date), 2) AS avg_delay_days FROM supplier_purchase_orders po JOIN suppliers s ON po.supplier_id = s.supplier_id WHERE po.order_date >= '2025-01-01' AND po.order_date < '2026-01-01' AND po.status = 'delivered' AND po.actual_delivery_date IS NOT NULL GROUP BY s.supplier_name ORDER BY avg_delay_days DESC, delivered_po_count DESC, s.supplier_name ASC LIMIT 1
+  difficulty: hard
+  min_schema_size: 14
+- id: 64
+  question: For each month in 2025, what is the month-over-month percentage change in the number of distinct customers who placed non-cancelled orders paid with PayPal? Show month as integer (1-12) and percentage change rounded to 2 decimals. Order by month ascending.
+  expected_sql:
+  - WITH monthly AS (SELECT EXTRACT(MONTH FROM o.order_date) AS month, COUNT(DISTINCT o.customer_id) AS customer_count FROM g_orders o JOIN g_order_properties op ON o.order_id = op.order_id WHERE o.is_cancelled = FALSE AND op.payment_method = 'paypal' AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' GROUP BY month) SELECT month, ROUND(100.0 * (customer_count - LAG(customer_count) OVER (ORDER BY month)) / NULLIF(LAG(customer_count) OVER (ORDER BY month), 0), 2) AS pct_change FROM monthly ORDER BY month
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 65
+  question: What are the top 5 brands by return rate for cotton products in 2025? Define return rate as returned quantity divided by originally ordered quantity. Only include non-cancelled orders and brands with at least 10 originally ordered units. Show brand, ordered quantity, returned quantity, and return rate rounded to 4 decimals. Order by return rate descending, then brand ascending.
+  expected_sql:
+  - WITH cotton_products AS (SELECT DISTINCT gp.sku, gp.brand FROM g_products gp JOIN product_property_optimized ppo ON gp.product_id = ppo.product_id WHERE ppo.property_name = 'material' AND ppo.property_value = 'Cotton' AND gp.brand IS NOT NULL) SELECT cp.brand, SUM(CASE WHEN oi.is_return = FALSE THEN oi.product_quantity ELSE 0 END) AS ordered_qty, SUM(CASE WHEN oi.is_return = TRUE THEN ABS(oi.product_quantity) ELSE 0 END) AS returned_qty, ROUND(SUM(CASE WHEN oi.is_return = TRUE THEN ABS(oi.product_quantity) ELSE 0 END) * 1.0 / NULLIF(SUM(CASE WHEN oi.is_return = FALSE THEN oi.product_quantity ELSE 0 END), 0), 4) AS return_rate FROM cotton_products cp JOIN g_order_items oi ON cp.sku = oi.product_sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND o.is_cancelled = FALSE AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01' GROUP BY cp.brand HAVING SUM(CASE WHEN oi.is_return = FALSE THEN oi.product_quantity ELSE 0 END) >= 10 ORDER BY return_rate DESC, cp.brand ASC LIMIT 5
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 66
+  question: For each origin warehouse, what is the average delivery time in days from order placement to delivery for delivered express shipments from non-cancelled orders in 2025? Show warehouse, delivered shipment count, and average delivery days rounded to 2 decimals. Order by average delivery days ascending.
+  expected_sql:
+  - SELECT s.origin_warehouse, COUNT(*) AS delivered_shipment_count, ROUND(AVG(s.actual_delivery_date - o.order_date), 2) AS avg_delivery_days FROM shipments s JOIN g_orders o ON s.order_id = o.order_id WHERE o.is_cancelled = FALSE AND s.shipping_method = 'express' AND s.shipment_status = 'delivered' AND s.actual_delivery_date IS NOT NULL AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' GROUP BY s.origin_warehouse ORDER BY avg_delivery_days ASC, s.origin_warehouse ASC
+  difficulty: hard
+  min_schema_size: 14
+- id: 67
+  question: For each supplier country, what is the total gross product revenue in 2025 from products that both received at least one verified review and went out of stock at least once in 2025? Only include non-return product items from non-cancelled orders. Round revenue to 2 decimal places and order by revenue descending.
+  expected_sql:
+  - SELECT s.country, ROUND(SUM(oi.revenue_gross), 2) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN suppliers s ON p.supplier_id = s.supplier_id JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01' AND EXISTS (SELECT 1 FROM product_reviews r WHERE r.group_id = p.group_id AND r.verified_purchase = TRUE) AND EXISTS (SELECT 1 FROM inventory_snapshots i WHERE i.sku = p.sku AND i.is_out_of_stock = TRUE AND i.snapshot_date >= '2025-01-01' AND i.snapshot_date < '2026-01-01') GROUP BY s.country ORDER BY total_revenue DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 68
+  question: For each payment method, what percentage of non-cancelled orders in 2025 had at least one delivered shipment whose event log shows a delivery attempt before a later delivered event for the same shipment? Show payment method, total orders, delayed-delivery orders, and delayed-delivery rate rounded to 4 decimals. Order by delayed-delivery rate descending, then payment method alphabetically.
+  expected_sql:
+  - WITH order_flags AS (SELECT o.order_id, op.payment_method, CASE WHEN EXISTS (SELECT 1 FROM shipments s JOIN shipment_events sea ON s.shipment_id = sea.shipment_id JOIN shipment_events sed ON s.shipment_id = sed.shipment_id WHERE s.order_id = o.order_id AND s.shipment_status = 'delivered' AND sea.event_type = 'delivery_attempted' AND sed.event_type = 'delivered' AND COALESCE(sea.event_timestamp, sea.event_date) < COALESCE(sed.event_timestamp, sed.event_date)) THEN 1 ELSE 0 END AS had_delayed_delivery FROM g_orders o JOIN g_order_properties op ON o.order_id = op.order_id WHERE o.is_cancelled = FALSE AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01') SELECT payment_method, COUNT(*) AS total_orders, SUM(had_delayed_delivery) AS delayed_delivery_orders, ROUND(SUM(had_delayed_delivery) * 1.0 / COUNT(*), 4) AS delayed_delivery_rate FROM order_flags GROUP BY payment_method ORDER BY delayed_delivery_rate DESC, payment_method ASC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 69
+  question: For each device type, what was the session conversion rate from checkout start to completed purchase in 2025 among identified customers only? Show device type, checkout sessions, purchase sessions, and conversion rate rounded to 4 decimals. Order by conversion rate descending.
+  expected_sql:
+  - WITH session_flags AS (SELECT device_category, customer_id, session_id, MAX(CASE WHEN event_name = 'begin_checkout' THEN 1 ELSE 0 END) AS has_begin_checkout, MAX(CASE WHEN event_name = 'purchase' THEN 1 ELSE 0 END) AS has_purchase FROM silver_google_events_mock WHERE event_timestamp >= '2025-01-01' AND event_timestamp < '2026-01-01' AND customer_id IS NOT NULL GROUP BY device_category, customer_id, session_id) SELECT device_category, SUM(CASE WHEN has_begin_checkout = 1 THEN 1 ELSE 0 END) AS checkout_sessions, SUM(CASE WHEN has_begin_checkout = 1 AND has_purchase = 1 THEN 1 ELSE 0 END) AS purchase_sessions, ROUND(SUM(CASE WHEN has_begin_checkout = 1 AND has_purchase = 1 THEN 1 ELSE 0 END) * 1.0 / NULLIF(SUM(CASE WHEN has_begin_checkout = 1 THEN 1 ELSE 0 END), 0), 4) AS conversion_rate FROM session_flags GROUP BY device_category ORDER BY conversion_rate DESC, device_category ASC
+  difficulty: hard
+  min_schema_size: 14
+- id: 70
+  question: For each supplier, what percentage of active catalog products went out of stock at least once in 2025, and how much gross product revenue did those out-of-stock products generate in 2025? Exclude returns and cancelled orders. Show supplier name, active product count, out-of-stock active product count, out-of-stock rate rounded to 4 decimals, and total revenue rounded to 2 decimals. Order by total revenue descending.
+  expected_sql:
+  - WITH active_products AS (SELECT supplier_id, sku FROM g_products WHERE is_active = 1), oos_products AS (SELECT DISTINCT sku FROM inventory_snapshots WHERE snapshot_date >= '2025-01-01' AND snapshot_date < '2026-01-01' AND is_out_of_stock = TRUE), revenue AS (SELECT p.supplier_id, SUM(oi.revenue_gross) AS total_revenue FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01' AND oi.product_sku IN (SELECT sku FROM oos_products) GROUP BY p.supplier_id) SELECT s.supplier_name, COUNT(DISTINCT ap.sku) AS active_product_count, COUNT(DISTINCT CASE WHEN oop.sku IS NOT NULL THEN ap.sku END) AS out_of_stock_active_product_count, ROUND(COUNT(DISTINCT CASE WHEN oop.sku IS NOT NULL THEN ap.sku END) * 1.0 / NULLIF(COUNT(DISTINCT ap.sku), 0), 4) AS out_of_stock_rate, ROUND(COALESCE(r.total_revenue, 0), 2) AS total_revenue FROM suppliers s LEFT JOIN active_products ap ON s.supplier_id = ap.supplier_id LEFT JOIN oos_products oop ON ap.sku = oop.sku LEFT JOIN revenue r ON s.supplier_id = r.supplier_id GROUP BY s.supplier_name, r.total_revenue ORDER BY total_revenue DESC, s.supplier_name ASC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 71
+  question: In 2025, which brand sold the highest number of products to customers older than 50? Exclude returns and cancelled orders. If there is a tie, choose the brand that comes first alphabetically. Return one row with the brand and total quantity sold.
+  expected_sql:
+  - SELECT p.brand, SUM(oi.product_quantity) AS total_quantity_sold FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id JOIN g_customer_analytics c ON o.customer_id = c.customer_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01' AND c.date_of_birth IS NOT NULL AND c.date_of_birth < o.order_date - INTERVAL '50 years' AND p.brand IS NOT NULL GROUP BY p.brand ORDER BY total_quantity_sold DESC, p.brand ASC LIMIT 1
+  difficulty: hard
+  min_schema_size: 14
+- id: 72
+  question: For each shipping carrier, what percentage of delivered shipments arrived on time (on or before the estimated delivery date)? Round to 2 decimal places. Order by on-time rate descending.
+  expected_sql:
+  - SELECT carrier, ROUND(100.0 * SUM(CASE WHEN actual_delivery_date <= estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*), 2) as on_time_rate FROM shipments WHERE shipment_status = 'delivered' AND actual_delivery_date IS NOT NULL GROUP BY carrier ORDER BY on_time_rate DESC
+  - SELECT carrier, ROUND(100.0 * SUM(CASE WHEN actual_delivery_date <= estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*), 2) as on_time_rate FROM shipments WHERE shipment_status = 'delivered' GROUP BY carrier ORDER BY on_time_rate DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 73
+  question: How many non-cancelled orders were shipped in multiple packages (split across 2 or more shipments)? Show the count of such orders and their average order value rounded to 2 decimal places.
+  expected_sql:
+  - SELECT COUNT(*) as split_order_count, ROUND(AVG(o.total_amount), 2) as avg_order_value FROM g_orders o WHERE o.is_cancelled = FALSE AND o.order_id IN (SELECT order_id FROM shipments GROUP BY order_id HAVING COUNT(*) >= 2)
+  - SELECT COUNT(*) as split_order_count, ROUND(AVG(o.total_amount), 2) as avg_order_value FROM g_orders o WHERE o.order_id IN (SELECT order_id FROM shipments GROUP BY order_id HAVING COUNT(*) >= 2)
+  difficulty: hard
+  min_schema_size: 14
+- id: 74
+  question: For each supplier, what percentage of their purchase order line items were rejected or partially rejected during quality inspection? Show supplier name, total items inspected, rejected items, and rejection rate as a percentage rounded to 2 decimal places. Order by rejection rate descending.
+  expected_sql:
+  - SELECT s.supplier_name, COUNT(*) as total_items, SUM(CASE WHEN poi.quality_status IN ('rejected', 'partial_reject') THEN 1 ELSE 0 END) as rejected_items, ROUND(100.0 * SUM(CASE WHEN poi.quality_status IN ('rejected', 'partial_reject') THEN 1 ELSE 0 END) / COUNT(*), 2) as rejection_rate FROM supplier_purchase_order_items poi JOIN supplier_purchase_orders po ON poi.purchase_order_id = po.purchase_order_id JOIN suppliers s ON po.supplier_id = s.supplier_id GROUP BY s.supplier_name ORDER BY rejection_rate DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 75
+  question: How many first-time customers placed a non-cancelled order each month in 2025? Show month as integer (1-12) and new customer count. Order by month ascending.
+  expected_sql:
+  - SELECT EXTRACT(MONTH FROM order_date) as month, COUNT(DISTINCT customer_id) as new_customer_count FROM g_orders WHERE nth_order = 1 AND is_cancelled = FALSE AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY month ORDER BY month
+  difficulty: hard
+  min_schema_size: 14
+- id: 76
+  question: For each shipping method (standard, express, overnight), how many orders were successfully delivered and what is the average delivery time in days from shipment creation to delivery? Only include delivered shipments. Round average to 2 decimal places. Order by order count descending.
+  expected_sql:
+  - SELECT shipping_method, COUNT(DISTINCT order_id) as order_count, ROUND(AVG(actual_delivery_date - created_at::DATE), 2) as avg_delivery_days FROM shipments WHERE shipment_status = 'delivered' AND actual_delivery_date IS NOT NULL GROUP BY shipping_method ORDER BY order_count DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 77
+  question: Looking at the weekly warehouse inventory snapshots, how many distinct products had at least one week where new units were received into the warehouse? Show the count of such products and the average number of units received per restock week, rounded to 2 decimal places. Consider only weeks where units were actually received (greater than zero).
+  expected_sql:
+  - SELECT COUNT(DISTINCT sku) as restocked_product_count, ROUND(AVG(units_received_last_7_days), 2) as avg_restock_amount FROM inventory_snapshots WHERE units_received_last_7_days > 0
+  difficulty: hard
+  min_schema_size: 14
+- id: 78
+  question: For each device type (mobile, desktop, tablet), what is the purchase conversion rate — the ratio of web sessions that resulted in a purchase to total sessions? Show device type, number of sessions with a purchase, total sessions, and conversion rate as a percentage rounded to 2 decimal places. Order by conversion rate descending.
+  expected_sql:
+  - SELECT device_category, COUNT(DISTINCT CASE WHEN event_name = 'purchase' THEN session_id END) as purchase_sessions, COUNT(DISTINCT session_id) as total_sessions, ROUND(100.0 * COUNT(DISTINCT CASE WHEN event_name = 'purchase' THEN session_id END) / COUNT(DISTINCT session_id), 2) as conversion_rate FROM silver_google_events_mock GROUP BY device_category ORDER BY conversion_rate DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 79
+  question: For customers who made their first purchase in each month of 2025, what is the total lifetime revenue of that monthly cohort? Show the cohort month as integer (1-12) and total lifetime revenue rounded to 2 decimal places. Order by month ascending.
+  expected_sql:
+  - SELECT EXTRACT(MONTH FROM first_order_date) as cohort_month, ROUND(SUM(lifetime_revenue_gross), 2) as total_lifetime_revenue FROM g_customer_analytics WHERE first_order_date >= '2025-01-01' AND first_order_date < '2026-01-01' GROUP BY cohort_month ORDER BY cohort_month
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 80
+  question: What is the product return rate for each material type? Return rate is the ratio of returned units to originally ordered units. Only include non-cancelled orders and actual product sales (not shipping or vouchers). Round to 4 decimal places. Order by return rate descending.
+  expected_sql:
+  - SELECT pp.property_value as material, ROUND(SUM(CASE WHEN oi.is_return = TRUE THEN ABS(oi.product_quantity) ELSE 0 END) * 1.0 / NULLIF(SUM(CASE WHEN oi.is_return = FALSE THEN oi.product_quantity ELSE 0 END), 0), 4) as return_rate FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN product_property_optimized pp ON p.product_id = pp.product_id JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND pp.property_name = 'material' AND o.is_cancelled = FALSE GROUP BY pp.property_value ORDER BY return_rate DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 81
+  question: For each supplier, what is their average purchase order delivery delay in days and their item quality rejection rate (percentage of ordered units that were rejected or partially rejected, weighted by quantity)? Only include delivered purchase orders. Show supplier name, average delay in days, and rejection rate. Round both to 2 decimal places. Order by average delay descending.
+  expected_sql:
+  - WITH delivery AS (SELECT s.supplier_id, s.supplier_name, ROUND(AVG(po.actual_delivery_date - po.expected_delivery_date), 2) as avg_delay_days FROM supplier_purchase_orders po JOIN suppliers s ON po.supplier_id = s.supplier_id WHERE po.status = 'delivered' GROUP BY s.supplier_id, s.supplier_name), quality AS (SELECT po.supplier_id, ROUND(100.0 * SUM(CASE WHEN poi.quality_status IN ('rejected', 'partial_reject') THEN poi.quantity_ordered ELSE 0 END) / NULLIF(SUM(poi.quantity_ordered), 0), 2) as rejection_rate FROM supplier_purchase_order_items poi JOIN supplier_purchase_orders po ON poi.purchase_order_id = po.purchase_order_id WHERE po.status = 'delivered' GROUP BY po.supplier_id) SELECT d.supplier_name, d.avg_delay_days, q.rejection_rate FROM delivery d JOIN quality q ON d.supplier_id = q.supplier_id ORDER BY d.avg_delay_days DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 82
+  question: What is the average number of tracking events per shipment for each carrier? Round to 2 decimal places. Order by average events descending.
+  expected_sql:
+  - SELECT s.carrier, ROUND(AVG(event_count), 2) as avg_events FROM (SELECT shipment_id, COUNT(*) as event_count FROM shipment_events GROUP BY shipment_id) ec JOIN shipments s ON ec.shipment_id = s.shipment_id GROUP BY s.carrier ORDER BY avg_events DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 83
+  question: Segment all customers into order frequency buckets — '1 order', '2-5 orders', '6-10 orders', and '10+ orders' based on how many orders they have placed in total. For each bucket, show the number of customers, total lifetime revenue rounded to 2 decimal places, and average return rate rounded to 2 decimal places. Order by customer count descending.
+  expected_sql:
+  - SELECT CASE WHEN lifetime_orders = 1 THEN '1 order' WHEN lifetime_orders BETWEEN 2 AND 5 THEN '2-5 orders' WHEN lifetime_orders BETWEEN 6 AND 10 THEN '6-10 orders' ELSE '10+ orders' END as order_bucket, COUNT(*) as customer_count, ROUND(SUM(lifetime_revenue_gross), 2) as total_lifetime_revenue, ROUND(AVG(return_rate_percent), 2) as avg_return_rate FROM g_customer_analytics GROUP BY order_bucket ORDER BY customer_count DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 84
+  question: For repeat customers only, segment them by how frequently they reorder — 'under 30 days', '30 to 60 days', 'over 60 to 90 days', and 'over 90 days' between orders on average. Use a cascading CASE so each customer falls into exactly one bucket. Show each frequency bucket, customer count, average lifetime revenue rounded to 2 decimal places, and average number of lifetime orders rounded to 2 decimal places. Only include customers who have a known reorder frequency. Order by customer count descending.
+  expected_sql:
+  - SELECT CASE WHEN avg_days_between_orders < 30 THEN 'under 30 days' WHEN avg_days_between_orders <= 60 THEN '30 to 60 days' WHEN avg_days_between_orders <= 90 THEN 'over 60 to 90 days' ELSE 'over 90 days' END as frequency_bucket, COUNT(*) as customer_count, ROUND(AVG(lifetime_revenue_gross), 2) as avg_lifetime_revenue, ROUND(AVG(lifetime_orders), 2) as avg_lifetime_orders FROM g_customer_analytics WHERE is_repeat_customer = 1 AND avg_days_between_orders IS NOT NULL GROUP BY frequency_bucket ORDER BY customer_count DESC
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 85
+  question: Do products with high return rates get worse reviews? Compare the average review rating for products with a return rate above 20% versus those at 20% or below. Show the return category ('high_return' or 'low_return'), number of products, and average rating rounded to 2 decimal places.
+  expected_sql:
+  - WITH product_ratings AS (SELECT p.sku, p.return_rate, AVG(r.rating) as avg_rating FROM g_products p JOIN product_reviews r ON p.group_id = r.group_id WHERE p.return_rate IS NOT NULL GROUP BY p.sku, p.return_rate) SELECT CASE WHEN return_rate > 0.20 THEN 'high_return' ELSE 'low_return' END as return_category, COUNT(*) as product_count, ROUND(AVG(avg_rating), 2) as avg_rating FROM product_ratings GROUP BY return_category
+  - WITH product_groups AS (SELECT DISTINCT group_id, CASE WHEN return_rate > 0.20 THEN 'high_return' ELSE 'low_return' END as return_category FROM g_products WHERE return_rate IS NOT NULL) SELECT pg.return_category, COUNT(DISTINCT pg.group_id) as product_count, ROUND(AVG(r.rating), 2) as avg_rating FROM product_groups pg JOIN product_reviews r ON pg.group_id = r.group_id GROUP BY pg.return_category
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 86
+  question: How many non-cancelled orders had both a product return and a voucher applied? Show the count of such orders and their average order value rounded to 2 decimal places.
+  expected_sql:
+  - SELECT COUNT(DISTINCT o.order_id) as order_count, ROUND(AVG(o.total_amount), 2) as avg_order_value FROM g_orders o WHERE o.is_cancelled = FALSE AND EXISTS (SELECT 1 FROM g_order_items oi WHERE oi.order_id = o.order_id AND oi.item_type = 'product' AND oi.is_return = TRUE) AND o.has_voucher = TRUE
+  difficulty: hard
+  min_schema_size: 14
+- id: 87
+  question: Consider all product sales between 2025-02-10 and 2026-02-10 (excluding cancelled orders and returns). Among products that were purchased at least 5 times during the last three months of that window (2025-11-10 to 2026-02-10), find the top 3 products with the highest average profit margin per sale over the full window. Show the product name, its supplier, and the average margin rounded to 2 decimal places, ordered by margin descending.
+  expected_sql:
+  - WITH eligible_products AS (SELECT oi.product_sku FROM g_order_items oi JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND o.order_date >= '2025-11-10' AND o.order_date < '2026-02-10' GROUP BY oi.product_sku HAVING COUNT(*) >= 5), product_margins AS (SELECT oi.product_sku, ROUND(AVG(oi.margin_gross), 2) as avg_margin FROM g_order_items oi JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND o.order_date >= '2025-02-10' AND o.order_date < '2026-02-10' AND oi.product_sku IN (SELECT product_sku FROM eligible_products) GROUP BY oi.product_sku) SELECT p.title, s.supplier_name, pm.avg_margin FROM product_margins pm JOIN g_products p ON pm.product_sku = p.sku JOIN suppliers s ON p.supplier_id = s.supplier_id ORDER BY pm.avg_margin DESC LIMIT 3
+  - WITH product_stats AS (SELECT oi.product_sku, ROUND(AVG(oi.margin_gross), 2) as avg_margin, SUM(CASE WHEN o.order_date >= '2025-11-10' THEN 1 ELSE 0 END) as recent_purchases FROM g_order_items oi JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND o.order_date >= '2025-02-10' AND o.order_date < '2026-02-10' GROUP BY oi.product_sku HAVING SUM(CASE WHEN o.order_date >= '2025-11-10' THEN 1 ELSE 0 END) >= 5) SELECT p.title, s.supplier_name, ps.avg_margin FROM product_stats ps JOIN g_products p ON ps.product_sku = p.sku JOIN suppliers s ON p.supplier_id = s.supplier_id ORDER BY ps.avg_margin DESC LIMIT 3
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 88
+  question: For non-cancelled orders placed in 2025, compare the average order value of orders that used at least one voucher versus orders that did not. Show voucher usage as 'with_voucher' or 'without_voucher', the number of orders, and the average order value rounded to 2 decimal places. Order by voucher usage alphabetically.
+  expected_sql:
+  - SELECT CASE WHEN has_voucher = TRUE THEN 'with_voucher' ELSE 'without_voucher' END as voucher_usage, COUNT(*) as order_count, ROUND(AVG(total_amount), 2) as avg_order_value FROM g_orders WHERE is_cancelled = FALSE AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY has_voucher ORDER BY voucher_usage
+  - SELECT CASE WHEN voucher_count > 0 THEN 'with_voucher' ELSE 'without_voucher' END as voucher_usage, COUNT(*) as order_count, ROUND(AVG(total_amount), 2) as avg_order_value FROM g_orders WHERE is_cancelled = FALSE AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY voucher_usage ORDER BY voucher_usage
+  difficulty: hard
+  min_schema_size: 14
+- id: 89
+  question: Among web sessions belonging to logged-in customers with events in 2025, how many sessions contained at least one add-to-cart event but no purchase event in the same session? Return a single number.
+  expected_sql:
+  - SELECT COUNT(*) as abandoned_sessions FROM (SELECT session_id FROM silver_google_events_mock WHERE customer_id IS NOT NULL AND event_timestamp >= '2025-01-01' AND event_timestamp < '2026-01-01' GROUP BY session_id HAVING MAX(CASE WHEN event_name = 'add_to_cart' THEN 1 ELSE 0 END) = 1 AND MAX(CASE WHEN event_name = 'purchase' THEN 1 ELSE 0 END) = 0)
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 90
+  question: Which 5 brands have the highest share of repeat customers? Consider only non-cancelled orders containing product items. A customer is counted as "repeat" for a brand if they placed more than one distinct order containing a product from that brand. Only include brands with at least 10 distinct customers. Show brand, total customers, repeat customers, and repeat rate as a percentage rounded to 2 decimal places. Order by repeat rate descending, then brand alphabetically.
+  expected_sql:
+  - WITH customer_brand_orders AS (SELECT p.brand, oi.customer_id, COUNT(DISTINCT oi.order_id) as order_count FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND oi.is_return = FALSE AND o.is_cancelled = FALSE AND p.brand IS NOT NULL GROUP BY p.brand, oi.customer_id) SELECT brand, COUNT(DISTINCT customer_id) as total_customers, COUNT(DISTINCT CASE WHEN order_count > 1 THEN customer_id END) as repeat_customers, ROUND(100.0 * COUNT(DISTINCT CASE WHEN order_count > 1 THEN customer_id END) / COUNT(DISTINCT customer_id), 2) as repeat_rate FROM customer_brand_orders GROUP BY brand HAVING COUNT(DISTINCT customer_id) >= 10 ORDER BY repeat_rate DESC, brand ASC LIMIT 5
+  - WITH customer_brand_orders AS (SELECT p.brand, oi.customer_id, COUNT(DISTINCT oi.order_id) as order_count FROM g_order_items oi JOIN g_products p ON oi.product_sku = p.sku JOIN g_orders o ON oi.order_id = o.order_id WHERE oi.item_type = 'product' AND o.is_cancelled = FALSE AND p.brand IS NOT NULL GROUP BY p.brand, oi.customer_id) SELECT brand, COUNT(DISTINCT customer_id) as total_customers, COUNT(DISTINCT CASE WHEN order_count > 1 THEN customer_id END) as repeat_customers, ROUND(100.0 * COUNT(DISTINCT CASE WHEN order_count > 1 THEN customer_id END) / COUNT(DISTINCT customer_id), 2) as repeat_rate FROM customer_brand_orders GROUP BY brand HAVING COUNT(DISTINCT customer_id) >= 10 ORDER BY repeat_rate DESC, brand ASC LIMIT 5
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 91
+  question: For each warehouse, what is the average number of units sold in the trailing seven days, averaged across all weekly inventory snapshots taken in 2025? Show warehouse location and the average rounded to 2 decimal places. Order by average descending.
+  expected_sql:
+  - SELECT warehouse_location, ROUND(AVG(units_sold_last_7_days), 2) as avg_weekly_units_sold FROM inventory_snapshots WHERE snapshot_date >= '2025-01-01' AND snapshot_date < '2026-01-01' GROUP BY warehouse_location ORDER BY avg_weekly_units_sold DESC
+  difficulty: hard
+  min_schema_size: 14
+- id: 92
+  question: For customers whose first non-cancelled order was placed in January 2025 and who went on to place at least one more non-cancelled order afterwards, what is the average number of days between their first order and their second order? Also show how many such returning customers exist. Round the average to 2 decimal places.
+  expected_sql:
+  - WITH first_orders AS (SELECT customer_id, MIN(order_date) as first_date FROM g_orders WHERE is_cancelled = FALSE GROUP BY customer_id HAVING MIN(order_date) >= '2025-01-01' AND MIN(order_date) < '2025-02-01'), second_orders AS (SELECT o.customer_id, MIN(o.order_date) as second_date FROM g_orders o JOIN first_orders fo ON o.customer_id = fo.customer_id WHERE o.is_cancelled = FALSE AND o.order_date > fo.first_date GROUP BY o.customer_id) SELECT ROUND(AVG(s.second_date - f.first_date), 2) as avg_days_to_second, COUNT(*) as returning_customers FROM first_orders f JOIN second_orders s ON f.customer_id = s.customer_id
+  difficulty: very_hard
+  min_schema_size: 14
+- id: 93
+  question: What are the total payment processing fees we paid to each payment processor in 2025, rounded to 2 decimal places? Show the processor and total fees, ordered by total fees descending.
+  expected_sql:
+  - SELECT payment_processor, ROUND(SUM(processor_fee), 2) as total_fees FROM payment_transactions WHERE EXTRACT(YEAR FROM processed_at) = 2025 GROUP BY payment_processor ORDER BY total_fees DESC
+  difficulty: hard
+  min_schema_size: 24
+- id: 94
+  question: For transactions posted in 2025, what is the total amount of VAT we collected (amounts credited to the VAT Payable account in the general ledger)? Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(SUM(credit_amount), 2) as total_vat_collected FROM gl_entries WHERE account_code = '2200-VAT-PAYABLE' AND EXTRACT(YEAR FROM entry_date) = 2025
+  difficulty: hard
+  min_schema_size: 24
+- id: 95
+  question: What is the average settlement delay in days (settlement date minus the date of processing) for successfully settled capture transactions, broken down by payment processor? Round to 2 decimal places. Order by average delay ascending.
+  expected_sql:
+  - SELECT payment_processor, ROUND(AVG(settlement_date - processed_at::DATE), 2) as avg_settlement_delay_days FROM payment_transactions WHERE transaction_type = 'capture' AND settlement_status = 'settled' GROUP BY payment_processor ORDER BY avg_settlement_delay_days ASC
+  difficulty: hard
+  min_schema_size: 24
+- id: 96
+  question: How many distinct orders had a chargeback filed against them in 2025, and what was the total absolute amount of those chargebacks? Show the order count and total amount rounded to 2 decimal places.
+  expected_sql:
+  - SELECT COUNT(DISTINCT order_id) as orders_with_chargeback, ROUND(SUM(ABS(amount)), 2) as total_chargeback_amount FROM payment_transactions WHERE transaction_type = 'chargeback' AND EXTRACT(YEAR FROM processed_at) = 2025
+  difficulty: hard
+  min_schema_size: 24
+- id: 97
+  question: What is the total marketing spend per channel for completed campaigns? Show the channel and total spend rounded to 2 decimal places, ordered by spend descending.
+  expected_sql:
+  - SELECT c.channel, ROUND(SUM(s.spend_amount), 2) as total_spend FROM marketing_campaigns c JOIN campaign_daily_spend s ON c.campaign_id = s.campaign_id WHERE c.status = 'completed' GROUP BY c.channel ORDER BY total_spend DESC
+  difficulty: hard
+  min_schema_size: 24
+- id: 98
+  question: For each marketing channel, compute the Return on Ad Spend (ROAS) as the sum of attributed order revenue divided by total advertising spend. Consider only completed campaigns. Show the channel and ROAS rounded to 2 decimal places, ordered by ROAS descending.
+  expected_sql:
+  - WITH revenue AS (SELECT c.channel, SUM(o.total_amount * a.attribution_weight) as attributed_revenue FROM campaign_attributions a JOIN marketing_campaigns c ON a.campaign_id = c.campaign_id JOIN g_orders o ON a.order_id = o.order_id WHERE c.status = 'completed' GROUP BY c.channel), spend AS (SELECT c.channel, SUM(s.spend_amount) as total_spend FROM marketing_campaigns c JOIN campaign_daily_spend s ON c.campaign_id = s.campaign_id WHERE c.status = 'completed' GROUP BY c.channel) SELECT r.channel, ROUND(r.attributed_revenue / NULLIF(s.total_spend, 0), 2) as roas FROM revenue r JOIN spend s ON r.channel = s.channel ORDER BY roas DESC
+  difficulty: very_hard
+  min_schema_size: 24
+- id: 99
+  question: How many first-time customers (nth_order = 1) placed an order in 2025 that was attributed to a marketing campaign? Return a single number.
+  expected_sql:
+  - SELECT COUNT(DISTINCT o.customer_id) as first_time_attributed_customers FROM g_orders o JOIN campaign_attributions a ON o.order_id = a.order_id WHERE o.nth_order = 1 AND EXTRACT(YEAR FROM o.order_date) = 2025
+  - SELECT COUNT(DISTINCT o.customer_id) as first_time_attributed_customers FROM g_orders o JOIN campaign_attributions a ON o.order_id = a.order_id WHERE o.nth_order = 1 AND EXTRACT(YEAR FROM o.order_date) = 2025 AND o.is_cancelled = FALSE
+  difficulty: hard
+  min_schema_size: 24
+- id: 100
+  question: Which marketing campaign generated the highest total impressions on the Google Search platform across its entire run? Return the campaign name and the total impressions.
+  expected_sql:
+  - SELECT c.campaign_name, SUM(s.impressions) as total_impressions FROM marketing_campaigns c JOIN campaign_daily_spend s ON c.campaign_id = s.campaign_id WHERE s.platform = 'google_search' GROUP BY c.campaign_name ORDER BY total_impressions DESC LIMIT 1
+  difficulty: hard
+  min_schema_size: 24
+- id: 101
+  question: How many currently employed full-time employees work at each warehouse location (WH-ZURICH, WH-BERN, WH-BASEL)? Only count active employees (no termination date). Order alphabetically by warehouse location.
+  expected_sql:
+  - SELECT primary_location, COUNT(*) as employee_count FROM employees WHERE employment_type = 'full_time' AND termination_date IS NULL AND primary_location IN ('WH-ZURICH','WH-BERN','WH-BASEL') GROUP BY primary_location ORDER BY primary_location
+  difficulty: hard
+  min_schema_size: 24
+- id: 102
+  question: What is the average base annual salary by department for currently employed staff (employees with no termination date)? Round to whole CHF, ordered by average salary descending.
+  expected_sql:
+  - SELECT department, ROUND(AVG(base_salary_annual), 0) as avg_salary FROM employees WHERE termination_date IS NULL GROUP BY department ORDER BY avg_salary DESC
+  difficulty: hard
+  min_schema_size: 24
+- id: 103
+  question: Which warehouse location had the highest total number of items picked by employees with the warehouse_picker role in 2025? Return the warehouse location and the total items picked.
+  expected_sql:
+  - SELECT ws.warehouse_location, SUM(ws.items_picked) as total_picked FROM warehouse_shifts ws JOIN employees e ON ws.employee_id = e.employee_id WHERE e.role = 'warehouse_picker' AND EXTRACT(YEAR FROM ws.shift_date) = 2025 GROUP BY ws.warehouse_location ORDER BY total_picked DESC LIMIT 1
+  difficulty: hard
+  min_schema_size: 24
+- id: 104
+  question: For each shift type recorded in the warehouse shifts, what is the average number of hours worked per shift? Round to 2 decimal places. Order alphabetically by shift type.
+  expected_sql:
+  - SELECT shift_type, ROUND(AVG(hours_worked), 2) as avg_hours FROM warehouse_shifts GROUP BY shift_type ORDER BY shift_type
+  difficulty: easy
+  min_schema_size: 24
+- id: 105
+  question: How many distinct warehouse employees reported at least one error on any of their shifts in 2025? Return a single number.
+  expected_sql:
+  - SELECT COUNT(DISTINCT employee_id) as workers_with_errors FROM warehouse_shifts WHERE errors_reported > 0 AND EXTRACT(YEAR FROM shift_date) = 2025
+  difficulty: hard
+  min_schema_size: 24
+- id: 106
+  question: How many critical incidents (severity sev1_critical) occurred in 2025, broken down by affected system? Show the affected system and the incident count, ordered by count descending.
+  expected_sql:
+  - SELECT affected_system, COUNT(*) as incident_count FROM application_incidents WHERE severity = 'sev1_critical' AND EXTRACT(YEAR FROM started_at) = 2025 GROUP BY affected_system ORDER BY incident_count DESC
+  difficulty: hard
+  min_schema_size: 24
+- id: 107
+  question: What is the total estimated revenue impact in CHF of all sev1_critical and sev2_major incidents that affected the cart or payment systems? Round to 2 decimal places. Return 0 if there are no such incidents.
+  expected_sql:
+  - SELECT ROUND(COALESCE(SUM(revenue_impact_chf), 0), 2) as total_revenue_impact FROM application_incidents WHERE severity IN ('sev1_critical','sev2_major') AND affected_system IN ('cart','payment')
+  difficulty: hard
+  min_schema_size: 24
+- id: 108
+  question: How many GDPR erasure requests submitted in 2025 were completed within their 30-day legal deadline? Return a single number.
+  expected_sql:
+  - SELECT COUNT(*) as count FROM data_subject_requests WHERE request_type = 'erasure' AND status = 'completed' AND EXTRACT(YEAR FROM submitted_at) = 2025 AND completed_at IS NOT NULL AND completed_at::DATE <= due_date
+  difficulty: hard
+  min_schema_size: 24
+- id: 109
+  question: Which employee has been assigned the most data subject requests? If there is a tie, pick the one whose full name comes first alphabetically. Return the employee's full name (first + last concatenated with a space) and the total request count.
+  expected_sql:
+  - SELECT e.first_name || ' ' || e.last_name as employee_name, COUNT(*) as request_count FROM data_subject_requests d JOIN employees e ON d.assigned_to = e.employee_id GROUP BY employee_name ORDER BY request_count DESC, employee_name ASC LIMIT 1
+  difficulty: hard
+  min_schema_size: 24
+- id: 110
+  question: For completed marketing campaigns attributed to orders placed in 2025, compute the net profit after deducting both the total advertising spend and the payment processing fees (for captured transactions) from the attributed revenue. Show the campaign name, attributed revenue, total advertising spend, attributed processing fees, and net profit, each rounded to 2 decimal places. Order by net profit descending and limit to the top 5 campaigns.
+  expected_sql:
+  - WITH att AS (SELECT c.campaign_id, c.campaign_name, SUM(o.total_amount * a.attribution_weight) as revenue, SUM(pt.processor_fee * a.attribution_weight) as fees FROM marketing_campaigns c JOIN campaign_attributions a ON c.campaign_id = a.campaign_id JOIN g_orders o ON a.order_id = o.order_id LEFT JOIN payment_transactions pt ON o.order_id = pt.order_id AND pt.transaction_type = 'capture' WHERE c.status = 'completed' AND EXTRACT(YEAR FROM o.order_date) = 2025 GROUP BY c.campaign_id, c.campaign_name), spend AS (SELECT campaign_id, SUM(spend_amount) as total_spend FROM campaign_daily_spend GROUP BY campaign_id) SELECT att.campaign_name, ROUND(att.revenue, 2) as revenue, ROUND(s.total_spend, 2) as spend, ROUND(COALESCE(att.fees, 0), 2) as fees, ROUND(att.revenue - s.total_spend - COALESCE(att.fees, 0), 2) as net_profit FROM att JOIN spend s ON att.campaign_id = s.campaign_id ORDER BY net_profit DESC LIMIT 5
+  difficulty: very_hard
+  min_schema_size: 24
+- id: 111
+  question: How many distinct orders in 2025 were placed on a date that fell within the active window of a sev1_critical incident (between the incident start and resolved date)? Return a single number.
+  expected_sql:
+  - SELECT COUNT(DISTINCT o.order_id) FROM g_orders o JOIN application_incidents i ON o.order_date BETWEEN i.started_at::DATE AND i.resolved_at::DATE WHERE i.severity = 'sev1_critical' AND EXTRACT(YEAR FROM o.order_date) = 2025
+  difficulty: very_hard
+  min_schema_size: 24
+- id: 112
+  question: For each warehouse location in 2025, show the number of shipments dispatched from it and the total hours worked by its warehouse pickers. Show warehouse location, shipment count, and total picker hours rounded to 2 decimal places. Order alphabetically by warehouse location.
+  expected_sql:
+  - WITH ship AS (SELECT origin_warehouse, COUNT(DISTINCT shipment_id) as shipment_count FROM shipments WHERE EXTRACT(YEAR FROM created_at) = 2025 GROUP BY origin_warehouse), hrs AS (SELECT ws.warehouse_location, SUM(ws.hours_worked) as picker_hours FROM warehouse_shifts ws JOIN employees e ON ws.employee_id = e.employee_id WHERE e.role = 'warehouse_picker' AND EXTRACT(YEAR FROM ws.shift_date) = 2025 GROUP BY ws.warehouse_location) SELECT ship.origin_warehouse, ship.shipment_count, ROUND(hrs.picker_hours, 2) as total_picker_hours FROM ship JOIN hrs ON ship.origin_warehouse = hrs.warehouse_location ORDER BY ship.origin_warehouse
+  difficulty: very_hard
+  min_schema_size: 24
+- id: 113
+  question: What is the overall win rate — the percentage of closed_won opportunities out of all opportunities that reached a final state (closed_won or closed_lost)? Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(100.0 * SUM(CASE WHEN stage = 'closed_won' THEN 1 ELSE 0 END) / COUNT(*), 2) as win_rate FROM crm_opportunities WHERE stage IN ('closed_won', 'closed_lost')
+  difficulty: hard
+  min_schema_size: 32
+- id: 114
+  question: Which sales representative closed the most total revenue from won opportunities in 2025? Show the employee's full name (first name and last name concatenated with a space) and total revenue rounded to 2 decimal places.
+  expected_sql:
+  - SELECT e.first_name || ' ' || e.last_name as rep_name, ROUND(SUM(o.amount), 2) as total_revenue FROM crm_opportunities o JOIN employees e ON o.owner_id = e.employee_id WHERE o.stage = 'closed_won' AND EXTRACT(YEAR FROM o.actual_close_date) = 2025 GROUP BY rep_name ORDER BY total_revenue DESC LIMIT 1
+  - SELECT e.first_name || ' ' || e.last_name as rep_name, ROUND(SUM(o.amount), 2) as total_revenue FROM crm_opportunities o JOIN employees e ON o.owner_id = e.employee_id WHERE o.stage = 'closed_won' AND o.fiscal_year = '2025' GROUP BY rep_name ORDER BY total_revenue DESC LIMIT 1
+  difficulty: hard
+  min_schema_size: 32
+- id: 115
+  question: What is the average number of sales activities (calls, emails, meetings, demos) logged per won opportunity? Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(COUNT(a.activity_id) * 1.0 / COUNT(DISTINCT o.opportunity_id), 2) as avg_activities FROM crm_opportunities o LEFT JOIN crm_activities a ON o.opportunity_id = a.related_to_id AND a.related_to_type = 'opportunity' WHERE o.stage = 'closed_won'
+  difficulty: hard
+  min_schema_size: 32
+- id: 116
+  question: For each lead source, how many CRM leads were converted to customers in 2025? Show the lead source and the number of conversions, ordered by count descending.
+  expected_sql:
+  - SELECT lead_source, COUNT(*) as converted_count FROM crm_leads WHERE status = 'converted' AND EXTRACT(YEAR FROM converted_date) = 2025 GROUP BY lead_source ORDER BY converted_count DESC
+  difficulty: hard
+  min_schema_size: 32
+- id: 117
+  question: What is the average pipeline velocity in days (from opportunity creation to close) for won deals, broken down by deal type? Round to 2 decimal places. Order by velocity ascending.
+  expected_sql:
+  - SELECT deal_type, ROUND(AVG(actual_close_date::DATE - created_date::DATE), 2) as avg_days_to_close FROM crm_opportunities WHERE stage = 'closed_won' AND actual_close_date IS NOT NULL GROUP BY deal_type ORDER BY avg_days_to_close ASC
+  difficulty: very_hard
+  min_schema_size: 32
+- id: 118
+  question: What is the quote acceptance rate — the percentage of quotes that were sent to customers and subsequently accepted? Exclude draft quotes that were never sent. Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(100.0 * SUM(CASE WHEN status = 'accepted' THEN 1 ELSE 0 END) / COUNT(*), 2) as acceptance_rate FROM crm_quotes WHERE status IN ('sent', 'accepted', 'rejected', 'expired')
+  difficulty: hard
+  min_schema_size: 32
+- id: 119
+  question: For customers who were originally acquired through CRM leads that converted in 2025, what is their total gross order revenue from non-cancelled orders? Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(SUM(o.total_amount), 2) as total_revenue FROM g_orders o JOIN crm_leads l ON o.customer_id = l.converted_to_customer_id WHERE l.status = 'converted' AND EXTRACT(YEAR FROM l.converted_date) = 2025 AND o.is_cancelled = FALSE
+  - SELECT ROUND(SUM(o.total_amount), 2) as total_revenue FROM g_orders o JOIN crm_leads l ON o.customer_id = l.converted_to_customer_id WHERE l.status = 'converted' AND EXTRACT(YEAR FROM l.converted_date) = 2025 AND o.is_cancelled = FALSE
+  difficulty: very_hard
+  min_schema_size: 32
+- id: 120
+  question: Which sales representative has the highest total contract value from signed contracts (any contract that has been signed, regardless of whether it is currently active, expired, or renewed)? Show the rep's full name (first name and last name concatenated with a space), total contract value rounded to 2 decimal places, and number of contracts signed.
+  expected_sql:
+  - SELECT e.first_name || ' ' || e.last_name as rep_name, ROUND(SUM(c.value_total), 2) as total_contract_value, COUNT(*) as contracts_signed FROM crm_contracts c JOIN employees e ON c.signed_by_employee_id = e.employee_id WHERE c.status != 'draft' GROUP BY rep_name ORDER BY total_contract_value DESC LIMIT 1
+  difficulty: very_hard
+  min_schema_size: 32
+- id: 121
+  question: What is the average number of days opportunities spend in the negotiation stage before moving to the next stage? Use the pipeline history stage transition records. Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(AVG(days_in_previous_stage), 2) as avg_days_in_negotiation FROM crm_pipeline_history WHERE from_stage = 'negotiation'
+  difficulty: hard
+  min_schema_size: 32
+- id: 122
+  question: For each marketing channel (utm_source from campaign attributions), how many CRM opportunities were created from leads that originally came through that channel? Show channel and opportunity count, ordered by count descending.
+  expected_sql:
+  - SELECT a.utm_source as channel, COUNT(DISTINCT o.opportunity_id) as opportunity_count FROM campaign_attributions a JOIN crm_leads l ON a.utm_source = l.utm_source AND l.status = 'converted' JOIN crm_opportunities o ON l.converted_opportunity_id = o.opportunity_id WHERE a.order_id IS NOT NULL GROUP BY a.utm_source ORDER BY opportunity_count DESC
+  difficulty: very_hard
+  min_schema_size: 32
+- id: 123
+  question: How many active loyalty program members are there for each tier (bronze, silver, gold, platinum)? Show tier and member count, ordered by count descending.
+  expected_sql:
+  - SELECT tier, COUNT(*) as member_count FROM loyalty_members WHERE status = 'active' GROUP BY tier ORDER BY member_count DESC
+  difficulty: hard
+  min_schema_size: 32
+- id: 124
+  question: What is the total number of loyalty points earned from purchases in 2025? Return a single number.
+  expected_sql:
+  - SELECT SUM(points_amount) as total_earned FROM loyalty_transactions WHERE transaction_type = 'earn' AND EXTRACT(YEAR FROM transaction_date) = 2025
+  difficulty: hard
+  min_schema_size: 32
+- id: 125
+  question: What is the average order value for each loyalty tier? Only consider non-cancelled orders from loyalty program members. Round to 2 decimal places. Order alphabetically by tier.
+  expected_sql:
+  - SELECT lm.tier, ROUND(AVG(o.total_amount), 2) as avg_order_value FROM loyalty_members lm JOIN g_orders o ON lm.customer_id = o.customer_id WHERE o.is_cancelled = FALSE GROUP BY lm.tier ORDER BY lm.tier
+  difficulty: hard
+  min_schema_size: 32
+- id: 126
+  question: How many loyalty points were redeemed in total in 2025, and what is their monetary value in CHF? Show total points redeemed (as a positive number) and total CHF value rounded to 2 decimal places.
+  expected_sql:
+  - SELECT SUM(ABS(points_amount)) as total_redeemed, ROUND(SUM(monetary_value), 2) as total_chf FROM loyalty_transactions WHERE transaction_type = 'redeem' AND EXTRACT(YEAR FROM transaction_date) = 2025
+  difficulty: hard
+  min_schema_size: 32
+- id: 127
+  question: For each loyalty tier, what percentage of non-cancelled orders contained at least one return? Round to 2 decimal places. Order alphabetically by tier.
+  expected_sql:
+  - SELECT lm.tier, ROUND(100.0 * SUM(CASE WHEN o.has_return = TRUE THEN 1 ELSE 0 END) / COUNT(*), 2) as return_rate_pct FROM loyalty_members lm JOIN g_orders o ON lm.customer_id = o.customer_id WHERE o.is_cancelled = FALSE GROUP BY lm.tier ORDER BY lm.tier
+  difficulty: very_hard
+  min_schema_size: 32
+- id: 128
+  question: What is the average number of days between a customer enrolling in the loyalty program and placing their next non-cancelled order? Only include customers who placed at least one order after enrollment. Round to 2 decimal places.
+  expected_sql:
+  - WITH next_order AS (SELECT lm.member_id, lm.customer_id, lm.enrollment_date, MIN(o.order_date) as first_order_after FROM loyalty_members lm JOIN g_orders o ON lm.customer_id = o.customer_id WHERE o.order_date > lm.enrollment_date AND o.is_cancelled = FALSE GROUP BY lm.member_id, lm.customer_id, lm.enrollment_date) SELECT ROUND(AVG(first_order_after::DATE - enrollment_date::DATE), 2) as avg_days FROM next_order
+  difficulty: very_hard
+  min_schema_size: 32
+- id: 129
+  question: Look at all products that loyalty members have ordered (from their order history). For those specific products, what is the overall average review rating, broken down by the buyer's loyalty tier? Round to 2 decimal places. Show the tier with the highest average rating.
+  expected_sql:
+  - WITH tier_groups AS (SELECT DISTINCT lm.tier, p.group_id FROM loyalty_members lm JOIN g_order_items oi ON lm.customer_id = oi.customer_id JOIN g_products p ON oi.product_sku = p.sku WHERE oi.item_type = 'product'), tier_avg AS (SELECT tg.tier, AVG(r.rating) as raw_avg FROM tier_groups tg JOIN product_reviews r ON tg.group_id = r.group_id GROUP BY tg.tier) SELECT tier, ROUND(raw_avg, 2) as avg_rating FROM tier_avg ORDER BY raw_avg DESC LIMIT 1
+  difficulty: hard
+  min_schema_size: 32
+- id: 130
+  question: For customers who were acquired through CRM leads and are gold or platinum loyalty members, what is their total gross order revenue from non-cancelled orders? Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(SUM(o.total_amount), 2) as total_revenue FROM g_orders o JOIN loyalty_members lm ON o.customer_id = lm.customer_id JOIN crm_leads cl ON o.customer_id = cl.converted_to_customer_id WHERE lm.tier IN ('gold', 'platinum') AND cl.status = 'converted' AND o.is_cancelled = FALSE
+  - WITH crm_customers AS (SELECT DISTINCT converted_to_customer_id as customer_id FROM crm_leads WHERE converted_to_customer_id IS NOT NULL) SELECT ROUND(SUM(o.total_amount), 2) as total_revenue FROM g_orders o JOIN crm_customers cc ON o.customer_id = cc.customer_id JOIN loyalty_members lm ON o.customer_id = lm.customer_id WHERE lm.tier IN ('gold', 'platinum') AND o.is_cancelled = FALSE
+  difficulty: very_hard
+  min_schema_size: 32
+- id: 131
+  question: What percentage of loyalty members have redeemed points at least once? Round to 2 decimal places.
+  expected_sql:
+  - SELECT ROUND(100.0 * COUNT(DISTINCT CASE WHEN t.transaction_type = 'redeem' THEN t.member_id END) / COUNT(DISTINCT lm.member_id), 2) as redemption_pct FROM loyalty_members lm LEFT JOIN loyalty_transactions t ON lm.member_id = t.member_id
+  - SELECT ROUND(100.0 * SUM(CASE WHEN lifetime_points_redeemed > 0 THEN 1 ELSE 0 END) / COUNT(*), 2) as redemption_pct FROM loyalty_members
+  difficulty: hard
+  min_schema_size: 32
+- id: 132
+  question: For each marketing campaign channel (utm_source from campaign attributions that resulted in an order), what is the average loyalty tier of the customers who placed those orders? Map tiers to numeric values (bronze=1, silver=2, gold=3, platinum=4) and round the average to 2 decimal places. Order by average tier descending.
+  expected_sql:
+  - SELECT a.utm_source as channel, ROUND(AVG(CASE WHEN lm.tier = 'bronze' THEN 1 WHEN lm.tier = 'silver' THEN 2 WHEN lm.tier = 'gold' THEN 3 WHEN lm.tier = 'platinum' THEN 4 END), 2) as avg_tier_score FROM campaign_attributions a JOIN g_orders o ON a.order_id = o.order_id JOIN loyalty_members lm ON o.customer_id = lm.customer_id WHERE a.order_id IS NOT NULL GROUP BY a.utm_source ORDER BY avg_tier_score DESC
+  - SELECT a.utm_source as channel, ROUND(AVG(CASE WHEN lm.tier = 'bronze' THEN 1 WHEN lm.tier = 'silver' THEN 2 WHEN lm.tier = 'gold' THEN 3 WHEN lm.tier = 'platinum' THEN 4 END), 2) as avg_tier_score FROM campaign_attributions a JOIN g_orders o ON a.order_id = o.order_id JOIN loyalty_members lm ON o.customer_id = lm.customer_id WHERE a.order_id IS NOT NULL AND o.is_cancelled = FALSE GROUP BY a.utm_source ORDER BY avg_tier_score DESC
+  difficulty: very_hard
+  min_schema_size: 32

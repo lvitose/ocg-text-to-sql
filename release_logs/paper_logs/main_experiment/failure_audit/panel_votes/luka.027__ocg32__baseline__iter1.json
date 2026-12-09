@@ -1,0 +1,74 @@
+{
+ "key": "luka.027__ocg32__baseline__iter1",
+ "qid": "luka.027",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra year filter on campaign_attributions.touchpoint_date",
+    "confidence": 0.85,
+    "reason": "The system required the touchpoint itself to fall in 2025, discarding attributed revenue of 2025 orders whose touchpoints occurred in 2024; spend matches exactly and only revenue and ROAS differ (117078.64 -> 112582.91)."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra year filter on campaign_attributions.touchpoint_date\", \"confidence\": 0.85, \"reason\": \"The system required the touchpoint itself to fall in 2025, discarding attributed revenue of 2025 orders whose touchpoints occurred in 2024; spend matches exactly and only revenue and ROAS differ (117078.64 -> 112582.91).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date year = 2025 filter",
+    "confidence": 0.88,
+    "reason": "The system added EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 to the attributed-revenue CTE, discarding 2024 touchpoints that fed 2025 orders, so both revenue figures and both ROAS values fall short of gold while the spend column matches exactly."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra touchpoint_date year = 2025 filter\", \"confidence\": 0.88, \"reason\": \"The system added EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 to the attributed-revenue CTE, discarding 2024 touchpoints that fed 2025 orders, so both revenue figures and both ROAS values fall short of gold while the spend column matches exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 restriction",
+    "confidence": 0.85,
+    "reason": "Spend matches gold exactly for both channels; the baseline additionally required the touchpoint itself to fall in 2025, so 2024 touchpoints that contributed to 2025 orders were dropped and attributed revenue fell (117078.64 -> 112582.91 and 161773.17 -> 160300.22), making both ROAS values wrong."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 restriction\", \"confidence\": 0.85, \"reason\": \"Spend matches gold exactly for both channels; the baseline additionally required the touchpoint itself to fall in 2025, so 2024 touchpoints that contributed to 2025 orders were dropped and attributed revenue fell (117078.64 -> 112582.91 and 161773.17 -> 160300.22), making both ROAS values wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM touchpoint_date) = 2025 filter",
+    "confidence": 0.85,
+    "reason": "Spend matches exactly for both channels; the system added a year filter on campaign_attributions.touchpoint_date, discarding 2024 touchpoints that were attributed to 2025 orders, so attributed revenue and ROAS come out too low."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra EXTRACT(YEAR FROM touchpoint_date) = 2025 filter\", \"confidence\": 0.85, \"reason\": \"Spend matches exactly for both channels; the system added a year filter on campaign_attributions.touchpoint_date, discarding 2024 touchpoints that were attributed to 2025 orders, so attributed revenue and ROAS come out too low.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 filter",
+    "confidence": 0.85,
+    "reason": "Spend matches exactly for both channels; the system additionally required the touchpoint itself to fall in 2025, discarding 2024 touchpoints attributed to 2025 orders and lowering attributed revenue for both channels (112582.91 vs 117078.64 for google_ads)."
+   },
+   "raw": "{\"key\": \"luka.027__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 filter\", \"confidence\": 0.85, \"reason\": \"Spend matches exactly for both channels; the system additionally required the touchpoint itself to fall in 2025, discarding 2024 touchpoints attributed to 2025 orders and lowering attributed revenue for both channels (112582.91 vs 117078.64 for google_ads).\"}",
+   "usage": null
+  }
+ ]
+}

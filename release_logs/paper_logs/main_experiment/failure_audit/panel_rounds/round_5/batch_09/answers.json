@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.013__ocg32__agent__iter2",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "seed return_rate metric card prescribes is_cancelled=FALSE; gold omits it",
+    "confidence": 0.6,
+    "reason": "The only substantive difference is the extra join/filter g_orders.is_cancelled = FALSE (the -qty vs ABS(qty) handling is equivalent), and the question is silent on cancelled orders while the KG metric card for the very metric it names ('return_rate') explicitly prescribes that filter. Following the database's own documented metric definition is a defensible reading, so the gold's omission of it is what makes the pair disagree; the fallback label would be LOGIC_FILTER (extra filter)."
+  },
+  {
+    "key": "filip.014__ocg32__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id to g_products.group_id instead of the sku FK",
+    "confidence": 0.8,
+    "reason": "The question explicitly says each review is about one specific product, so the join key is product_reviews.sku (an FK shown in the seed), but the agent joined on group_id instead. That changes which reviews are counted — the gold's sku join drops reviews whose sku is NULL (the seed flags sku as nullable) while the group_id join keeps them — so every category average differs."
+  },
+  {
+    "key": "filip.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "The system produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'. Every gold column was present in the seed, so this is an upstream runtime/API failure rather than a reasoning error."
+  },
+  {
+    "key": "filip.025__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra total_delivered_pos column plus float32 rendering of identical 2dp values",
+    "confidence": 0.85,
+    "reason": "The same suppliers appear in the same order with the same rates (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are one additional count column and CAST(... AS FLOAT) yielding 32-bit renderings such as 63.08000183105469, and the IS NOT NULL guards are no-ops under status='delivered'. This is a comparison/formatting artefact, not a different answer."
+  },
+  {
+    "key": "luka.002__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order only (DPD/Swiss Post at 3.0, UPS/FedEx at 0.0)",
+    "confidence": 0.85,
+    "reason": "All five carriers and both statistics are identical (MEDIAN equals PERCENTILE_CONT(0.5), and date subtraction equals the JULIAN difference here); only the order within the two ties differs, and the ORDER BY clause matches the gold's exactly with no tie-break specified by the question. The mismatch is an artefact of positional comparison of a nondeterministic tie order."
+  },
+  {
+    "key": "luka.011__ocg32__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "return quantities left negative and ratio denominator = net quantity instead of units sold",
+    "confidence": 0.75,
+    "reason": "Revenue, units sold and distinct customers all match; units_returned came out -31/-26 because the agent summed the stored negative return quantities instead of taking ABS, although the question asked for a count of units returned and 'a positive proportion'. It then divided by SUM(product_quantity) (sold minus returned, the net quantity) rather than by units sold, so the rate is wrong in both sign and magnitude (-0.1703 vs 0.1455)."
+  },
+  {
+    "key": "luka.013__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs (rate before count); all values identical",
+    "confidence": 0.95,
+    "reason": "The system returned exactly the gold's three values (219 POs, 0.5479 on-time rate, 11.0 median lead time) with identical filters and arithmetic, but emitted the rate before the count while the question listed the count first. The comparator's positional column matching is what scored it 1/3."
+  },
+  {
+    "key": "luka.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.95,
+    "reason": "No SQL was produced and no tool call was made, so the comparator reported 'Empty or invalid SQL'. suppliers.country/supplier_id were absent from the seed, but the agent never issued a single tool call, so the failure is an upstream runtime failure, not a retrieval miss."
+  },
+  {
+    "key": "marko.008__ocg32__agent__iter2",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold averages shipping days per line item (fan-out); system averages per distinct purchase order",
+    "confidence": 0.6,
+    "reason": "The only difference is the averaging grain: the gold joins supplier_purchase_order_items and g_products without deduplicating, so a PO with several line items of a brand is counted once per line, whereas the agent's SELECT DISTINCT ... purchase_order_id averages one value per PO. The question says the average is taken across the supplier's delivered purchase orders that contain at least one product of the brand, so the agent's per-PO grain is the faithful reading and the gold's fan-out is the debatable part."
+  },
+  {
+    "key": "marko.011__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order between hr and marketing, both with change = +1",
+    "confidence": 0.75,
+    "reason": "Headcounts, changes, growth rates and projections agree for every shown department (6/8 positions match); the two mismatched positions are hr and marketing, which tie at change = +1 while the question prescribes no tie-break beyond ordering by change descending. The FULL OUTER JOIN formulation is otherwise equivalent to the gold's conditional aggregation."
+  },
+  {
+    "key": "marko.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "The system emitted no SQL and made no tool calls, giving the comparator 'Empty or invalid SQL'. All gold columns were present in the seed, so this is an upstream runtime failure rather than a reasoning or retrieval problem."
+  },
+  {
+    "key": "marko.030__ocg32__agent__iter2",
+    "category": "WRONG_COLUMN",
+    "subtype": "filtered crm_opportunities.fiscal_year = 2025 instead of the year of actual_close_date",
+    "confidence": 0.75,
+    "reason": "The question asks for opportunities closed in 2025, and the agent had actual_close_date in hand (it used it for velocity and had called get_column_details on it), but anchored the year filter on fiscal_year, which the seed describes as the fiscal year of the EXPECTED close date. The wrong column changes which opportunities qualify, so counts and medians shift for most industries (e.g. Financial Services 16/49.0 vs 19/81.0)."
+  },
+  {
+    "key": "ratko.020__ocg32__agent__iter2",
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "aggregated per campaign_id and never rolled up to channel",
+    "confidence": 0.9,
+    "reason": "Both CTEs group by campaign_id and the final SELECT projects mc.channel without any GROUP BY, so the result is one row per campaign (36 rows) instead of one row per channel (8). The per-channel revenue is therefore split across duplicate channel rows; the attribution arithmetic itself is right, as shown by 'affiliate' and 'display' matching."
+  },
+  {
+    "key": "ratko.021__ocg32__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: LEFT JOIN campaign_attributions without DISTINCT order_id",
+    "confidence": 0.7,
+    "reason": "The gold deduplicates attributions to one row per order, while the agent joined the raw campaign_attributions table, so an order with several touchpoints is repeated and the AVG over attributed rows becomes touchpoint-weighted (593.51 vs 586.79). The COUNT(DISTINCT ...) calls shielded the two counts, which is why only the attributed average is wrong."
+  },
+  {
+    "key": "filip.001__ocg32__agent__iter3",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.95,
+    "reason": "No SQL was produced and no tool call was made, so the comparator reported 'Empty or invalid SQL'. Three g_order_items columns were missing from the seed, but with zero tool calls the run never reached a retrieval decision, so the empty output is an upstream runtime failure."
+  }
+]

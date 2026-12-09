@@ -1,0 +1,74 @@
+{
+ "key": "filip.016__ocg32__agent__iter3",
+ "qid": "filip.016",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN to per-campaign CHF spend dropped attributed revenue",
+    "confidence": 0.78,
+    "reason": "By aggregating per campaign and INNER JOINing to the Q4 CHF-spend CTE, the system discarded last-touch revenue from channel campaigns that had no CHF spend record, shrinking the google_ads numerator (ROAS 0.08 vs gold 0.11); the seed's ROAS metric note ('computed per-campaign then aggregated', 'match windows to the same campaign_id') likely pushed it to that grain, but the question asks for channel-level ROAS."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"INNER JOIN to per-campaign CHF spend dropped attributed revenue\", \"confidence\": 0.78, \"reason\": \"By aggregating per campaign and INNER JOINing to the Q4 CHF-spend CTE, the system discarded last-touch revenue from channel campaigns that had no CHF spend record, shrinking the google_ads numerator (ROAS 0.08 vs gold 0.11); the seed's ROAS metric note ('computed per-campaign then aggregated', 'match windows to the same campaign_id') likely pushed it to that grain, but the question asks for channel-level ROAS.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-grain INNER JOIN to CHF spend dropped attributed revenue",
+    "confidence": 0.7,
+    "reason": "By INNER JOINing per-campaign revenue to per-campaign CHF spend the system discarded revenue from campaigns in a channel that had no CHF spend record, lowering google_ads ROAS to 0.08 vs the gold's channel-level 0.11 (the agent appears to have followed the seed metric note to match attribution and spend per campaign_id)."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"campaign-grain INNER JOIN to CHF spend dropped attributed revenue\", \"confidence\": 0.7, \"reason\": \"By INNER JOINing per-campaign revenue to per-campaign CHF spend the system discarded revenue from campaigns in a channel that had no CHF spend record, lowering google_ads ROAS to 0.08 vs the gold's channel-level 0.11 (the agent appears to have followed the seed metric note to match attribution and spend per campaign_id).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN on CHF spend at campaign grain drops attributed revenue",
+    "confidence": 0.7,
+    "reason": "Gold aggregates revenue and CHF spend to channel grain separately and then joins; the system joined per campaign_id with an INNER JOIN to the CHF-spend CTE, so revenue from campaigns with Q4 attribution but no Q4 CHF spend row was discarded. Spend-driven channels are unchanged and only google_ads drops (0.08 vs 0.11), i.e. a smaller numerator over the same denominator."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"INNER JOIN on CHF spend at campaign grain drops attributed revenue\", \"confidence\": 0.7, \"reason\": \"Gold aggregates revenue and CHF spend to channel grain separately and then joins; the system joined per campaign_id with an INNER JOIN to the CHF-spend CTE, so revenue from campaigns with Q4 attribution but no Q4 CHF spend row was discarded. Spend-driven channels are unchanged and only google_ads drops (0.08 vs 0.11), i.e. a smaller numerator over the same denominator.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-grain INNER JOIN to CHF spend drops channel revenue",
+    "confidence": 0.62,
+    "reason": "Gold aggregates attributed revenue over all campaigns of a channel and only then joins channel-level CHF spend, but the system inner-joined revenue to spend at campaign grain, discarding revenue from channel campaigns without Q4 CHF spend and lowering google_ads ROAS to 0.08 vs 0.11. The question restricts only which channels appear, not which campaigns contribute revenue."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"campaign-grain INNER JOIN to CHF spend drops channel revenue\", \"confidence\": 0.62, \"reason\": \"Gold aggregates attributed revenue over all campaigns of a channel and only then joins channel-level CHF spend, but the system inner-joined revenue to spend at campaign grain, discarding revenue from channel campaigns without Q4 CHF spend and lowering google_ads ROAS to 0.08 vs 0.11. The question restricts only which channels appear, not which campaigns contribute revenue.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-grain INNER JOIN drops revenue of campaigns without CHF spend",
+    "confidence": 0.68,
+    "reason": "The system aggregated revenue and CHF spend per campaign and INNER JOINed them before rolling up to channel, so attributed revenue from campaigns in a channel that had no CHF spend record in Q4 is lost, lowering google_ads ROAS to 0.08 vs gold's 0.11. Gold aggregates both sides to channel grain independently and joins on channel."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"campaign-grain INNER JOIN drops revenue of campaigns without CHF spend\", \"confidence\": 0.68, \"reason\": \"The system aggregated revenue and CHF spend per campaign and INNER JOINed them before rolling up to channel, so attributed revenue from campaigns in a channel that had no CHF spend record in Q4 is lost, lowering google_ads ROAS to 0.08 vs gold's 0.11. Gold aggregates both sides to channel grain independently and joins on channel.\"}",
+   "usage": null
+  }
+ ]
+}

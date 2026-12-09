@@ -1,0 +1,9 @@
+streamlit>=1.32
+duckdb>=0.10
+pandas>=2.0
+pyyaml>=6.0
+sqlglot>=22.0
+
+# For data bootstrap (setup.sh runs generate.py from parent if CSVs missing)
+faker>=20.0
+numpy>=1.24

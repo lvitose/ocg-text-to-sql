@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg24__baseline__iter3",
+ "qid": "filip.001",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "invented per-SKU x items_count revenue proration",
+    "confidence": 0.75,
+    "reason": "Instead of summing the delivered orders' line-item revenue_net, the system apportioned each order's revenue as total_revenue_net * shipment items_count / distinct SKUs, which inflates Zurich (730574 vs 684805) and deflates Basel (178629 vs 190707); the extra item_type = 'product' filter could only lower revenue, so the proration formula is the dominant error."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"invented per-SKU x items_count revenue proration\", \"confidence\": 0.75, \"reason\": \"Instead of summing the delivered orders' line-item revenue_net, the system apportioned each order's revenue as total_revenue_net * shipment items_count / distinct SKUs, which inflates Zurich (730574 vs 684805) and deflates Basel (178629 vs 190707); the extra item_type = 'product' filter could only lower revenue, so the proration formula is the dominant error.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "invented pro-rata revenue allocation by items_count / distinct SKUs",
+    "confidence": 0.7,
+    "reason": "Instead of summing revenue_net over the line items of orders with 2025 delivered shipments, the system scales each order's revenue by shipment items_count divided by the order's distinct SKU count, an allocation formula that has no basis in the question and skews every warehouse (WH-ZURICH 730573.94 vs 684805.22). The shift columns are correct apart from cosmetic float32 noise."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"invented pro-rata revenue allocation by items_count / distinct SKUs\", \"confidence\": 0.7, \"reason\": \"Instead of summing revenue_net over the line items of orders with 2025 delivered shipments, the system scales each order's revenue by shipment items_count divided by the order's distinct SKU count, an allocation formula that has no basis in the question and skews every warehouse (WH-ZURICH 730573.94 vs 684805.22). The shift columns are correct apart from cosmetic float32 noise.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "invented pro-rata revenue allocation by shipment items_count / distinct SKUs",
+    "confidence": 0.8,
+    "reason": "Rather than summing revenue_net over the shipment-order-item join, the system apportioned each order's revenue as total_revenue * shipment.items_count / distinct_skus_in_order, an allocation formula nothing in the question asks for; the mixed direction of the error (Zurich up 684k->730k, Basel down 190k->178k) shows the redistribution, not the extra item_type filter, is the cause."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"invented pro-rata revenue allocation by shipment items_count / distinct SKUs\", \"confidence\": 0.8, \"reason\": \"Rather than summing revenue_net over the shipment-order-item join, the system apportioned each order's revenue as total_revenue * shipment.items_count / distinct_skus_in_order, an allocation formula nothing in the question asks for; the mixed direction of the error (Zurich up 684k->730k, Basel down 190k->178k) shows the redistribution, not the extra item_type filter, is the cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "invented pro-rata revenue allocation instead of summing line-item revenue_net",
+    "confidence": 0.55,
+    "reason": "The shift columns match the gold exactly (only float32 display noise), so the failure is entirely in revenue: instead of summing revenue_net over delivered shipments' line items, the system pre-aggregated to order grain and scaled by shipment items_count / distinct product SKUs, a fabricated ratio that inflates whenever quantity > 1 (WH-ZURICH 730574 vs 684805) and deflates elsewhere (WH-BASEL 178629 vs 190707). LOGIC_AGGREGATION is a defensible alternative, since the order-grain pre-aggregation is the first structural deviation."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"invented pro-rata revenue allocation instead of summing line-item revenue_net\", \"confidence\": 0.55, \"reason\": \"The shift columns match the gold exactly (only float32 display noise), so the failure is entirely in revenue: instead of summing revenue_net over delivered shipments' line items, the system pre-aggregated to order grain and scaled by shipment items_count / distinct product SKUs, a fabricated ratio that inflates whenever quantity > 1 (WH-ZURICH 730574 vs 684805) and deflates elsewhere (WH-BASEL 178629 vs 190707). LOGIC_AGGREGATION is a defensible alternative, since the order-grain pre-aggregation is the first structural deviation.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "invented pro-rata revenue allocation (items_count / distinct SKUs)",
+    "confidence": 0.6,
+    "reason": "Rather than summing revenue_net over the delivered shipments' line items, the system pre-aggregated revenue per order and re-expanded it by shipment items_count divided by distinct SKUs, a factor that can exceed 1, which is why ZURICH inflates (730574 vs 684805) while BASEL deflates (178629 vs 190707); shift counts and workers are correct. LOGIC_AGGREGATION is the alternative reading of the same order-grain pre-aggregation."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"invented pro-rata revenue allocation (items_count / distinct SKUs)\", \"confidence\": 0.6, \"reason\": \"Rather than summing revenue_net over the delivered shipments' line items, the system pre-aggregated revenue per order and re-expanded it by shipment items_count divided by distinct SKUs, a factor that can exceed 1, which is why ZURICH inflates (730574 vs 684805) while BASEL deflates (178629 vs 190707); shift counts and workers are correct. LOGIC_AGGREGATION is the alternative reading of the same order-grain pre-aggregation.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg24__agent__iter3",
+ "qid": "luka.013",
+ "tier": 24,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order only; all three values identical",
+    "confidence": 0.85,
+    "reason": "The system returns 0.5479, 219 and 11.0 exactly as the gold does, merely placing the rate before the count; the question does not pin a column order and in fact names the rate first, so the positional comparator is what fails. The median computed via MEDIAN over DATE_DIFF days agrees with the gold's PERCENTILE_CONT."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order only; all three values identical\", \"confidence\": 0.85, \"reason\": \"The system returns 0.5479, 219 and 11.0 exactly as the gold does, merely placing the rate before the count; the question does not pin a column order and in fact names the rate first, so the positional comparator is what fails. The median computed via MEDIAN over DATE_DIFF days agrees with the gold's PERCENTILE_CONT.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs; values identical",
+    "confidence": 0.9,
+    "reason": "All three values (219 orders, 0.5479 on-time rate, 11.0 median lead time) equal gold exactly; the system merely emitted them in the order the question narrates (rate, count, median) rather than gold's (count, rate, median), and the question did not pin a column order, so the mismatch is a positional-comparison artefact."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs; values identical\", \"confidence\": 0.9, \"reason\": \"All three values (219 orders, 0.5479 on-time rate, 11.0 median lead time) equal gold exactly; the system merely emitted them in the order the question narrates (rate, count, median) rather than gold's (count, rate, median), and the question did not pin a column order, so the mismatch is a positional-comparison artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs (rate before count); all three values identical",
+    "confidence": 0.85,
+    "reason": "The query returns exactly the gold's three values (219, 0.5479, 11.0) but emits the on-time rate before the count, which is the order the question's own wording suggests and which the question never pins. Positional comparison scored 1/3 purely on that column ordering."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs (rate before count); all three values identical\", \"confidence\": 0.85, \"reason\": \"The query returns exactly the gold's three values (219, 0.5479, 11.0) but emits the on-time rate before the count, which is the order the question's own wording suggests and which the question never pins. Positional comparison scored 1/3 purely on that column ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs (rate, count, median vs count, rate, median)",
+    "confidence": 0.85,
+    "reason": "All three values are exactly right (219, 0.5479, 11.0); the system emitted the rate before the count, which is in fact the order the question's wording suggests and which the question never pins, so the 1/3 verdict is purely a positional comparison artefact."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs (rate, count, median vs count, rate, median)\", \"confidence\": 0.85, \"reason\": \"All three values are exactly right (219, 0.5479, 11.0); the system emitted the rate before the count, which is in fact the order the question's wording suggests and which the question never pins, so the 1/3 verdict is purely a positional comparison artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs; all three values identical",
+    "confidence": 0.85,
+    "reason": "The system returned 0.5479, 219 and 11.0 \u2014 exactly gold's values \u2014 but ordered the columns rate/count/median, which is the order the question itself uses (the question does not pin a column order), while gold puts the count first; the positional comparator therefore scored 1/3 on an otherwise correct answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs; all three values identical\", \"confidence\": 0.85, \"reason\": \"The system returned 0.5479, 219 and 11.0 \\u2014 exactly gold's values \\u2014 but ordered the columns rate/count/median, which is the order the question itself uses (the question does not pin a column order), while gold puts the count first; the positional comparator therefore scored 1/3 on an otherwise correct answer.\"}",
+   "usage": null
+  }
+ ]
+}

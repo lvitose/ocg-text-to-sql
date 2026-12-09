@@ -1,0 +1,74 @@
+{
+ "key": "filip.016__ocg32__baseline__iter3",
+ "qid": "filip.016",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date restriction on attribution rows",
+    "confidence": 0.6,
+    "reason": "The revenue CTE adds ca.touchpoint_date BETWEEN 2025-10-01 AND 2025-12-31, a predicate the question never asks for, which drops last-touch credit for orders placed in Q4 whose touchpoint fell earlier and lowers google_ads ROAS from 0.11 to 0.08. A secondary error compounds it (the campaign-level INNER JOIN to CHF spend also narrows revenue to campaigns that had CHF spend), but the extra touchpoint filter is first in the chain."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra touchpoint_date restriction on attribution rows\", \"confidence\": 0.6, \"reason\": \"The revenue CTE adds ca.touchpoint_date BETWEEN 2025-10-01 AND 2025-12-31, a predicate the question never asks for, which drops last-touch credit for orders placed in Q4 whose touchpoint fell earlier and lowers google_ads ROAS from 0.11 to 0.08. A secondary error compounds it (the campaign-level INNER JOIN to CHF spend also narrows revenue to campaigns that had CHF spend), but the extra touchpoint filter is first in the chain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date window on attributions",
+    "confidence": 0.6,
+    "reason": "The revenue CTE adds an unrequested ca.touchpoint_date BETWEEN Q4 restriction (and further limits revenue to campaigns with CHF spend via an INNER JOIN), so google_ads attributed revenue is under-counted and ROAS drops from 0.11 to 0.08. Spend matches gold, so the numerator filter is the error."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra touchpoint_date window on attributions\", \"confidence\": 0.6, \"reason\": \"The revenue CTE adds an unrequested ca.touchpoint_date BETWEEN Q4 restriction (and further limits revenue to campaigns with CHF spend via an INNER JOIN), so google_ads attributed revenue is under-counted and ROAS drops from 0.11 to 0.08. Spend matches gold, so the numerator filter is the error.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date window on attributions",
+    "confidence": 0.55,
+    "reason": "The system added an extra predicate ca.touchpoint_date BETWEEN 2025-10-01 AND 2025-12-31 that the question never asks for (it only scopes orders placed in Q4), shrinking the last-touch revenue numerator and dropping google_ads ROAS from 0.11 to 0.08. Compounding it, the CHF-spend requirement was applied per campaign via an INNER JOIN so revenue from channel campaigns without CHF spend is also lost, whereas the gold applies it at channel grain."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra touchpoint_date window on attributions\", \"confidence\": 0.55, \"reason\": \"The system added an extra predicate ca.touchpoint_date BETWEEN 2025-10-01 AND 2025-12-31 that the question never asks for (it only scopes orders placed in Q4), shrinking the last-touch revenue numerator and dropping google_ads ROAS from 0.11 to 0.08. Compounding it, the CHF-spend requirement was applied per campaign via an INNER JOIN so revenue from channel campaigns without CHF spend is also lost, whereas the gold applies it at channel grain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-grain INNER JOIN to CHF-spend CTE drops channel revenue",
+    "confidence": 0.55,
+    "reason": "The system computed revenue and spend per campaign and INNER JOINed marketing_campaigns to the CHF-spend CTE, so revenue of campaigns without Q4 CHF spend is dropped, although the question puts the 'at least one CHF record' condition at channel level; that campaign-specific loss explains why only google_ads fell (0.11 -> 0.08) while the other channels are unchanged. An extra ca.touchpoint_date BETWEEN Q4 restriction is a secondary error but would depress all channels roughly alike."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"campaign-grain INNER JOIN to CHF-spend CTE drops channel revenue\", \"confidence\": 0.55, \"reason\": \"The system computed revenue and spend per campaign and INNER JOINed marketing_campaigns to the CHF-spend CTE, so revenue of campaigns without Q4 CHF spend is dropped, although the question puts the 'at least one CHF record' condition at channel level; that campaign-specific loss explains why only google_ads fell (0.11 -> 0.08) while the other channels are unchanged. An extra ca.touchpoint_date BETWEEN Q4 restriction is a secondary error but would depress all channels roughly alike.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date window on top of the order_date window",
+    "confidence": 0.65,
+    "reason": "The system kept the correct go.order_date Q4 filter but added an unrequested ca.touchpoint_date BETWEEN Q4 predicate (and further restricted revenue to campaigns having CHF spend through the INNER JOIN), under-counting google_ads attributed revenue so ROAS falls from 0.11 to 0.08. Spend and the other two channels match exactly, which isolates the error to those revenue-side filters."
+   },
+   "raw": "{\"key\": \"filip.016__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra touchpoint_date window on top of the order_date window\", \"confidence\": 0.65, \"reason\": \"The system kept the correct go.order_date Q4 filter but added an unrequested ca.touchpoint_date BETWEEN Q4 predicate (and further restricted revenue to campaigns having CHF spend through the INNER JOIN), under-counting google_ads attributed revenue so ROAS falls from 0.11 to 0.08. Spend and the other two channels match exactly, which isolates the error to those revenue-side filters.\"}",
+   "usage": null
+  }
+ ]
+}

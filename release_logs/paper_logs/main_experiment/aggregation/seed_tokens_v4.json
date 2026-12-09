@@ -1,0 +1,65 @@
+{
+ "seed_v3_OCG-14": {
+  "n": 49,
+  "tokens_mean": 2164,
+  "tokens_median": 2222,
+  "tokens_min": 873,
+  "tokens_max": 3362,
+  "chars_mean": 7579,
+  "chars_per_token": 3.5
+ },
+ "seed_v3_OCG-24": {
+  "n": 90,
+  "tokens_mean": 2198,
+  "tokens_median": 2076,
+  "tokens_min": 927,
+  "tokens_max": 4042,
+  "chars_mean": 7997,
+  "chars_per_token": 3.64
+ },
+ "seed_v3_OCG-32": {
+  "n": 120,
+  "tokens_mean": 2470,
+  "tokens_median": 2290,
+  "tokens_min": 1126,
+  "tokens_max": 4640,
+  "chars_mean": 9086,
+  "chars_per_token": 3.68
+ },
+ "prompt_run_20260913_140126_p1a_bfull_ocg32_iter1_baseline_prompt.txt": {
+  "chars": 181418,
+  "tokens": 60743
+ },
+ "prompt_run_20260914_101719_p1a_bfull_ocg14_iter1_baseline_prompt.txt": {
+  "chars": 86213,
+  "tokens": 27139
+ },
+ "prompt_run_20260914_103040_p1a_bfull_ocg24_iter1_baseline_prompt.txt": {
+  "chars": 130459,
+  "tokens": 43563
+ },
+ "seed_v3_OCG-14_all_iters": {
+  "n": 147,
+  "tokens_mean": 2211,
+  "tokens_median": 2267,
+  "tokens_min": 673,
+  "tokens_max": 3805,
+  "chars_mean": 7745
+ },
+ "seed_v3_OCG-24_all_iters": {
+  "n": 270,
+  "tokens_mean": 2213,
+  "tokens_median": 2114,
+  "tokens_min": 812,
+  "tokens_max": 4042,
+  "chars_mean": 8051
+ },
+ "seed_v3_OCG-32_all_iters": {
+  "n": 360,
+  "tokens_mean": 2510,
+  "tokens_median": 2362,
+  "tokens_min": 1126,
+  "tokens_max": 4640,
+  "chars_mean": 9217
+ }
+}

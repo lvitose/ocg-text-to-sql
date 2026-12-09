@@ -1,0 +1,74 @@
+{
+ "key": "filip.004__ocg24__baseline__iter2",
+ "qid": "filip.004",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE and customer_id equality on the acquisition count",
+    "confidence": 0.55,
+    "reason": "Every campaign's newly-acquired customer count comes out lower than gold because the system additionally requires the first order to be non-cancelled and forces ca.customer_id to equal the order's customer_id, neither of which the question asks for; the unrequested FX conversion of spend also perturbs two of the five spend figures."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE and customer_id equality on the acquisition count\", \"confidence\": 0.55, \"reason\": \"Every campaign's newly-acquired customer count comes out lower than gold because the system additionally requires the first order to be non-cancelled and forces ca.customer_id to equal the order's customer_id, neither of which the question asks for; the unrequested FX conversion of spend also perturbs two of the five spend figures.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE (plus customer_id equality) shrinks acquired-customer counts",
+    "confidence": 0.5,
+    "reason": "The system restricts first orders to is_cancelled = FALSE and additionally requires the attribution row's customer_id to equal the order's, so every campaign's newly acquired count falls (6 vs 4, 4 vs 2, 7 vs 5) and the CAC ranking changes; the unrequested FX conversion of spend is a smaller secondary error (1026.49 vs 1055.59)."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE (plus customer_id equality) shrinks acquired-customer counts\", \"confidence\": 0.5, \"reason\": \"The system restricts first orders to is_cancelled = FALSE and additionally requires the attribution row's customer_id to equal the order's, so every campaign's newly acquired count falls (6 vs 4, 4 vs 2, 7 vs 5) and the CAC ranking changes; the unrequested FX conversion of spend is a smaller secondary error (1026.49 vs 1055.59).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled = FALSE on the acquisition count",
+    "confidence": 0.55,
+    "reason": "The system adds is_cancelled = FALSE to the nth_order = 1 orders although this question (unlike filip.005) says only that the first order was placed in 2025, which undercounts acquired customers (4 vs 6, 2 vs 4, 5 vs 7) and inflates every CAC. The extra ca.customer_id = o.customer_id join predicate is a no-op (filip.005 shows the two ids agree), and FX conversion of spend is a smaller secondary error."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled = FALSE on the acquisition count\", \"confidence\": 0.55, \"reason\": \"The system adds is_cancelled = FALSE to the nth_order = 1 orders although this question (unlike filip.005) says only that the first order was placed in 2025, which undercounts acquired customers (4 vs 6, 2 vs 4, 5 vs 7) and inflates every CAC. The extra ca.customer_id = o.customer_id join predicate is a no-op (filip.005 shows the two ids agree), and FX conversion of spend is a smaller secondary error.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled filter on first orders; FX-converted spend",
+    "confidence": 0.5,
+    "reason": "The acquired-customer counts are systematically lower than gold's (6->4, 4->2, 7->5) because the system adds o.is_cancelled = FALSE (and an extra customer_id join key) to the nth_order = 1 selection that gold does not apply, which reorders the five most efficient campaigns; spend is also converted with exchange rates instead of summed at face value (1026.49 vs 1055.59)."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled filter on first orders; FX-converted spend\", \"confidence\": 0.5, \"reason\": \"The acquired-customer counts are systematically lower than gold's (6->4, 4->2, 7->5) because the system adds o.is_cancelled = FALSE (and an extra customer_id join key) to the nth_order = 1 selection that gold does not apply, which reorders the five most efficient campaigns; spend is also converted with exchange rates instead of summed at face value (1026.49 vs 1055.59).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on acquisitions; spend FX-converted",
+    "confidence": 0.55,
+    "reason": "Acquired-customer counts drop against gold (6 to 4, 4 to 2, 7 to 5) because the system excludes cancelled first orders, a restriction the question never states, and spend deviates because it was multiplied by exchange rates rather than summed at face value; both feed the CAC and the top-5 ordering."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE on acquisitions; spend FX-converted\", \"confidence\": 0.55, \"reason\": \"Acquired-customer counts drop against gold (6 to 4, 4 to 2, 7 to 5) because the system excludes cancelled first orders, a restriction the question never states, and spend deviates because it was multiplied by exchange rates rather than summed at face value; both feed the CAC and the top-5 ordering.\"}",
+   "usage": null
+  }
+ ]
+}

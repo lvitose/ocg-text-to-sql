@@ -1,0 +1,74 @@
+{
+ "key": "luka.002__ocg24__baseline__iter1",
+ "qid": "luka.002",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unbroken tie at P90 = 0.0",
+    "confidence": 0.75,
+    "reason": "The system's query is functionally identical to gold (same filter, percentiles, HAVING and ORDER BY) and returns the same five carriers with identical values; FedEx and UPS are tied at P90 = 0.0 and neither gold nor the system specifies a tie-break, so the positional mismatch is an artefact of ordered comparison."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unbroken tie at P90 = 0.0\", \"confidence\": 0.75, \"reason\": \"The system's query is functionally identical to gold (same filter, percentiles, HAVING and ORDER BY) and returns the same five carriers with identical values; FedEx and UPS are tied at P90 = 0.0 and neither gold nor the system specifies a tie-break, so the positional mismatch is an artefact of ordered comparison.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order between FedEx and UPS at p90 = 0.0",
+    "confidence": 0.7,
+    "reason": "Both queries compute identical carriers, medians and P90s with the same HAVING >= 50 and the same ORDER BY p90 DESC, and neither gold nor the system specifies a tie-break; the only difference is the arbitrary order of FedEx and UPS, both at p90 0.0, so the mismatch is an artefact of the positional comparator."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order between FedEx and UPS at p90 = 0.0\", \"confidence\": 0.7, \"reason\": \"Both queries compute identical carriers, medians and P90s with the same HAVING >= 50 and the same ORDER BY p90 DESC, and neither gold nor the system specifies a tie-break; the only difference is the arbitrary order of FedEx and UPS, both at p90 0.0, so the mismatch is an artefact of the positional comparator.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between FedEx and UPS",
+    "confidence": 0.8,
+    "reason": "All five carriers and both percentile values are identical to gold; only FedEx and UPS are swapped, and they tie exactly (p50 -2.0, p90 0.0) with neither the question nor the gold ORDER BY specifying a tie-break. The mismatch is an artefact of positional comparison of a non-deterministic tie, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break between FedEx and UPS\", \"confidence\": 0.8, \"reason\": \"All five carriers and both percentile values are identical to gold; only FedEx and UPS are swapped, and they tie exactly (p50 -2.0, p90 0.0) with neither the question nor the gold ORDER BY specifying a tie-break. The mismatch is an artefact of positional comparison of a non-deterministic tie, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary order among rows tied on p90",
+    "confidence": 0.75,
+    "reason": "All five carriers return identical p50 and p90 values; the only difference is that FedEx and UPS (both p90 = 0.0, p50 = -2.0) come out in the opposite order, and neither the question nor gold specifies a tie-break, so the mismatch is an artefact of positional comparison on an underdetermined ordering."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary order among rows tied on p90\", \"confidence\": 0.75, \"reason\": \"All five carriers return identical p50 and p90 values; the only difference is that FedEx and UPS (both p90 = 0.0, p50 = -2.0) come out in the opposite order, and neither the question nor gold specifies a tie-break, so the mismatch is an artefact of positional comparison on an underdetermined ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between carriers with equal P90",
+    "confidence": 0.6,
+    "reason": "All five carriers and every P50/P90 value are identical to gold; only FedEx and UPS, tied at P90 = 0.0, come out in the opposite order, and neither the question nor the gold ORDER BY defines a tie-break, so the mismatch is an artefact of positional comparison."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break between carriers with equal P90\", \"confidence\": 0.6, \"reason\": \"All five carriers and every P50/P90 value are identical to gold; only FedEx and UPS, tied at P90 = 0.0, come out in the opposite order, and neither the question nor the gold ORDER BY defines a tie-break, so the mismatch is an artefact of positional comparison.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "luka.011__ocg32__agent__iter3",
+ "qid": "luka.011",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literals miscased ('Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech')",
+    "confidence": 0.97,
+    "reason": "The system filtered gp.brand IN ('Digitaledge','Smarttech'), copying the question's casing instead of the stored 'DigitalEdge'/'SmartTech', so the query returned zero rows \u2014 even though the seed's value-match block showed \"DigitalEdge\" -> g_products.brand and the agent never called get_distinct_values on brand."
+   },
+   "raw": "{\"key\": \"luka.011__ocg32__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literals miscased ('Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech')\", \"confidence\": 0.97, \"reason\": \"The system filtered gp.brand IN ('Digitaledge','Smarttech'), copying the question's casing instead of the stored 'DigitalEdge'/'SmartTech', so the query returned zero rows \\u2014 even though the seed's value-match block showed \\\"DigitalEdge\\\" -> g_products.brand and the agent never called get_distinct_values on brand.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing instead of the stored values 'DigitalEdge' and 'SmartTech' (the latter was shown verbatim in the seed's value matches), so the query returned zero rows."
+   },
+   "raw": "{\"key\": \"luka.011__ocg32__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand literal casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing instead of the stored values 'DigitalEdge' and 'SmartTech' (the latter was shown verbatim in the seed's value matches), so the query returned zero rows.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand casing: 'Digitaledge'/'Smarttech' instead of 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The system filtered the correct column g_products.brand but with mis-cased literals, so the query returned zero rows; it never called get_distinct_values on brand to check the stored spelling, and post_check flagged the empty result."
+   },
+   "raw": "{\"key\": \"luka.011__ocg32__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand casing: 'Digitaledge'/'Smarttech' instead of 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The system filtered the correct column g_products.brand but with mis-cased literals, so the query returned zero rows; it never called get_distinct_values on brand to check the stored spelling, and post_check flagged the empty result.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The system filtered the right column (g_products.brand) with the question's casing instead of the stored values, so the predicate matched nothing and the query returned 0 rows; it never called get_distinct_values on brand even after post_check flagged the empty result."
+   },
+   "raw": "{\"key\": \"luka.011__ocg32__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The system filtered the right column (g_products.brand) with the question's casing instead of the stored values, so the predicate matched nothing and the query returned 0 rows; it never called get_distinct_values on brand even after post_check flagged the empty result.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "VALUE_LITERAL",
+    "subtype": "brand casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The system copied the question's sentence-cased brand names into the g_products.brand filter, which matches nothing in the case-sensitive data and returned zero rows, even though the seed's value matches showed 'DigitalEdge'. The rest of the query (joins, return-rate arithmetic, distinct customers) mirrors gold."
+   },
+   "raw": "{\"key\": \"luka.011__ocg32__agent__iter3\", \"category\": \"VALUE_LITERAL\", \"subtype\": \"brand casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'\", \"confidence\": 0.95, \"reason\": \"The system copied the question's sentence-cased brand names into the g_products.brand filter, which matches nothing in the case-sensitive data and returned zero rows, even though the seed's value matches showed 'DigitalEdge'. The rest of the query (joins, return-rate arithmetic, distinct customers) mirrors gold.\"}",
+   "usage": null
+  }
+ ]
+}

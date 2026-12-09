@@ -1,0 +1,66 @@
+{
+  "name": "xval2_openai_1c_agent_it3",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "3193475cf3bfe922dfebf9e63f5a2f2d4740b271",
+  "started": "2026-09-28T12:59:18.200273",
+  "iters": 3,
+  "workers": 4,
+  "family": "openai",
+  "model": "gpt-5-mini",
+  "runs": [
+    {
+      "label": "xval2_openai_p1c_agent_ocg24_sch14_iter1",
+      "status": "skipped-existing",
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260916_174944_xval2_openai_p1c_agent_ocg24_sch14_iter1.json"
+    },
+    {
+      "label": "xval2_openai_p1c_agent_ocg32_sch14_iter1",
+      "status": "skipped-existing",
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260916_180903_xval2_openai_p1c_agent_ocg32_sch14_iter1.json"
+    },
+    {
+      "label": "xval2_openai_p1c_agent_ocg24_sch14_iter2",
+      "part": "1c",
+      "system": "agent",
+      "tier": 24,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260928_131315_xval2_openai_p1c_agent_ocg24_sch14_iter2.json",
+      "finished": "2026-09-28T13:13:22.760994"
+    },
+    {
+      "label": "xval2_openai_p1c_agent_ocg32_sch14_iter2",
+      "part": "1c",
+      "system": "agent",
+      "tier": 32,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260928_132620_xval2_openai_p1c_agent_ocg32_sch14_iter2.json",
+      "finished": "2026-09-28T13:26:26.659541"
+    },
+    {
+      "label": "xval2_openai_p1c_agent_ocg24_sch14_iter3",
+      "part": "1c",
+      "system": "agent",
+      "tier": 24,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260928_133955_xval2_openai_p1c_agent_ocg24_sch14_iter3.json",
+      "finished": "2026-09-28T13:40:02.982908"
+    },
+    {
+      "label": "xval2_openai_p1c_agent_ocg32_sch14_iter3",
+      "part": "1c",
+      "system": "agent",
+      "tier": 32,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260928_135226_xval2_openai_p1c_agent_ocg32_sch14_iter3.json",
+      "finished": "2026-09-28T13:52:32.912564"
+    }
+  ]
+}

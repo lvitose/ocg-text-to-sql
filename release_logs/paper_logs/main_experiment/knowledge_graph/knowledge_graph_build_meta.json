@@ -1,0 +1,50 @@
+{
+  "knowledge_graph_14.json": {
+    "built_at": "2026-09-13T12:26:14",
+    "builder_commit": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+    "schema_size": 14,
+    "sha256": "33b9951b2978b2c485fa07580ae0f11aafa44fc6ed9010e5a830aadabfd7027f",
+    "popular_values_policy": {
+      "all_values_threshold": 50,
+      "categorical_top_n": 5,
+      "display_top_n": 5,
+      "rule": "<= 50 distinct: complete list; id-like / free-text: none; text > 50 distinct: top 5; numeric > 50 distinct: top 5"
+    }
+  },
+  "knowledge_graph_24.json": {
+    "built_at": "2026-09-13T12:26:16",
+    "builder_commit": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+    "schema_size": 24,
+    "sha256": "44280e1b6fa4370b35bf351a5d7b8e8fd44cd73ec0ba2a482262f17ea91fd9a6",
+    "popular_values_policy": {
+      "all_values_threshold": 50,
+      "categorical_top_n": 5,
+      "display_top_n": 5,
+      "rule": "<= 50 distinct: complete list; id-like / free-text: none; text > 50 distinct: top 5; numeric > 50 distinct: top 5"
+    }
+  },
+  "knowledge_graph_32.json": {
+    "built_at": "2026-09-13T12:26:17",
+    "builder_commit": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+    "schema_size": 32,
+    "sha256": "0330333acdf10f53d2b84a83a346fd38190493152eb8fa69d3fe3589e3c993d0",
+    "popular_values_policy": {
+      "all_values_threshold": 50,
+      "categorical_top_n": 5,
+      "display_top_n": 5,
+      "rule": "<= 50 distinct: complete list; id-like / free-text: none; text > 50 distinct: top 5; numeric > 50 distinct: top 5"
+    }
+  },
+  "knowledge_graph.json": {
+    "built_at": "2026-09-13T12:26:19",
+    "builder_commit": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+    "schema_size": null,
+    "sha256": "0330333acdf10f53d2b84a83a346fd38190493152eb8fa69d3fe3589e3c993d0",
+    "popular_values_policy": {
+      "all_values_threshold": 50,
+      "categorical_top_n": 5,
+      "display_top_n": 5,
+      "rule": "<= 50 distinct: complete list; id-like / free-text: none; text > 50 distinct: top 5; numeric > 50 distinct: top 5"
+    }
+  }
+}

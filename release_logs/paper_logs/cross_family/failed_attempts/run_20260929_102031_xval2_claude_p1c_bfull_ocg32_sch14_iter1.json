@@ -1,0 +1,2341 @@
+{
+  "timestamp": "2026-09-29T10:20:31.392733",
+  "label": "xval2_claude_p1c_bfull_ocg32_sch14_iter1",
+  "agent_model": "claude-sonnet-5-5",
+  "baseline_model": "claude-sonnet-5-5",
+  "embedding": "minilm",
+  "seed_version": "v3",
+  "seed_v3_config": {
+    "min_schema_score": 0.45,
+    "popular_values_per_hit": 2,
+    "value_match_min_length": 3,
+    "value_match_alpha_only": true,
+    "exact_cols_hit_only": false,
+    "include_db_overview": true,
+    "cutoff_mode": "fixed",
+    "gap_threshold": 0.15,
+    "gap_min_keep": 3,
+    "gap_max_keep": 25,
+    "exact_cols_section": true
+  },
+  "seed_v4_config": null,
+  "toolset": "v1",
+  "embedding_doc_style": "pipe",
+  "annotations_mode": false,
+  "reranker": true,
+  "reranker_norm": "sigmoid",
+  "decomposer_version": "v1",
+  "value_index_mode": "exact",
+  "schema_size": 32,
+  "system": null,
+  "questions_file": "config/ocg120_benchmark.yaml",
+  "knowledge_graph_path": "/Users/lukavitosevic/ocg-paper-rerun/output/knowledge_graph_32.json",
+  "knowledge_graph_sha256": "0330333acdf10f53d2b84a83a346fd38190493152eb8fa69d3fe3589e3c993d0",
+  "knowledge_graph_build": {
+    "built_at": "2026-09-13T12:26:17",
+    "builder_commit": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+    "schema_size": 32,
+    "sha256": "0330333acdf10f53d2b84a83a346fd38190493152eb8fa69d3fe3589e3c993d0",
+    "popular_values_policy": {
+      "all_values_threshold": 50,
+      "categorical_top_n": 5,
+      "display_top_n": 5,
+      "rule": "<= 50 distinct: complete list; id-like / free-text: none; text > 50 distinct: top 5; numeric > 50 distinct: top 5"
+    }
+  },
+  "baseline_info_level": "full",
+  "baseline_values_cap": 5,
+  "baseline_values_complete_below": 51,
+  "baseline_stats": false,
+  "baseline_prompt_sha256": "9a191b9c132ddbb47c3a8ed30ad615f8d8ee9e66b33745c9a7dee483be451cf9",
+  "baseline_prompt_chars": 181418,
+  "question_count": 49,
+  "modes": [
+    "baseline"
+  ],
+  "summary": {
+    "baseline": {
+      "accuracy": 0.0,
+      "soft_accuracy": 0.0,
+      "passed": 0,
+      "total": 49,
+      "avg_time": 0.0,
+      "avg_tokens": 0
+    }
+  },
+  "results": [
+    {
+      "id": "luka.001",
+      "question": "What are the top 5 brands by net revenue from non-cancelled, non-returned line items in 2025? Round revenue to 2 decimal places. Order from highest to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT p.brand,\n       ROUND(SUM(oi.revenue_net), 2) AS net_revenue_2025\nFROM g_order_items oi\nJOIN g_orders o   ON oi.order_id    = o.order_id\nJOIN g_products p ON oi.product_sku = p.sku\nWHERE EXTRACT(YEAR FROM o.order_date) = 2025\n  AND o.is_cancelled = FALSE\n  AND oi.is_return   = FALSE\n  AND p.brand IS NOT NULL\nGROUP BY p.brand\nORDER BY net_revenue_2025 DESC\nLIMIT 5",
+      "expected_result": {
+        "columns": [
+          "brand",
+          "net_revenue_2025"
+        ],
+        "rows": [
+          [
+            "DigitalEdge",
+            "175153.46"
+          ],
+          [
+            "SmartTech",
+            "110254.86"
+          ],
+          [
+            "InnovateTech",
+            "101851.09"
+          ],
+          [
+            "TechPro",
+            "99904.83"
+          ],
+          [
+            "GadgetHub",
+            "92997.53"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.002",
+      "question": "For each carrier, looking only at shipments that were successfully delivered in 2025, compute the median and P90 delivery delay in days, where delay equals the actual delivery date minus the estimated delivery date. Restrict to carriers with at least 50 such shipments. Order by P90 delay descending. Round both delays to 2 decimals.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT carrier,\n       ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP\n             (ORDER BY JULIAN(actual_delivery_date) - JULIAN(estimated_delivery_date))::DOUBLE, 2)\n         AS p50_delay_days,\n       ROUND(PERCENTILE_CONT(0.9) WITHIN GROUP\n             (ORDER BY JULIAN(actual_delivery_date) - JULIAN(estimated_delivery_date))::DOUBLE, 2)\n         AS p90_delay_days\nFROM shipments\nWHERE shipment_status = 'delivered'\n  AND EXTRACT(YEAR FROM actual_delivery_date) = 2025\nGROUP BY carrier\nHAVING COUNT(*) >= 50\nORDER BY p90_delay_days DESC",
+      "expected_result": {
+        "columns": [
+          "carrier",
+          "p50_delay_days",
+          "p90_delay_days"
+        ],
+        "rows": [
+          [
+            "Swiss Post",
+            "-2.0",
+            "3.0"
+          ],
+          [
+            "DPD",
+            "-2.0",
+            "3.0"
+          ],
+          [
+            "DHL",
+            "-2.0",
+            "2.0"
+          ],
+          [
+            "UPS",
+            "-2.0",
+            "0.0"
+          ],
+          [
+            "FedEx",
+            "-2.0",
+            "0.0"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.003",
+      "question": "For customers whose first non-cancelled order was placed in 2024, what is the 12-month retention rate? Define retention as having at least one additional non-cancelled order within 365 days of the first. Return the cohort size, the number retained, and the retention rate rounded to 4 decimals.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH first_order AS (\n    SELECT customer_id, MIN(order_date) AS first_dt\n    FROM g_orders\n    WHERE customer_id IS NOT NULL AND is_cancelled = FALSE\n    GROUP BY customer_id\n),\ncohort_2024 AS (\n    SELECT * FROM first_order WHERE EXTRACT(YEAR FROM first_dt) = 2024\n),\nretained AS (\n    SELECT c.customer_id\n    FROM cohort_2024 c\n    JOIN g_orders o ON o.customer_id = c.customer_id\n    WHERE o.order_date  > c.first_dt\n      AND o.order_date <= c.first_dt + INTERVAL '365 days'\n      AND o.is_cancelled = FALSE\n    GROUP BY c.customer_id\n)\nSELECT COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL) AS retained,\n       COUNT(*) AS cohort_size,\n       ROUND(COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL)::DOUBLE\n             / NULLIF(COUNT(*), 0), 4) AS retention_rate\nFROM cohort_2024 c\nLEFT JOIN retained r ON r.customer_id = c.customer_id",
+      "expected_result": {
+        "columns": [
+          "retained",
+          "cohort_size",
+          "retention_rate"
+        ],
+        "rows": [
+          [
+            "251",
+            "408",
+            "0.6152"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.004",
+      "question": "For brands with at least 8 SKUs that generated any sales in 2025, what is the net revenue share of each brand's top-selling SKU within the brand? Use net revenue from non-cancelled orders, including returns. Show the 10 brands with the highest concentration. Include the brand, the number of SKUs, the total brand net revenue rounded to 2 decimals, and the top-SKU share rounded to 4 decimals. Order from most concentrated to least.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH sku_rev AS (\n    SELECT p.brand, p.sku, SUM(oi.revenue_net) AS sku_rev\n    FROM g_order_items oi\n    JOIN g_orders   o ON oi.order_id    = o.order_id\n    JOIN g_products p ON oi.product_sku = p.sku\n    WHERE o.is_cancelled = FALSE\n      AND EXTRACT(YEAR FROM o.order_date) = 2025\n      AND p.brand IS NOT NULL\n    GROUP BY p.brand, p.sku\n),\nbrand_total AS (\n    SELECT brand, COUNT(*) AS n_skus, SUM(sku_rev) AS total_rev\n    FROM sku_rev\n    GROUP BY brand\n    HAVING COUNT(*) >= 8\n),\ntop_sku AS (\n    SELECT brand, MAX(sku_rev) AS top_sku_rev FROM sku_rev GROUP BY brand\n)\nSELECT bt.brand, bt.n_skus,\n       ROUND(bt.total_rev::DOUBLE, 2) AS total_revenue,\n       ROUND((ts.top_sku_rev / NULLIF(bt.total_rev, 0))::DOUBLE, 4) AS top_sku_share\nFROM brand_total bt\nJOIN top_sku ts ON ts.brand = bt.brand\nORDER BY top_sku_share DESC\nLIMIT 10",
+      "expected_result": {
+        "columns": [
+          "brand",
+          "n_skus",
+          "total_revenue",
+          "top_sku_share"
+        ],
+        "rows": [
+          [
+            "SportsPro",
+            "8",
+            "8583.79",
+            "0.3102"
+          ],
+          [
+            "InnovateTech",
+            "12",
+            "80526.34",
+            "0.2691"
+          ],
+          [
+            "FashionFirst",
+            "10",
+            "8176.63",
+            "0.2417"
+          ],
+          [
+            "ElectroMax",
+            "12",
+            "48212.93",
+            "0.238"
+          ],
+          [
+            "HomeStyle",
+            "20",
+            "28686.53",
+            "0.2379"
+          ],
+          [
+            "TechPro",
+            "13",
+            "86562.66",
+            "0.2357"
+          ],
+          [
+            "GadgetHub",
+            "10",
+            "69849.93",
+            "0.2279"
+          ],
+          [
+            "FunZone",
+            "16",
+            "6032.7",
+            "0.2215"
+          ],
+          [
+            "CozyHome",
+            "13",
+            "24355.08",
+            "0.2072"
+          ],
+          [
+            "ModernFit",
+            "13",
+            "14495.84",
+            "0.2031"
+          ]
+        ],
+        "total_rows": 10,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.005",
+      "question": "Which product has the highest average review rating, considering only products with at least 5 reviews? Return the product title, brand, the average rating rounded to 4 decimals, the number of reviews, and the number of units of that product (across all its variants) sold during 2025 from non-cancelled orders, excluding returned items. If multiple products tie on average rating, prefer the one with the higher review count.",
+      "difficulty": "hard",
+      "expected_sql": "WITH best_group AS (\n    SELECT group_id,\n           AVG(rating) AS avg_rating,\n           COUNT(*)    AS n_reviews\n    FROM product_reviews\n    GROUP BY group_id\n    HAVING COUNT(*) >= 5\n    ORDER BY avg_rating DESC, n_reviews DESC\n    LIMIT 1\n),\nunits_2025 AS (\n    SELECT p.group_id,\n           SUM(oi.product_quantity) AS units_sold\n    FROM g_order_items oi\n    JOIN g_orders   o ON oi.order_id    = o.order_id\n    JOIN g_products p ON oi.product_sku = p.sku\n    WHERE o.is_cancelled = FALSE\n      AND oi.is_return   = FALSE\n      AND EXTRACT(YEAR FROM o.order_date) = 2025\n    GROUP BY p.group_id\n)\nSELECT ANY_VALUE(p.title) AS title,\n       ANY_VALUE(p.brand) AS brand,\n       ROUND(bg.avg_rating::DOUBLE, 4) AS avg_rating,\n       bg.n_reviews,\n       COALESCE(u.units_sold, 0) AS units_sold_2025\nFROM best_group bg\nJOIN g_products p ON p.group_id = bg.group_id\nLEFT JOIN units_2025 u ON u.group_id = bg.group_id\nGROUP BY bg.group_id, bg.avg_rating, bg.n_reviews, u.units_sold",
+      "expected_result": {
+        "columns": [
+          "title",
+          "brand",
+          "avg_rating",
+          "n_reviews",
+          "units_sold_2025"
+        ],
+        "rows": [
+          [
+            "Essential Tool Sets",
+            "HomeStyle",
+            "4.8",
+            "5",
+            "14.0"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.011",
+      "question": "Compare Digitaledge and Smarttech head-to-head on their 2025 sales. For each of the two brands, return: the total net revenue from non-cancelled orders in 2025; the total number of units sold; the total number of units returned; the share of sold units that were subsequently returned in those same orders (a positive proportion); and the number of distinct customers who placed at least one non-cancelled order containing one of the brand's products in 2025. Round revenue to 2 decimals and the return rate to 4 decimals. Return one row per brand, ordered alphabetically by brand.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH order_lines_2025 AS (\n    SELECT p.brand,\n           oi.product_quantity AS qty,\n           oi.is_return,\n           oi.revenue_net,\n           o.customer_id\n    FROM g_order_items oi\n    JOIN g_orders   o ON oi.order_id    = o.order_id\n    JOIN g_products p ON oi.product_sku = p.sku\n    WHERE p.brand IN ('DigitalEdge', 'SmartTech')\n      AND o.is_cancelled = FALSE\n      AND EXTRACT(YEAR FROM o.order_date) = 2025\n)\nSELECT brand,\n       ROUND(SUM(revenue_net)::DOUBLE, 2) AS net_revenue_2025,\n       SUM(qty)      FILTER (WHERE NOT is_return)         AS units_sold,\n       SUM(ABS(qty)) FILTER (WHERE is_return)             AS units_returned,\n       ROUND(\n           (SUM(ABS(qty)) FILTER (WHERE is_return))::DOUBLE\n           / NULLIF(SUM(qty) FILTER (WHERE NOT is_return), 0),\n           4\n       ) AS return_rate,\n       COUNT(DISTINCT customer_id)\n         FILTER (WHERE customer_id IS NOT NULL) AS n_customers\nFROM order_lines_2025\nGROUP BY brand\nORDER BY brand",
+      "expected_result": {
+        "columns": [
+          "brand",
+          "net_revenue_2025",
+          "units_sold",
+          "units_returned",
+          "return_rate",
+          "n_customers"
+        ],
+        "rows": [
+          [
+            "DigitalEdge",
+            "154532.32",
+            "213.0",
+            "31.0",
+            "0.1455",
+            "99"
+          ],
+          [
+            "SmartTech",
+            "79218.16",
+            "110.0",
+            "26.0",
+            "0.2364",
+            "63"
+          ]
+        ],
+        "total_rows": 2,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.012",
+      "question": "Compare TechSource GmbH, Dragon Electronics Ltd, and SmartParts AG on their 2025 procurement performance. For each of these three suppliers, return the total number of purchase orders placed in 2025, the cancellation rate (cancelled purchase orders divided by all purchase orders), the on-time delivery rate among delivered purchase orders (delivered on or before the expected delivery date, divided by all delivered purchase orders), and the average lead time in days for delivered purchase orders (actual delivery date minus order date). Round all rates to 4 decimals and the average lead time to 2 decimals. Show one row per supplier, ordered alphabetically by supplier name.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH po_2025 AS (\n    SELECT s.supplier_name,\n           po.status,\n           po.order_date,\n           po.expected_delivery_date,\n           po.actual_delivery_date\n    FROM supplier_purchase_orders po\n    JOIN suppliers s ON s.supplier_id = po.supplier_id\n    WHERE s.supplier_name IN ('TechSource GmbH',\n                              'Dragon Electronics Ltd',\n                              'SmartParts AG')\n      AND EXTRACT(YEAR FROM po.order_date) = 2025\n)\nSELECT supplier_name,\n       COUNT(*) AS n_pos,\n       ROUND(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END)::DOUBLE\n             / NULLIF(COUNT(*), 0), 4) AS cancellation_rate,\n       ROUND(SUM(CASE WHEN status = 'delivered'\n                      AND actual_delivery_date <= expected_delivery_date\n                      THEN 1 ELSE 0 END)::DOUBLE\n             / NULLIF(SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END), 0), 4)\n         AS on_time_rate,\n       ROUND(AVG(JULIAN(actual_delivery_date) - JULIAN(order_date))\n               FILTER (WHERE status = 'delivered')::DOUBLE, 2)\n         AS avg_lead_time_days\nFROM po_2025\nGROUP BY supplier_name\nORDER BY supplier_name",
+      "expected_result": {
+        "columns": [
+          "supplier_name",
+          "n_pos",
+          "cancellation_rate",
+          "on_time_rate",
+          "avg_lead_time_days"
+        ],
+        "rows": [
+          [
+            "Dragon Electronics Ltd",
+            "50",
+            "0.02",
+            "0.4615",
+            "40.12"
+          ],
+          [
+            "SmartParts AG",
+            "49",
+            "0.0612",
+            "0.6176",
+            "8.59"
+          ],
+          [
+            "TechSource GmbH",
+            "48",
+            "0.0",
+            "0.5789",
+            "7.42"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.013",
+      "question": "Looking at all delivered purchase orders placed in 2025 from suppliers based in Germany, what was the on-time delivery rate (the share of delivered purchase orders that arrived on or before the expected delivery date)? Also include the total number of such delivered purchase orders and the median lead time in days (actual delivery date minus order date). Round the rate to 4 decimals and the median lead time to 2 decimals.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT COUNT(*) AS n_delivered_pos,\n       ROUND(SUM(CASE WHEN po.actual_delivery_date <= po.expected_delivery_date\n                      THEN 1 ELSE 0 END)::DOUBLE\n             / NULLIF(COUNT(*), 0), 4) AS on_time_rate,\n       ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP\n             (ORDER BY JULIAN(po.actual_delivery_date) - JULIAN(po.order_date))::DOUBLE, 2)\n         AS median_lead_time_days\nFROM supplier_purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE s.country = 'DE'\n  AND po.status = 'delivered'\n  AND EXTRACT(YEAR FROM po.order_date) = 2025",
+      "expected_result": {
+        "columns": [
+          "n_delivered_pos",
+          "on_time_rate",
+          "median_lead_time_days"
+        ],
+        "rows": [
+          [
+            "219",
+            "0.5479",
+            "11.0"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.014",
+      "question": "For HomeGoods Europe GmbH, considering only purchase orders placed in 2025 that were successfully delivered, what is the total number of such purchase orders, the average lead time in days (actual delivery date minus order date), and the on-time delivery rate (the share of those delivered purchase orders that arrived on or before the expected delivery date)? Round the average lead time to 2 decimals and the on-time rate to 4 decimals.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT COUNT(*) AS n_delivered_pos,\n       ROUND(AVG(JULIAN(po.actual_delivery_date) - JULIAN(po.order_date))::DOUBLE, 2)\n         AS avg_lead_time_days,\n       ROUND(SUM(CASE WHEN po.actual_delivery_date <= po.expected_delivery_date\n                      THEN 1 ELSE 0 END)::DOUBLE\n             / NULLIF(COUNT(*), 0), 4) AS on_time_rate\nFROM supplier_purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE s.supplier_name = 'HomeGoods Europe GmbH'\n  AND po.status = 'delivered'\n  AND EXTRACT(YEAR FROM po.order_date) = 2025",
+      "expected_result": {
+        "columns": [
+          "n_delivered_pos",
+          "avg_lead_time_days",
+          "on_time_rate"
+        ],
+        "rows": [
+          [
+            "34",
+            "11.12",
+            "0.7059"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.015",
+      "question": "Compare on-time delivery performance between Chinese suppliers and German suppliers in 2025. For each of the two countries, considering only delivered purchase orders placed in 2025, return the country code, the total number of delivered purchase orders, and the on-time delivery rate (the share of those purchase orders that arrived on or before the expected delivery date). Round the rate to 4 decimals. Order rows by country code.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT s.country,\n       COUNT(*) AS n_delivered_pos,\n       ROUND(SUM(CASE WHEN po.actual_delivery_date <= po.expected_delivery_date\n                      THEN 1 ELSE 0 END)::DOUBLE\n             / NULLIF(COUNT(*), 0), 4) AS on_time_rate\nFROM supplier_purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE s.country IN ('CN', 'DE')\n  AND po.status = 'delivered'\n  AND EXTRACT(YEAR FROM po.order_date) = 2025\nGROUP BY s.country\nORDER BY s.country",
+      "expected_result": {
+        "columns": [
+          "country",
+          "n_delivered_pos",
+          "on_time_rate"
+        ],
+        "rows": [
+          [
+            "CN",
+            "58",
+            "0.5"
+          ],
+          [
+            "DE",
+            "219",
+            "0.5479"
+          ]
+        ],
+        "total_rows": 2,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.016",
+      "question": "What is the total CHF-denominated value of non-cancelled purchase orders placed in 2025 with suppliers based in Switzerland? Also return how many such purchase orders there were. Round the total to 2 decimals.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT ROUND(SUM(po.total_amount)::DOUBLE, 2) AS chf_total_value,\n       COUNT(*) AS n_pos\nFROM supplier_purchase_orders po\nJOIN suppliers s ON s.supplier_id = po.supplier_id\nWHERE s.country  = 'CH'\n  AND po.currency = 'CHF'\n  AND po.status  <> 'cancelled'\n  AND EXTRACT(YEAR FROM po.order_date) = 2025",
+      "expected_result": {
+        "columns": [
+          "chf_total_value",
+          "n_pos"
+        ],
+        "rows": [
+          [
+            "10595992.39",
+            "258"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.019",
+      "question": "What is the gross margin we made on the supplier Milano Fashion, excluding cancelled orders and excluding returns?",
+      "difficulty": "easy",
+      "expected_sql": "SELECT ROUND(SUM(oi.margin_gross)::DOUBLE, 2) AS gross_margin\nFROM g_order_items oi\nJOIN g_orders   o ON oi.order_id    = o.order_id\nJOIN g_products p ON oi.product_sku = p.sku\nJOIN suppliers  s ON p.supplier_id  = s.supplier_id\nWHERE s.supplier_name = 'Milano Fashion SRL'\n  AND o.is_cancelled  = FALSE\n  AND oi.is_return    = FALSE",
+      "expected_result": {
+        "columns": [
+          "gross_margin"
+        ],
+        "rows": [
+          [
+            "20999.41"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "luka.020",
+      "question": "How many products does the brand DigitalEdge have in the catalogue?",
+      "difficulty": "easy",
+      "expected_sql": "SELECT COUNT(*) AS n_products FROM g_products WHERE brand = 'DigitalEdge'",
+      "expected_result": {
+        "columns": [
+          "n_products"
+        ],
+        "rows": [
+          [
+            "20"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.001",
+      "question": "For each month of 2025, what was the month-over-month change in gross revenue from non-cancelled orders, comparing each month only to the preceding month within 2025? January 2025 has no preceding month inside the year, so its month-over-month change should be reported as 0 (do not look back into 2024). Return the month number (1 through 12), the total gross revenue for that month rounded to 2 decimals, and the month-over-month percentage change rounded to 2 decimals \u2014 positive numbers mean revenue grew, negative numbers mean revenue dropped (so a 14.5% increase appears as 14.50, a 40.43% decrease as -40.43). Order chronologically from January through December.",
+      "difficulty": "hard",
+      "expected_sql": "WITH monthly AS (\n    SELECT EXTRACT(MONTH FROM order_date) AS mo,\n           SUM(total_amount) AS revenue\n    FROM g_orders\n    WHERE is_cancelled = FALSE\n      AND EXTRACT(YEAR FROM order_date) = 2025\n    GROUP BY EXTRACT(MONTH FROM order_date)\n)\nSELECT mo AS month_num,\n       ROUND(revenue::DOUBLE, 2) AS revenue_2025,\n       COALESCE(ROUND((100.0 * (revenue - LAG(revenue) OVER (ORDER BY mo))\n                       / NULLIF(LAG(revenue) OVER (ORDER BY mo), 0))::DOUBLE, 2), 0) AS mom_pct_change\nFROM monthly\nORDER BY mo",
+      "expected_result": {
+        "columns": [
+          "month_num",
+          "revenue_2025",
+          "mom_pct_change"
+        ],
+        "rows": [
+          [
+            "1",
+            "92247.25",
+            "0.0"
+          ],
+          [
+            "2",
+            "85240.44",
+            "-7.6"
+          ],
+          [
+            "3",
+            "93157.91",
+            "9.29"
+          ],
+          [
+            "4",
+            "91188.05",
+            "-2.11"
+          ],
+          [
+            "5",
+            "104497.93",
+            "14.6"
+          ],
+          [
+            "6",
+            "62253.71",
+            "-40.43"
+          ],
+          [
+            "7",
+            "86581.61",
+            "39.08"
+          ],
+          [
+            "8",
+            "84657.58",
+            "-2.22"
+          ],
+          [
+            "9",
+            "89865.06",
+            "6.15"
+          ],
+          [
+            "10",
+            "68609.76",
+            "-23.65"
+          ],
+          [
+            "11",
+            "78583.42",
+            "14.54"
+          ],
+          [
+            "12",
+            "112574.5",
+            "43.25"
+          ]
+        ],
+        "total_rows": 12,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.002",
+      "question": "Identify the top 10 brands with the largest absolute gap between their brand conversion rate and their brand retention rate. Restrict to brands that have at least 10 customers showing intent (a view-item or add-to-cart event for a product of the brand). For each of the top 10 brands return the brand name, the brand conversion rate as a percentage on a 0-100 scale rounded to 2 decimals, the brand retention rate as a percentage on a 0-100 scale rounded to 2 decimals, and the absolute difference between the two rates rounded to 2 decimals. Order from largest absolute difference to smallest.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH brand_intent AS (\n    SELECT DISTINCT e.customer_id, p.brand\n    FROM silver_google_events_mock e\n    JOIN g_products p ON p.sku = e.product_sku\n    WHERE e.event_name IN ('view_item','add_to_cart')\n      AND e.customer_id IS NOT NULL\n      AND e.product_sku IS NOT NULL\n),\nbrand_orders AS (\n    SELECT o.customer_id, p.brand, COUNT(DISTINCT o.order_id) AS n_brand_orders\n    FROM g_orders o\n    JOIN g_order_items oi ON oi.order_id = o.order_id\n    JOIN g_products p ON p.sku = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n      AND o.customer_id IS NOT NULL\n      AND oi.product_sku IS NOT NULL\n    GROUP BY o.customer_id, p.brand\n),\nbrand_intent_metrics AS (\n    SELECT i.brand,\n           COUNT(DISTINCT i.customer_id) AS intent_cust,\n           COUNT(DISTINCT bo.customer_id) AS bought_after_intent\n    FROM brand_intent i\n    LEFT JOIN brand_orders bo\n           ON bo.brand = i.brand AND bo.customer_id = i.customer_id\n    GROUP BY i.brand\n),\nbrand_retention AS (\n    SELECT brand,\n           COUNT(DISTINCT customer_id) AS all_buyers,\n           COUNT(DISTINCT CASE WHEN n_brand_orders >= 2 THEN customer_id END) AS repeat_buyers\n    FROM brand_orders\n    GROUP BY brand\n)\nSELECT bm.brand,\n       ROUND((100.0 * bm.bought_after_intent / NULLIF(bm.intent_cust, 0))::DOUBLE, 2) AS conversion_pct,\n       ROUND((100.0 * br.repeat_buyers / NULLIF(br.all_buyers, 0))::DOUBLE, 2) AS retention_pct,\n       ROUND(ABS((100.0 * bm.bought_after_intent / NULLIF(bm.intent_cust, 0))\n                 - (100.0 * br.repeat_buyers / NULLIF(br.all_buyers, 0)))::DOUBLE, 2) AS abs_delta\nFROM brand_intent_metrics bm\nJOIN brand_retention br ON br.brand = bm.brand\nWHERE bm.intent_cust >= 10\nORDER BY abs_delta DESC\nLIMIT 10",
+      "expected_result": {
+        "columns": [
+          "brand",
+          "conversion_pct",
+          "retention_pct",
+          "abs_delta"
+        ],
+        "rows": [
+          [
+            "ChicBoutique",
+            "23.88",
+            "43.18",
+            "19.3"
+          ],
+          [
+            "LivingSpace",
+            "20.39",
+            "31.69",
+            "11.3"
+          ],
+          [
+            "PlayTime",
+            "18.85",
+            "30.07",
+            "11.21"
+          ],
+          [
+            "TrendSetter",
+            "17.01",
+            "27.82",
+            "10.81"
+          ],
+          [
+            "ReadMore",
+            "27.41",
+            "37.57",
+            "10.16"
+          ],
+          [
+            "GlowCo",
+            "21.01",
+            "30.88",
+            "9.87"
+          ],
+          [
+            "TechPro",
+            "19.44",
+            "29.17",
+            "9.72"
+          ],
+          [
+            "AdventureGear",
+            "21.62",
+            "30.47",
+            "8.85"
+          ],
+          [
+            "SmartTech",
+            "21.05",
+            "29.75",
+            "8.7"
+          ],
+          [
+            "UrbanWear",
+            "19.15",
+            "27.7",
+            "8.55"
+          ]
+        ],
+        "total_rows": 10,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.003",
+      "question": "Identify customers who placed more than 10 non-cancelled orders and, of those orders, more than 40% had at least one returned item. For each such customer return their identifier, the total number of non-cancelled orders they placed, the number of those orders that contained at least one returned item, and the return rate as a percentage on a 0-100 scale rounded to 2 decimals (so 45.45% appears as 45.45). Order from highest return rate to lowest, breaking ties by total orders descending and then by customer identifier ascending.",
+      "difficulty": "hard",
+      "expected_sql": "WITH per_customer AS (\n    SELECT customer_id,\n           COUNT(*) AS total_orders,\n           SUM(CASE WHEN has_return = TRUE THEN 1 ELSE 0 END) AS returned_orders\n    FROM g_orders\n    WHERE is_cancelled = FALSE\n      AND customer_id IS NOT NULL\n    GROUP BY customer_id\n)\nSELECT customer_id,\n       total_orders,\n       returned_orders,\n       ROUND((100.0 * returned_orders / total_orders)::DOUBLE, 2) AS return_pct\nFROM per_customer\nWHERE total_orders > 10\n  AND returned_orders > total_orders * 0.4\nORDER BY return_pct DESC, total_orders DESC, customer_id ASC",
+      "expected_result": {
+        "columns": [
+          "customer_id",
+          "total_orders",
+          "returned_orders",
+          "return_pct"
+        ],
+        "rows": [
+          [
+            "connie.wong356@example.com",
+            "12",
+            "6",
+            "50.0"
+          ],
+          [
+            "tina.villarreal912@example.com",
+            "12",
+            "6",
+            "50.0"
+          ],
+          [
+            "samuel.jefferson448@example.com",
+            "15",
+            "7",
+            "46.67"
+          ],
+          [
+            "angela.rios376@example.com",
+            "11",
+            "5",
+            "45.45"
+          ],
+          [
+            "justin.cook704@example.com",
+            "14",
+            "6",
+            "42.86"
+          ],
+          [
+            "lisa.wilson874@example.com",
+            "14",
+            "6",
+            "42.86"
+          ],
+          [
+            "erica.frazier183@example.com",
+            "12",
+            "5",
+            "41.67"
+          ]
+        ],
+        "total_rows": 7,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.004",
+      "question": "For web sessions during 2025, what is the cart abandonment rate broken down by device category? For each device return the device label, the number of sessions that engaged the cart, the number of those that completed a purchase, the count of abandoned sessions, and the cart abandonment rate as a percentage on a 0-100 scale rounded to 2 decimals (so 66.06% appears as 66.06). Order from highest abandonment rate to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "WITH session_summary AS (\n    SELECT session_id,\n           MAX(device_category) AS device,\n           MAX(CASE WHEN event_name = 'add_to_cart' THEN 1 ELSE 0 END) AS had_atc,\n           MAX(CASE WHEN event_name = 'purchase'    THEN 1 ELSE 0 END) AS had_purchase\n    FROM silver_google_events_mock\n    WHERE EXTRACT(YEAR FROM event_timestamp) = 2025\n    GROUP BY session_id\n)\nSELECT device,\n       COUNT(*) FILTER (WHERE had_atc = 1) AS sessions_with_atc,\n       COUNT(*) FILTER (WHERE had_atc = 1 AND had_purchase = 1) AS sessions_with_purchase,\n       COUNT(*) FILTER (WHERE had_atc = 1 AND had_purchase = 0) AS abandoned_sessions,\n       ROUND((100.0 * COUNT(*) FILTER (WHERE had_atc = 1 AND had_purchase = 0)\n              / NULLIF(COUNT(*) FILTER (WHERE had_atc = 1), 0))::DOUBLE, 2) AS abandonment_rate_pct\nFROM session_summary\nGROUP BY device\nORDER BY abandonment_rate_pct DESC",
+      "expected_result": {
+        "columns": [
+          "device",
+          "sessions_with_atc",
+          "sessions_with_purchase",
+          "abandoned_sessions",
+          "abandonment_rate_pct"
+        ],
+        "rows": [
+          [
+            "tablet",
+            "274",
+            "93",
+            "181",
+            "66.06"
+          ],
+          [
+            "desktop",
+            "572",
+            "211",
+            "361",
+            "63.11"
+          ],
+          [
+            "mobile",
+            "907",
+            "349",
+            "558",
+            "61.52"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.005",
+      "question": "How many distinct customers first added a product to their cart and then actually completed a non-cancelled purchase of that same product at least 10 days after the first time they added it to cart? Match the cart-add event and the eventual purchase by the same customer and the same product.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH atc AS (\n    SELECT customer_id, product_sku, MIN(event_timestamp) AS first_atc\n    FROM silver_google_events_mock\n    WHERE event_name = 'add_to_cart'\n      AND customer_id IS NOT NULL\n      AND product_sku IS NOT NULL\n    GROUP BY customer_id, product_sku\n),\npurchases AS (\n    SELECT o.customer_id, oi.product_sku, MIN(o.order_date) AS first_purchase\n    FROM g_orders o\n    JOIN g_order_items oi ON o.order_id = oi.order_id\n    WHERE o.is_cancelled = FALSE\n      AND oi.is_return = FALSE\n      AND o.customer_id IS NOT NULL\n      AND oi.product_sku IS NOT NULL\n    GROUP BY o.customer_id, oi.product_sku\n)\nSELECT COUNT(DISTINCT a.customer_id) AS n_customers\nFROM atc a\nJOIN purchases p\n  ON p.customer_id = a.customer_id\n AND p.product_sku = a.product_sku\nWHERE p.first_purchase >= a.first_atc + INTERVAL 10 DAY",
+      "expected_result": {
+        "columns": [
+          "n_customers"
+        ],
+        "rows": [
+          [
+            "32"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.006",
+      "question": "Which suppliers have an average shipping time greater than 15 days? Shipping time for a purchase order is defined as the number of days between the order date and the actual delivery date; include only purchase orders that have actually been delivered. Return the supplier name, the number of delivered purchase orders, and the average shipping time in days rounded to 2 decimals. Order from longest average shipping time to shortest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT s.supplier_name,\n       COUNT(*) AS n_delivered_pos,\n       ROUND(AVG(DATE_DIFF('day', spo.order_date, spo.actual_delivery_date))::DOUBLE, 2) AS avg_shipping_days\nFROM supplier_purchase_orders spo\nJOIN suppliers s ON s.supplier_id = spo.supplier_id\nWHERE spo.status = 'delivered'\n  AND spo.actual_delivery_date IS NOT NULL\nGROUP BY s.supplier_name\nHAVING AVG(DATE_DIFF('day', spo.order_date, spo.actual_delivery_date)) > 15\nORDER BY avg_shipping_days DESC",
+      "expected_result": {
+        "columns": [
+          "supplier_name",
+          "n_delivered_pos",
+          "avg_shipping_days"
+        ],
+        "rows": [
+          [
+            "ToyWorld Ltd",
+            "68",
+            "40.97"
+          ],
+          [
+            "Dragon Electronics Ltd",
+            "65",
+            "38.97"
+          ],
+          [
+            "BookSource Ltd",
+            "73",
+            "24.68"
+          ],
+          [
+            "CircuitFlow Inc",
+            "71",
+            "24.01"
+          ],
+          [
+            "Milano Fashion SRL",
+            "75",
+            "18.64"
+          ],
+          [
+            "NaturaCare SRL",
+            "77",
+            "16.97"
+          ],
+          [
+            "PlayFactory GmbH",
+            "69",
+            "15.54"
+          ]
+        ],
+        "total_rows": 7,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.007",
+      "question": "Find suppliers whose stock takes more than a full year to clear at the current sales pace \u2014 in other words, suppliers whose inventory turnover is slower than once per year. For each supplier compute: the supplier's average per-product stock level, taken as the mean across all per-product weekly inventory snapshots in 2025 (each product-week counts as one observation), the total number of units sold during 2025 from non-cancelled orders, and the implied days to clear stock as 365 times the average stock divided by the units sold. Return only suppliers whose days to clear stock exceeds 365. Return supplier name, average stock rounded to 2 decimals, total units sold, and days to clear stock rounded to 2 decimals. Order from longest days to clear to shortest.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH supplier_stock AS (\n    SELECT p.supplier_id,\n           AVG(snap.stock_quantity) AS avg_stock\n    FROM inventory_snapshots snap\n    JOIN g_products p ON p.sku = snap.sku\n    WHERE EXTRACT(YEAR FROM snap.snapshot_date) = 2025\n      AND p.supplier_id IS NOT NULL\n    GROUP BY p.supplier_id\n),\nsupplier_sales AS (\n    SELECT p.supplier_id,\n           SUM(oi.product_quantity) AS units_sold\n    FROM g_order_items oi\n    JOIN g_orders o ON o.order_id = oi.order_id\n    JOIN g_products p ON p.sku = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n      AND oi.product_sku IS NOT NULL\n      AND EXTRACT(YEAR FROM o.order_date) = 2025\n      AND p.supplier_id IS NOT NULL\n    GROUP BY p.supplier_id\n)\nSELECT s.supplier_name,\n       ROUND(ss.avg_stock::DOUBLE, 2) AS avg_stock,\n       sa.units_sold,\n       ROUND((365.0 * ss.avg_stock / NULLIF(sa.units_sold, 0))::DOUBLE, 2) AS days_to_clear\nFROM supplier_stock ss\nLEFT JOIN supplier_sales sa ON sa.supplier_id = ss.supplier_id\nJOIN suppliers s ON s.supplier_id = ss.supplier_id\nWHERE (365.0 * ss.avg_stock / NULLIF(sa.units_sold, 0)) > 365\nORDER BY days_to_clear DESC",
+      "expected_result": {
+        "columns": [
+          "supplier_name",
+          "avg_stock",
+          "units_sold",
+          "days_to_clear"
+        ],
+        "rows": [
+          [
+            "CircuitFlow Inc",
+            "304.96",
+            "165.0",
+            "674.61"
+          ],
+          [
+            "Dragon Electronics Ltd",
+            "288.07",
+            "166.0",
+            "633.41"
+          ],
+          [
+            "SmartParts AG",
+            "263.46",
+            "160.0",
+            "601.01"
+          ],
+          [
+            "Nordic Fabrics AB",
+            "291.76",
+            "247.0",
+            "431.14"
+          ],
+          [
+            "Milano Fashion SRL",
+            "250.97",
+            "214.0",
+            "428.05"
+          ],
+          [
+            "NaturaCare SRL",
+            "239.29",
+            "206.0",
+            "423.99"
+          ],
+          [
+            "Nordic Home AB",
+            "255.03",
+            "244.0",
+            "381.5"
+          ],
+          [
+            "HomeGoods Europe GmbH",
+            "221.5",
+            "219.0",
+            "369.17"
+          ]
+        ],
+        "total_rows": 8,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.008",
+      "question": "For each product brand that is supplied by at least two distinct suppliers, identify both the best-performing and the worst-performing supplier for that brand and put them side by side in a single row per brand. The best supplier is the one with the shortest average shipping time for that brand; the worst supplier is the one with the longest average shipping time. Shipping time is the number of days between the purchase order date and the actual delivery date, averaged across all of that supplier's delivered purchase orders that contain at least one product of the given brand. For each qualifying brand return the following columns in this order: the brand name, the best supplier's name, the best supplier's average shipping days rounded to 2 decimals, the worst supplier's name, the worst supplier's average shipping days rounded to 2 decimals, and the gap (worst minus best) rounded to 2 decimals. Break ties on average shipping days by supplier name alphabetically ascending. Return only the top 10 brands by gap, ordered from largest gap to smallest, breaking ties on gap by brand name alphabetically ascending.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH brand_supplier_avg AS (\n    SELECT p.brand,\n           s.supplier_name,\n           AVG(DATE_DIFF('day', spo.order_date, spo.actual_delivery_date)) AS avg_days\n    FROM supplier_purchase_orders spo\n    JOIN suppliers s ON s.supplier_id = spo.supplier_id\n    JOIN supplier_purchase_order_items spoi ON spoi.purchase_order_id = spo.purchase_order_id\n    JOIN g_products p ON p.sku = spoi.sku\n    WHERE spo.status = 'delivered'\n      AND spo.actual_delivery_date IS NOT NULL\n    GROUP BY p.brand, s.supplier_name\n),\nranked AS (\n    SELECT brand, supplier_name, avg_days,\n           ROW_NUMBER() OVER (PARTITION BY brand ORDER BY avg_days ASC,  supplier_name ASC) AS best_rk,\n           ROW_NUMBER() OVER (PARTITION BY brand ORDER BY avg_days DESC, supplier_name ASC) AS worst_rk\n    FROM brand_supplier_avg\n)\nSELECT brand,\n       MAX(CASE WHEN best_rk  = 1 THEN supplier_name END)               AS best_supplier,\n       ROUND(MAX(CASE WHEN best_rk  = 1 THEN avg_days END)::DOUBLE, 2)  AS best_avg_days,\n       MAX(CASE WHEN worst_rk = 1 THEN supplier_name END)               AS worst_supplier,\n       ROUND(MAX(CASE WHEN worst_rk = 1 THEN avg_days END)::DOUBLE, 2)  AS worst_avg_days,\n       ROUND((MAX(CASE WHEN worst_rk = 1 THEN avg_days END)\n              - MAX(CASE WHEN best_rk = 1 THEN avg_days END))::DOUBLE, 2) AS gap_days\nFROM ranked\nGROUP BY brand\nHAVING COUNT(DISTINCT supplier_name) >= 2\nORDER BY gap_days DESC, brand ASC\nLIMIT 10",
+      "expected_result": {
+        "columns": [
+          "brand",
+          "best_supplier",
+          "best_avg_days",
+          "worst_supplier",
+          "worst_avg_days",
+          "gap_days"
+        ],
+        "rows": [
+          [
+            "InnovateTech",
+            "TechSource GmbH",
+            "8.19",
+            "Dragon Electronics Ltd",
+            "40.25",
+            "32.06"
+          ],
+          [
+            "SmartTech",
+            "SmartParts AG",
+            "7.89",
+            "Dragon Electronics Ltd",
+            "39.08",
+            "31.19"
+          ],
+          [
+            "DigitalEdge",
+            "TechSource GmbH",
+            "7.61",
+            "Dragon Electronics Ltd",
+            "38.18",
+            "30.57"
+          ],
+          [
+            "ElectroMax",
+            "TechSource GmbH",
+            "8.18",
+            "Dragon Electronics Ltd",
+            "38.6",
+            "30.42"
+          ],
+          [
+            "GadgetHub",
+            "TechSource GmbH",
+            "8.32",
+            "Dragon Electronics Ltd",
+            "38.6",
+            "30.28"
+          ],
+          [
+            "TechPro",
+            "TechSource GmbH",
+            "7.86",
+            "Dragon Electronics Ltd",
+            "37.65",
+            "29.78"
+          ],
+          [
+            "PlayTime",
+            "PlayFactory GmbH",
+            "15.0",
+            "ToyWorld Ltd",
+            "41.18",
+            "26.18"
+          ],
+          [
+            "KidsJoy",
+            "PlayFactory GmbH",
+            "15.32",
+            "ToyWorld Ltd",
+            "41.27",
+            "25.95"
+          ],
+          [
+            "FunZone",
+            "PlayFactory GmbH",
+            "15.67",
+            "ToyWorld Ltd",
+            "41.35",
+            "25.69"
+          ],
+          [
+            "ToyWorld",
+            "PlayFactory GmbH",
+            "15.46",
+            "ToyWorld Ltd",
+            "41.15",
+            "25.69"
+          ]
+        ],
+        "total_rows": 10,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.017",
+      "question": "Find product sub-categories where the colour Black strictly outsells every other colour \u2014 meaning Black has more units sold (from non-cancelled orders) than any other single colour in that sub-category, with no ties. Exclude products that have no defined colour. Return the top 3 such sub-categories ranked by the number of units sold of Black products, breaking ties on units by sub-category name alphabetically ascending. For each return the sub-category name, the colour label (which will be Black), and the total units of Black products sold in that sub-category.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH cat_color_units AS (\n    SELECT p.sub_category_label AS sub_category,\n           p.color,\n           SUM(oi.product_quantity) AS units\n    FROM g_order_items oi\n    JOIN g_orders o ON o.order_id = oi.order_id\n    JOIN g_products p ON p.sku = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n      AND p.color IS NOT NULL\n      AND p.color <> ''\n    GROUP BY p.sub_category_label, p.color\n),\nblack AS (\n    SELECT sub_category, units AS units_black\n    FROM cat_color_units\n    WHERE color = 'Black'\n),\nother_max AS (\n    SELECT sub_category, MAX(units) AS units_max_other\n    FROM cat_color_units\n    WHERE color <> 'Black'\n    GROUP BY sub_category\n)\nSELECT b.sub_category, 'Black' AS color, b.units_black AS units\nFROM black b\nLEFT JOIN other_max om ON om.sub_category = b.sub_category\nWHERE b.units_black > COALESCE(om.units_max_other, -1e18)\nORDER BY units DESC, b.sub_category ASC\nLIMIT 3",
+      "expected_result": {
+        "columns": [
+          "sub_category",
+          "color",
+          "units"
+        ],
+        "rows": [
+          [
+            "Digital Albums",
+            "Black",
+            "23.0"
+          ],
+          [
+            "Slippers",
+            "Black",
+            "18.0"
+          ],
+          [
+            "iPhones",
+            "Black",
+            "18.0"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.018",
+      "question": "Looking at non-cancelled orders, how many of them are marked as having been fully returned in a single return event, processed at least 10 days after the original order was placed?",
+      "difficulty": "easy",
+      "expected_sql": "SELECT COUNT(*) AS n_late_full_returns\nFROM g_orders\nWHERE is_cancelled = FALSE\n  AND has_return = TRUE\n  AND return_type = 'full'\n  AND last_return_date IS NOT NULL\n  AND DATE_DIFF('day', order_date, last_return_date) >= 10",
+      "expected_result": {
+        "columns": [
+          "n_late_full_returns"
+        ],
+        "rows": [
+          [
+            "144"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.021",
+      "question": "Provide an age-group breakdown of customers whose registered city is Martigny, restricted to age groups that actually generated revenue from non-cancelled orders. Group these customers into four age buckets \u2014 20-30, 30-50, 50-70, and 70+ years (computed as of 2026-05-07) \u2014 using half-open intervals (20-30 means age \u2265 20 and age < 30; 30-50 means age \u2265 30 and age < 50; 50-70 means age \u2265 50 and age < 70; 70+ means age \u2265 70). For each populated group return the age group label, the number of distinct customers contributing orders, the total gross revenue from non-cancelled orders, and the total gross margin from non-cancelled orders. Round monetary values to 2 decimals. Order by age group ascending.",
+      "difficulty": "hard",
+      "expected_sql": "WITH martigny_customers AS (\n    SELECT customer_id,\n           DATE_DIFF('year', date_of_birth, DATE '2026-05-07') AS age\n    FROM g_customer_analytics\n    WHERE city = 'Martigny'\n      AND date_of_birth IS NOT NULL\n),\nbucketed AS (\n    SELECT customer_id,\n           CASE\n               WHEN age >= 20 AND age < 30 THEN '20-30'\n               WHEN age >= 30 AND age < 50 THEN '30-50'\n               WHEN age >= 50 AND age < 70 THEN '50-70'\n               WHEN age >= 70             THEN '70+'\n           END AS age_group\n    FROM martigny_customers\n    WHERE age >= 20\n)\nSELECT b.age_group,\n       COUNT(DISTINCT b.customer_id) AS n_customers,\n       ROUND(SUM(o.total_amount)::DOUBLE, 2)        AS revenue_gross,\n       ROUND(SUM(o.total_margin_gross)::DOUBLE, 2)  AS margin_gross\nFROM bucketed b\nJOIN g_orders o\n    ON o.customer_id = b.customer_id\n   AND o.is_cancelled = FALSE\nGROUP BY b.age_group\nORDER BY b.age_group",
+      "expected_result": {
+        "columns": [
+          "age_group",
+          "n_customers",
+          "revenue_gross",
+          "margin_gross"
+        ],
+        "rows": [
+          [
+            "30-50",
+            "1",
+            "11104.05",
+            "4664.33"
+          ],
+          [
+            "50-70",
+            "1",
+            "15391.94",
+            "5823.07"
+          ]
+        ],
+        "total_rows": 2,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "marko.029",
+      "question": "Identify the three brands with the worst year-over-year sales decline between 2024 and 2025, measured as the ratio of 2025 net revenue to 2024 net revenue (using only non-cancelled orders). Return the brand name and the ratio rounded to 2 decimals, restricted to brands with sales in both 2024 and 2025, ordered from lowest ratio (largest decline) to highest.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH brand_sales AS (\n    SELECT p.brand,\n           EXTRACT(YEAR FROM o.order_date) AS yr,\n           SUM(oi.revenue_net) AS sales\n    FROM g_order_items oi\n    JOIN g_orders   o ON o.order_id = oi.order_id\n    JOIN g_products p ON p.sku      = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n      AND EXTRACT(YEAR FROM o.order_date) IN (2024, 2025)\n      AND oi.product_sku IS NOT NULL\n    GROUP BY p.brand, EXTRACT(YEAR FROM o.order_date)\n),\npivoted AS (\n    SELECT brand,\n           SUM(CASE WHEN yr = 2024 THEN sales ELSE 0 END) AS sales_2024,\n           SUM(CASE WHEN yr = 2025 THEN sales ELSE 0 END) AS sales_2025\n    FROM brand_sales\n    GROUP BY brand\n)\nSELECT brand,\n       ROUND((sales_2025 / sales_2024)::DOUBLE, 2) AS yoy_ratio\nFROM pivoted\nWHERE sales_2024 > 0 AND sales_2025 > 0\nORDER BY yoy_ratio ASC\nLIMIT 3",
+      "expected_result": {
+        "columns": [
+          "brand",
+          "yoy_ratio"
+        ],
+        "rows": [
+          [
+            "SmartTech",
+            "0.65"
+          ],
+          [
+            "HealthPlus",
+            "0.75"
+          ],
+          [
+            "GardenPro",
+            "0.85"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.001",
+      "question": "How many product reviews were submitted during 2025?",
+      "difficulty": "easy",
+      "expected_sql": "SELECT COUNT(*) AS n_reviews_2025\nFROM product_reviews\nWHERE EXTRACT(YEAR FROM review_date) = 2025",
+      "expected_result": {
+        "columns": [
+          "n_reviews_2025"
+        ],
+        "rows": [
+          [
+            "1419"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.002",
+      "question": "Among non-cancelled orders, how many had at least one voucher or discount code applied to them?",
+      "difficulty": "easy",
+      "expected_sql": "SELECT COUNT(*) AS n_orders_with_voucher\nFROM g_orders\nWHERE is_cancelled = FALSE\n  AND has_voucher = TRUE",
+      "expected_result": {
+        "columns": [
+          "n_orders_with_voucher"
+        ],
+        "rows": [
+          [
+            "1146"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.003",
+      "question": "For each device category in 2025, what share of browsing sessions that viewed at least one product also resulted in a completed purchase event within the same session? Return the device category, the number of qualifying sessions (those with at least one product view), the number of those that also contained a purchase event, and the share rounded to 4 decimals. Order from highest share to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "WITH per_session AS (\n    SELECT session_id,\n           ANY_VALUE(device_category) AS device,\n           MAX(CASE WHEN event_name = 'view_item' THEN 1 ELSE 0 END) AS has_view_item,\n           MAX(CASE WHEN event_name = 'purchase'  THEN 1 ELSE 0 END) AS has_purchase\n    FROM silver_google_events_mock\n    WHERE EXTRACT(YEAR FROM event_timestamp) = 2025\n    GROUP BY session_id\n)\nSELECT device,\n       SUM(has_view_item) AS sessions_with_view_item,\n       SUM(CASE WHEN has_view_item = 1 AND has_purchase = 1 THEN 1 ELSE 0 END)\n           AS sessions_with_view_and_purchase,\n       ROUND(SUM(CASE WHEN has_view_item = 1 AND has_purchase = 1 THEN 1 ELSE 0 END)::DOUBLE\n             / NULLIF(SUM(has_view_item), 0), 4) AS conversion_rate\nFROM per_session\nWHERE has_view_item = 1\nGROUP BY device\nORDER BY conversion_rate DESC",
+      "expected_result": {
+        "columns": [
+          "device",
+          "sessions_with_view_item",
+          "sessions_with_view_and_purchase",
+          "conversion_rate"
+        ],
+        "rows": [
+          [
+            "mobile",
+            "2058",
+            "349",
+            "0.1696"
+          ],
+          [
+            "tablet",
+            "572",
+            "93",
+            "0.1626"
+          ],
+          [
+            "desktop",
+            "1371",
+            "211",
+            "0.1539"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.004",
+      "question": "For each shipping carrier, return \u2014 in this exact column order \u2014 the carrier name, the number of shipments created during 2025, and the total shipping margin earned on those shipments. Shipping margin is defined as the amount paid by the customer for shipping minus the amount the company paid to the carrier. Round the total margin to 2 decimals. Order rows from highest total margin to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT carrier,\n       COUNT(*) AS n_shipments,\n       ROUND(SUM(shipping_cost - carrier_cost)::DOUBLE, 2) AS total_shipping_margin\nFROM shipments\nWHERE EXTRACT(YEAR FROM created_at) = 2025\nGROUP BY carrier\nORDER BY total_shipping_margin DESC",
+      "expected_result": {
+        "columns": [
+          "carrier",
+          "n_shipments",
+          "total_shipping_margin"
+        ],
+        "rows": [
+          [
+            "DHL",
+            "494",
+            "1711.56"
+          ],
+          [
+            "Swiss Post",
+            "387",
+            "1449.28"
+          ],
+          [
+            "DPD",
+            "346",
+            "1448.72"
+          ],
+          [
+            "UPS",
+            "141",
+            "620.47"
+          ],
+          [
+            "FedEx",
+            "154",
+            "536.98"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.005",
+      "question": "For each store where customers placed non-cancelled orders during 2025, return \u2014 in this exact column order \u2014 the store name, the number of orders placed, and the average gross order value. Round the average gross order value to 2 decimals. Order rows from highest average to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT op.store,\n       COUNT(*) AS n_orders,\n       ROUND(AVG(o.total_amount)::DOUBLE, 2) AS avg_order_value_gross\nFROM g_orders o\nJOIN g_order_properties op USING (order_id)\nWHERE EXTRACT(YEAR FROM o.order_date) = 2025\n  AND o.is_cancelled = FALSE\nGROUP BY op.store\nORDER BY avg_order_value_gross DESC",
+      "expected_result": {
+        "columns": [
+          "store",
+          "n_orders",
+          "avg_order_value_gross"
+        ],
+        "rows": [
+          [
+            "online",
+            "1222",
+            "745.35"
+          ],
+          [
+            "store_zurich",
+            "85",
+            "707.51"
+          ],
+          [
+            "store_bern",
+            "69",
+            "699.18"
+          ],
+          [
+            "store_basel",
+            "36",
+            "541.9"
+          ],
+          [
+            "store_geneva",
+            "22",
+            "488.61"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.006",
+      "question": "For each customer-facing order language during 2025, considering only non-cancelled orders, return the language code, the number of orders, and the average gross order value rounded to 2 decimals. Order from largest number of orders to smallest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT op.language,\n       COUNT(*) AS n_orders,\n       ROUND(AVG(o.total_amount)::DOUBLE, 2) AS avg_order_value_gross\nFROM g_orders o\nJOIN g_order_properties op USING (order_id)\nWHERE EXTRACT(YEAR FROM o.order_date) = 2025\n  AND o.is_cancelled = FALSE\nGROUP BY op.language\nORDER BY n_orders DESC",
+      "expected_result": {
+        "columns": [
+          "language",
+          "n_orders",
+          "avg_order_value_gross"
+        ],
+        "rows": [
+          [
+            "en",
+            "725",
+            "715.23"
+          ],
+          [
+            "de",
+            "439",
+            "741.6"
+          ],
+          [
+            "fr",
+            "205",
+            "794.58"
+          ],
+          [
+            "it",
+            "65",
+            "653.38"
+          ]
+        ],
+        "total_rows": 4,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.007",
+      "question": "Compare verified product reviews against unverified ones across the whole review history. For each of the two groups, return whether the review was verified, the number of reviews in that group, and the average star rating rounded to 4 decimals. Return the verified group first, the unverified group second.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT verified_purchase,\n       COUNT(*) AS n_reviews,\n       ROUND(AVG(rating)::DOUBLE, 4) AS avg_rating\nFROM product_reviews\nGROUP BY verified_purchase\nORDER BY verified_purchase DESC",
+      "expected_result": {
+        "columns": [
+          "verified_purchase",
+          "n_reviews",
+          "avg_rating"
+        ],
+        "rows": [
+          [
+            "True",
+            "2400",
+            "3.7104"
+          ],
+          [
+            "False",
+            "600",
+            "3.6217"
+          ]
+        ],
+        "total_rows": 2,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.008",
+      "question": "For each top-level product category, how many distinct product SKUs in that category have weekly inventory snapshots, and what fraction of those SKUs were observed to be out of stock during at least one weekly snapshot? Return the category, the number of tracked SKUs, the number of SKUs that were ever out of stock, and the share rounded to 4 decimals. Order from highest share down to lowest, breaking ties alphabetically by category.",
+      "difficulty": "hard",
+      "expected_sql": "WITH per_sku AS (\n    SELECT sku,\n           MAX(CASE WHEN is_out_of_stock THEN 1 ELSE 0 END) AS ever_oos\n    FROM inventory_snapshots\n    GROUP BY sku\n)\nSELECT p.top_category_label,\n       COUNT(*) AS n_skus_tracked,\n       SUM(ever_oos) AS n_skus_ever_oos,\n       ROUND(SUM(ever_oos)::DOUBLE / NULLIF(COUNT(*), 0), 4) AS ever_oos_share\nFROM per_sku ps\nJOIN g_products p USING (sku)\nGROUP BY p.top_category_label\nORDER BY ever_oos_share DESC, p.top_category_label",
+      "expected_result": {
+        "columns": [
+          "top_category_label",
+          "n_skus_tracked",
+          "n_skus_ever_oos",
+          "ever_oos_share"
+        ],
+        "rows": [
+          [
+            "Health & Beauty",
+            "89",
+            "2",
+            "0.0225"
+          ],
+          [
+            "Home & Garden",
+            "80",
+            "1",
+            "0.0125"
+          ],
+          [
+            "Clothing",
+            "93",
+            "1",
+            "0.0108"
+          ],
+          [
+            "Books & Media",
+            "86",
+            "0",
+            "0.0"
+          ],
+          [
+            "Electronics",
+            "81",
+            "0",
+            "0.0"
+          ],
+          [
+            "Sports & Outdoors",
+            "81",
+            "0",
+            "0.0"
+          ],
+          [
+            "Toys & Games",
+            "90",
+            "0",
+            "0.0"
+          ]
+        ],
+        "total_rows": 7,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.009",
+      "question": "For each top-level product category, how many verified product reviews were submitted during 2025 and what was their average star rating? Assign each product group to the alphabetically-earliest category label among its variants if those variants span more than one category. Return the category, the number of verified reviews, and the average rating rounded to 4 decimals. Order from highest average rating to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "WITH gc AS (\n    SELECT group_id, MIN(top_category_label) AS top_category_label\n    FROM g_products\n    GROUP BY group_id\n)\nSELECT gc.top_category_label,\n       COUNT(*) AS n_verified_reviews,\n       ROUND(AVG(r.rating)::DOUBLE, 4) AS avg_rating\nFROM product_reviews r\nJOIN gc USING (group_id)\nWHERE r.verified_purchase = TRUE\n  AND EXTRACT(YEAR FROM r.review_date) = 2025\nGROUP BY gc.top_category_label\nORDER BY avg_rating DESC",
+      "expected_result": {
+        "columns": [
+          "top_category_label",
+          "n_verified_reviews",
+          "avg_rating"
+        ],
+        "rows": [
+          [
+            "Electronics",
+            "150",
+            "3.8267"
+          ],
+          [
+            "Clothing",
+            "200",
+            "3.81"
+          ],
+          [
+            "Toys & Games",
+            "133",
+            "3.6992"
+          ],
+          [
+            "Sports & Outdoors",
+            "144",
+            "3.6736"
+          ],
+          [
+            "Health & Beauty",
+            "168",
+            "3.6607"
+          ],
+          [
+            "Books & Media",
+            "200",
+            "3.655"
+          ],
+          [
+            "Home & Garden",
+            "138",
+            "3.5507"
+          ]
+        ],
+        "total_rows": 7,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.010",
+      "question": "Take the cohort of customers whose earliest non-cancelled order was placed between January 1 and March 31 of 2024. What fraction of them placed at least one additional non-cancelled order within 90 days of that earliest order? Return the number that re-ordered within 90 days, the total cohort size, and the share rounded to 4 decimals.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH first_order AS (\n    SELECT customer_id, MIN(order_date) AS first_dt\n    FROM g_orders\n    WHERE customer_id IS NOT NULL AND is_cancelled = FALSE\n    GROUP BY customer_id\n),\ncohort AS (\n    SELECT *\n    FROM first_order\n    WHERE first_dt BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n),\nrepeated AS (\n    SELECT c.customer_id\n    FROM cohort c\n    JOIN g_orders o ON o.customer_id = c.customer_id\n    WHERE o.order_date >  c.first_dt\n      AND o.order_date <= c.first_dt + INTERVAL '90 days'\n      AND o.is_cancelled = FALSE\n    GROUP BY c.customer_id\n)\nSELECT COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL) AS n_repeated_within_90d,\n       COUNT(*) AS cohort_size,\n       ROUND(COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL)::DOUBLE\n             / NULLIF(COUNT(*), 0), 4) AS repeat_rate_90d\nFROM cohort c\nLEFT JOIN repeated r USING (customer_id)",
+      "expected_result": {
+        "columns": [
+          "n_repeated_within_90d",
+          "cohort_size",
+          "repeat_rate_90d"
+        ],
+        "rows": [
+          [
+            "101",
+            "188",
+            "0.5372"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.011",
+      "question": "For non-cancelled orders placed during 2025, which 5 brand pairs were most often co-ordered? Treat a pair as unordered so that (BrandX, BrandY) and (BrandY, BrandX) are the same pair, and count each order at most once per pair regardless of how many products of each brand the order contained. Restrict to product line items that were not returned. Return the alphabetically-earlier brand first, the other brand second, and the number of distinct orders containing both. Order from most co-orders down, breaking ties alphabetically by the first brand and then the second. Limit to 5.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH order_brands AS (\n    SELECT DISTINCT o.order_id, p.brand\n    FROM g_orders o\n    JOIN g_order_items oi USING (order_id)\n    JOIN g_products    p  ON oi.product_sku = p.sku\n    WHERE o.is_cancelled = FALSE\n      AND EXTRACT(YEAR FROM o.order_date) = 2025\n      AND oi.is_return = FALSE\n      AND oi.item_type = 'product'\n      AND p.brand IS NOT NULL\n)\nSELECT a.brand AS brand_a,\n       b.brand AS brand_b,\n       COUNT(*) AS co_order_count\nFROM order_brands a\nJOIN order_brands b\n  ON a.order_id = b.order_id\n AND a.brand < b.brand\nGROUP BY 1, 2\nORDER BY co_order_count DESC, brand_a, brand_b\nLIMIT 5",
+      "expected_result": {
+        "columns": [
+          "brand_a",
+          "brand_b",
+          "co_order_count"
+        ],
+        "rows": [
+          [
+            "GameMaster",
+            "NaturalCare",
+            "21"
+          ],
+          [
+            "BeautyFirst",
+            "HomeStyle",
+            "19"
+          ],
+          [
+            "ActiveLife",
+            "BookWorld",
+            "18"
+          ],
+          [
+            "BookWorld",
+            "FitGear",
+            "17"
+          ],
+          [
+            "FitGear",
+            "NaturalCare",
+            "17"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "ratko.012",
+      "question": "For non-cancelled orders placed during 2025, compare orders that had a voucher or discount code applied against orders that did not. For each of the two groups, return \u2014 in this exact column order \u2014 the raw boolean voucher flag (TRUE if a voucher was applied, FALSE otherwise; do not relabel as text), the number of orders, the average gross order value, the average net order margin, and the share of those orders that ended up containing at least one returned item. Round monetary averages to 2 decimals and the return share to 4 decimals. Return the voucher group (TRUE) first and the non-voucher group (FALSE) second.",
+      "difficulty": "very_hard",
+      "expected_sql": "SELECT has_voucher,\n       COUNT(*) AS n_orders,\n       ROUND(AVG(total_amount)::DOUBLE, 2)        AS avg_total_amount,\n       ROUND(AVG(total_margin_net)::DOUBLE, 2)    AS avg_net_margin,\n       ROUND(SUM(CASE WHEN has_return THEN 1 ELSE 0 END)::DOUBLE\n             / NULLIF(COUNT(*), 0), 4)             AS return_share\nFROM g_orders\nWHERE is_cancelled = FALSE\n  AND EXTRACT(YEAR FROM order_date) = 2025\nGROUP BY has_voucher\nORDER BY has_voucher DESC",
+      "expected_result": {
+        "columns": [
+          "has_voucher",
+          "n_orders",
+          "avg_total_amount",
+          "avg_net_margin",
+          "return_share"
+        ],
+        "rows": [
+          [
+            "True",
+            "570",
+            "702.07",
+            "249.32",
+            "0.2719"
+          ],
+          [
+            "False",
+            "864",
+            "751.48",
+            "276.12",
+            "0.3183"
+          ]
+        ],
+        "total_rows": 2,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.013",
+      "question": "Among brands with at least 100 product units originally ordered in 2025, what was the quantity-weighted return rate as a percentage \u2014 the share of ordered units that were later returned? Show the top 10 brands ranked from highest return rate to lowest, rounded to 2 decimal places.",
+      "difficulty": "hard",
+      "expected_sql": "WITH brand_qty AS (\n  SELECT p.brand,\n         SUM(CASE WHEN oi.is_return = FALSE THEN oi.product_quantity ELSE 0 END) AS units_ordered,\n         SUM(CASE WHEN oi.is_return = TRUE  THEN -oi.product_quantity ELSE 0 END) AS units_returned\n  FROM g_order_items oi\n  JOIN g_products p ON oi.product_sku = p.sku\n  WHERE oi.order_year = 2025\n    AND oi.item_type = 'product'\n  GROUP BY p.brand\n)\nSELECT brand,\n       ROUND(100.0 * units_returned / NULLIF(units_ordered, 0), 2) AS return_rate_pct\nFROM brand_qty\nWHERE units_ordered >= 100\nORDER BY return_rate_pct DESC\nLIMIT 10",
+      "expected_result": {
+        "columns": [
+          "brand",
+          "return_rate_pct"
+        ],
+        "rows": [
+          [
+            "GardenPro",
+            "25.63"
+          ],
+          [
+            "GadgetHub",
+            "24.76"
+          ],
+          [
+            "SmartTech",
+            "23.28"
+          ],
+          [
+            "MediaHub",
+            "22.8"
+          ],
+          [
+            "BookWorld",
+            "20.94"
+          ],
+          [
+            "ChicBoutique",
+            "20.37"
+          ],
+          [
+            "HealthPlus",
+            "20.35"
+          ],
+          [
+            "FitGear",
+            "20.24"
+          ],
+          [
+            "GameMaster",
+            "19.41"
+          ],
+          [
+            "LivingSpace",
+            "18.64"
+          ]
+        ],
+        "total_rows": 10,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.014",
+      "question": "Each product review is written about one specific product. Look up the top-level product category for that specific product, then for every top-level category compute the average review rating across all reviews of products belonging to that category. Round the average to 2 decimal places and order categories from highest average rating to lowest, breaking ties by category name alphabetically ascending.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT p.top_category_label,\n       ROUND(AVG(r.rating), 2) AS avg_rating\nFROM product_reviews r\nJOIN g_products p ON r.sku = p.sku\nGROUP BY p.top_category_label\nORDER BY avg_rating DESC, p.top_category_label ASC",
+      "expected_result": {
+        "columns": [
+          "top_category_label",
+          "avg_rating"
+        ],
+        "rows": [
+          [
+            "Electronics",
+            "3.77"
+          ],
+          [
+            "Books & Media",
+            "3.73"
+          ],
+          [
+            "Clothing",
+            "3.73"
+          ],
+          [
+            "Health & Beauty",
+            "3.73"
+          ],
+          [
+            "Toys & Games",
+            "3.73"
+          ],
+          [
+            "Sports & Outdoors",
+            "3.67"
+          ],
+          [
+            "Home & Garden",
+            "3.62"
+          ]
+        ],
+        "total_rows": 7,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.015",
+      "question": "Group customers into acquisition cohorts by the calendar month of their very first ever order \u2014 i.e., only customers whose first-ever recorded order (across the entire history) falls in 2024 count, and they are bucketed by that first order's month. For each such monthly cohort, compute the total gross margin those customers generated across all their non-cancelled orders placed at any point up to and including December 31, 2025. Represent the cohort month as a date set to the first day of that month (e.g., the January 2024 cohort appears as the date 2024-01-01). Order chronologically by cohort month and round the total margin to 2 decimal places.",
+      "difficulty": "hard",
+      "expected_sql": "WITH cohort AS (\n  SELECT customer_id,\n         CAST(DATE_TRUNC('month', first_order_date) AS DATE) AS cohort_month\n  FROM g_customer_analytics\n  WHERE first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'\n)\nSELECT c.cohort_month,\n       ROUND(SUM(o.total_margin_gross), 2) AS total_margin\nFROM cohort c\nJOIN g_orders o ON o.customer_id = c.customer_id\nWHERE o.is_cancelled = FALSE\n  AND o.order_date <= DATE '2025-12-31'\nGROUP BY c.cohort_month\nORDER BY c.cohort_month",
+      "expected_result": {
+        "columns": [
+          "cohort_month",
+          "total_margin"
+        ],
+        "rows": [
+          [
+            "2024-01-01",
+            "308623.16"
+          ],
+          [
+            "2024-02-01",
+            "149734.74"
+          ],
+          [
+            "2024-03-01",
+            "107074.98"
+          ],
+          [
+            "2024-04-01",
+            "50266.16"
+          ],
+          [
+            "2024-05-01",
+            "42676.76"
+          ],
+          [
+            "2024-06-01",
+            "28354.75"
+          ],
+          [
+            "2024-07-01",
+            "13898.08"
+          ],
+          [
+            "2024-08-01",
+            "25072.88"
+          ],
+          [
+            "2024-09-01",
+            "12952.69"
+          ],
+          [
+            "2024-10-01",
+            "11872.56"
+          ],
+          [
+            "2024-11-01",
+            "8461.01"
+          ],
+          [
+            "2024-12-01",
+            "3282.83"
+          ]
+        ],
+        "total_rows": 12,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.019",
+      "question": "Of all non-cancelled orders placed in 2025, what percentage were repeat purchases \u2014 orders placed by customers who had ordered at least once before? Round the percentage to 2 decimal places.",
+      "difficulty": "easy",
+      "expected_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN nth_order > 1 THEN 1 ELSE 0 END)\n             / NULLIF(COUNT(*), 0), 2) AS repeat_purchase_pct\nFROM g_orders\nWHERE order_year = 2025\n  AND is_cancelled = FALSE",
+      "expected_result": {
+        "columns": [
+          "repeat_purchase_pct"
+        ],
+        "rows": [
+          [
+            "88.7"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.020",
+      "question": "What was the overall average order value across all non-cancelled orders placed in 2025, computed as total gross revenue divided by the number of distinct orders? Round to 2 decimal places.",
+      "difficulty": "easy",
+      "expected_sql": "SELECT ROUND(SUM(total_amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS aov_2025\nFROM g_orders\nWHERE order_year = 2025\n  AND is_cancelled = FALSE",
+      "expected_result": {
+        "columns": [
+          "aov_2025"
+        ],
+        "rows": [
+          [
+            "731.84"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.021",
+      "question": "Which five carriers handled the highest number of shipments overall? Show the carrier name and the shipment count, ranked from highest to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT carrier, COUNT(*) AS shipment_count\nFROM shipments\nGROUP BY carrier\nORDER BY shipment_count DESC\nLIMIT 5",
+      "expected_result": {
+        "columns": [
+          "carrier",
+          "shipment_count"
+        ],
+        "rows": [
+          [
+            "DHL",
+            "994"
+          ],
+          [
+            "Swiss Post",
+            "798"
+          ],
+          [
+            "DPD",
+            "739"
+          ],
+          [
+            "FedEx",
+            "312"
+          ],
+          [
+            "UPS",
+            "289"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.022",
+      "question": "Consider the inventory snapshot taken on 2025-12-01. For every product appearing in that snapshot, the inventory record already exposes the number of units sold by that product over the seven days leading up to the snapshot \u2014 use that pre-recorded seven-day sales count rather than recomputing it from the underlying order line items, so that the answer matches the rest of the inventory analytics pipeline. The average daily sales rate is that seven-day sales count divided by seven, and a product's days-of-cover is its current stock quantity divided by that average daily sales rate. Skip any product that recorded zero sales in those seven days. For each warehouse location, return the average days-of-cover across all eligible products at that warehouse, rounded to one decimal place, ordered from lowest cover to highest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT warehouse_location,\n       ROUND(AVG(stock_quantity / NULLIF(units_sold_last_7_days / 7.0, 0)), 1) AS avg_days_of_cover\nFROM inventory_snapshots\nWHERE snapshot_date = DATE '2025-12-01'\n  AND units_sold_last_7_days > 0\nGROUP BY warehouse_location\nORDER BY avg_days_of_cover ASC",
+      "expected_result": {
+        "columns": [
+          "warehouse_location",
+          "avg_days_of_cover"
+        ],
+        "rows": [
+          [
+            "WH-ZURICH",
+            "1158.2"
+          ],
+          [
+            "WH-BASEL",
+            "1247.1"
+          ],
+          [
+            "WH-BERN",
+            "1315.8"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.023",
+      "question": "For each top-level product category, what percentage of non-cancelled orders that contained at least one product from that category also had a voucher applied? Round the percentage to 2 decimal places, ordered from highest attach rate to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "WITH order_category AS (\n  SELECT DISTINCT o.order_id, p.top_category_label, o.has_voucher\n  FROM g_orders o\n  JOIN g_order_items oi ON o.order_id = oi.order_id\n  JOIN g_products p ON oi.product_sku = p.sku\n  WHERE o.is_cancelled = FALSE\n    AND oi.item_type = 'product'\n)\nSELECT top_category_label,\n       ROUND(100.0 * SUM(CASE WHEN has_voucher THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS voucher_attach_pct\nFROM order_category\nGROUP BY top_category_label\nORDER BY voucher_attach_pct DESC",
+      "expected_result": {
+        "columns": [
+          "top_category_label",
+          "voucher_attach_pct"
+        ],
+        "rows": [
+          [
+            "Toys & Games",
+            "41.16"
+          ],
+          [
+            "Clothing",
+            "40.39"
+          ],
+          [
+            "Health & Beauty",
+            "39.75"
+          ],
+          [
+            "Home & Garden",
+            "38.9"
+          ],
+          [
+            "Books & Media",
+            "37.6"
+          ],
+          [
+            "Sports & Outdoors",
+            "37.37"
+          ],
+          [
+            "Electronics",
+            "37.2"
+          ]
+        ],
+        "total_rows": 7,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.024",
+      "question": "For shipments created in 2025, what was the total shipping margin by carrier \u2014 the difference between what customers paid for shipping and what the company paid the carrier? Round to 2 decimal places and order from highest margin to lowest.",
+      "difficulty": "hard",
+      "expected_sql": "SELECT carrier,\n       ROUND(SUM(shipping_cost - carrier_cost), 2) AS shipping_margin\nFROM shipments\nWHERE EXTRACT(YEAR FROM created_at) = 2025\nGROUP BY carrier\nORDER BY shipping_margin DESC",
+      "expected_result": {
+        "columns": [
+          "carrier",
+          "shipping_margin"
+        ],
+        "rows": [
+          [
+            "DHL",
+            "1711.56"
+          ],
+          [
+            "Swiss Post",
+            "1449.28"
+          ],
+          [
+            "DPD",
+            "1448.72"
+          ],
+          [
+            "UPS",
+            "620.47"
+          ],
+          [
+            "FedEx",
+            "536.98"
+          ]
+        ],
+        "total_rows": 5,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.025",
+      "question": "Among suppliers with at least 5 delivered purchase orders, what is their on-time-in-full delivery rate \u2014 the percentage of delivered purchase orders where the actual delivery date was on or before the expected delivery date? Show the top 10 suppliers ranked from highest OTIF to lowest, rounded to 2 decimal places.",
+      "difficulty": "hard",
+      "expected_sql": "WITH supplier_pos AS (\n  SELECT s.supplier_name,\n         po.purchase_order_id,\n         CASE WHEN po.actual_delivery_date <= po.expected_delivery_date THEN 1 ELSE 0 END AS on_time\n  FROM supplier_purchase_orders po\n  JOIN suppliers s ON po.supplier_id = s.supplier_id\n  WHERE po.status = 'delivered'\n)\nSELECT supplier_name,\n       ROUND(100.0 * SUM(on_time) / NULLIF(COUNT(*), 0), 2) AS otif_rate_pct\nFROM supplier_pos\nGROUP BY supplier_name\nHAVING COUNT(*) >= 5\nORDER BY otif_rate_pct DESC\nLIMIT 10",
+      "expected_result": {
+        "columns": [
+          "supplier_name",
+          "otif_rate_pct"
+        ],
+        "rows": [
+          [
+            "Dragon Electronics Ltd",
+            "63.08"
+          ],
+          [
+            "SmartParts AG",
+            "61.64"
+          ],
+          [
+            "Alpine Textiles AG",
+            "61.04"
+          ],
+          [
+            "HomeGoods Europe GmbH",
+            "60.0"
+          ],
+          [
+            "TechSource GmbH",
+            "57.89"
+          ],
+          [
+            "MediaDistro GmbH",
+            "56.96"
+          ],
+          [
+            "ActiveGear GmbH",
+            "56.58"
+          ],
+          [
+            "BookSource Ltd",
+            "56.16"
+          ],
+          [
+            "NaturaCare SRL",
+            "54.55"
+          ],
+          [
+            "Nordic Fabrics AB",
+            "53.03"
+          ]
+        ],
+        "total_rows": 10,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.026",
+      "question": "Take the cohort of customers whose very first ever order (across their entire history with the company, regardless of whether that first order ended up cancelled or not) was placed between January 1 and March 31, 2024 inclusive. Of that cohort, what percentage placed at least one additional non-cancelled order on a date strictly after their first-order date and on or before December 31, 2024? Round the percentage to 2 decimal places.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH cohort AS (\n  SELECT customer_id, first_order_date\n  FROM g_customer_analytics\n  WHERE first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n),\nretained AS (\n  SELECT DISTINCT c.customer_id\n  FROM cohort c\n  JOIN g_orders o ON o.customer_id = c.customer_id\n  WHERE o.is_cancelled = FALSE\n    AND o.order_date > c.first_order_date\n    AND o.order_date <= DATE '2024-12-31'\n)\nSELECT ROUND(100.0 * (SELECT COUNT(*) FROM retained)\n             / NULLIF((SELECT COUNT(*) FROM cohort), 0), 2) AS retention_pct",
+      "expected_result": {
+        "columns": [
+          "retention_pct"
+        ],
+        "rows": [
+          [
+            "78.76"
+          ]
+        ],
+        "total_rows": 1,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    },
+    {
+      "id": "filip.027",
+      "question": "For each device category, what was the session-level conversion rate from product view to purchase in 2025? A session counts as converted if it had at least one view_item event and at least one purchase event. Express the rate as a percentage rounded to 2 decimal places and order from highest conversion to lowest.",
+      "difficulty": "very_hard",
+      "expected_sql": "WITH session_summary AS (\n  SELECT session_id,\n         MAX(device_category) AS device_category,\n         MAX(CASE WHEN event_name = 'view_item' THEN 1 ELSE 0 END) AS had_view,\n         MAX(CASE WHEN event_name = 'purchase'  THEN 1 ELSE 0 END) AS had_purchase\n  FROM silver_google_events_mock\n  WHERE EXTRACT(YEAR FROM event_timestamp) = 2025\n  GROUP BY session_id\n)\nSELECT device_category,\n       ROUND(100.0 * SUM(CASE WHEN had_view = 1 AND had_purchase = 1 THEN 1 ELSE 0 END)\n             / NULLIF(SUM(had_view), 0), 2) AS view_to_purchase_pct\nFROM session_summary\nWHERE had_view = 1\nGROUP BY device_category\nORDER BY view_to_purchase_pct DESC",
+      "expected_result": {
+        "columns": [
+          "device_category",
+          "view_to_purchase_pct"
+        ],
+        "rows": [
+          [
+            "mobile",
+            "16.96"
+          ],
+          [
+            "tablet",
+            "16.26"
+          ],
+          [
+            "desktop",
+            "15.39"
+          ]
+        ],
+        "total_rows": 3,
+        "truncated": false
+      },
+      "baseline": {
+        "sql": "",
+        "pass": false,
+        "soft": 0.0,
+        "time": 0,
+        "tokens": 0,
+        "detail": "Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval"
+      }
+    }
+  ]
+}

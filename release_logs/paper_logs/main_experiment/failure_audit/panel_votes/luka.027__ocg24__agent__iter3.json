@@ -1,0 +1,74 @@
+{
+ "key": "luka.027__ocg24__agent__iter3",
+ "qid": "luka.027",
+ "tier": 24,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "anchored the 2025 window on campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.6,
+    "reason": "Spend matches the gold exactly for both channels, but attributed revenue differs (115843.31 vs 117078.64 and 166553.30 vs 161773.17) because the system dated the revenue window by the touchpoint rather than by the order, including 2025 touchpoints on 2026 orders and excluding 2024 touchpoints on 2025 orders. g_orders.order_date was in the seed and used elsewhere in the query, so a wrong column was picked; a reviewer could equally read this as LOGIC_FILTER."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__agent__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"anchored the 2025 window on campaign_attributions.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.6, \"reason\": \"Spend matches the gold exactly for both channels, but attributed revenue differs (115843.31 vs 117078.64 and 166553.30 vs 161773.17) because the system dated the revenue window by the touchpoint rather than by the order, including 2025 touchpoints on 2026 orders and excluding 2024 touchpoints on 2025 orders. g_orders.order_date was in the seed and used elsewhere in the query, so a wrong column was picked; a reviewer could equally read this as LOGIC_FILTER.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "date filter on touchpoint_date instead of order_date",
+    "confidence": 0.85,
+    "reason": "The revenue CTE restricted the year with EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 instead of gold's order_date year, so 2025 touchpoints on 2024/2026 orders were counted and late-2024 touchpoints on 2025 orders were lost; spend matched exactly while attributed revenue drifted for both channels (google_ads 115843.31 vs 117078.64)."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"date filter on touchpoint_date instead of order_date\", \"confidence\": 0.85, \"reason\": \"The revenue CTE restricted the year with EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 instead of gold's order_date year, so 2025 touchpoints on 2024/2026 orders were counted and late-2024 touchpoints on 2025 orders were lost; spend matched exactly while attributed revenue drifted for both channels (google_ads 115843.31 vs 117078.64).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "wrong date basis: year filtered on campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.75,
+    "reason": "Spend matches the gold exactly for both channels; the revenue leg differs because the agent anchored the 2025 window on the touchpoint date rather than on the order date, admitting 2025 touchpoints on non-2025 orders and dropping 2025 orders touched in 2024 (google_ads 115843.31 vs 117078.64, meta_ads 166553.30 vs 161773.17)."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"wrong date basis: year filtered on campaign_attributions.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.75, \"reason\": \"Spend matches the gold exactly for both channels; the revenue leg differs because the agent anchored the 2025 window on the touchpoint date rather than on the order date, admitting 2025 touchpoints on non-2025 orders and dropping 2025 orders touched in 2024 (google_ads 115843.31 vs 117078.64, meta_ads 166553.30 vs 161773.17).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window anchored to campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.6,
+    "reason": "Spend matches gold exactly and only attributed revenue is off, because the system dated the revenue side by the touchpoint rather than by the order: the question asks for attributed revenue from non-cancelled orders placed in 2025, and g_orders.order_date was visible and used elsewhere in the same query family."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__agent__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 window anchored to campaign_attributions.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.6, \"reason\": \"Spend matches gold exactly and only attributed revenue is off, because the system dated the revenue side by the touchpoint rather than by the order: the question asks for attributed revenue from non-cancelled orders placed in 2025, and g_orders.order_date was visible and used elsewhere in the same query family.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 year filter applied to ca.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.85,
+    "reason": "Spend matches gold exactly for both channels, but the revenue CTE dated the window by the attribution touchpoint rather than the order, so late-2024 touchpoints on 2025 orders (and 2025 touchpoints on 2026 orders) shift the attributed revenue (google_ads 115843.31 vs 117078.64, meta_ads 166553.30 vs 161773.17)."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 year filter applied to ca.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.85, \"reason\": \"Spend matches gold exactly for both channels, but the revenue CTE dated the window by the attribution touchpoint rather than the order, so late-2024 touchpoints on 2025 orders (and 2025 touchpoints on 2026 orders) shift the attributed revenue (google_ads 115843.31 vs 117078.64, meta_ads 166553.30 vs 161773.17).\"}",
+   "usage": null
+  }
+ ]
+}

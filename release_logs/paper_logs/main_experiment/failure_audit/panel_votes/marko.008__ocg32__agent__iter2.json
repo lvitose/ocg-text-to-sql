@@ -1,0 +1,74 @@
+{
+ "key": "marko.008__ocg32__agent__iter2",
+ "qid": "marko.008",
+ "tier": 32,
+ "system": "agent",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_09/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "PO-level dedup vs gold's line-item fan-out weighting",
+    "confidence": 0.6,
+    "reason": "The system picked the same best/worst suppliers and near-identical averages, differing only because it took DISTINCT (brand, supplier, purchase_order) before averaging while gold lets the join to supplier_purchase_order_items weight a PO once per matching line item. The question says the average is taken across the supplier's delivered purchase orders that contain at least one product of the brand, so the system's per-PO reading is at least as defensible as the gold."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__agent__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"PO-level dedup vs gold's line-item fan-out weighting\", \"confidence\": 0.6, \"reason\": \"The system picked the same best/worst suppliers and near-identical averages, differing only because it took DISTINCT (brand, supplier, purchase_order) before averaging while gold lets the join to supplier_purchase_order_items weight a PO once per matching line item. The question says the average is taken across the supplier's delivered purchase orders that contain at least one product of the brand, so the system's per-PO reading is at least as defensible as the gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_09/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold weights each PO by its matching line items; system averages over distinct POs as the question states",
+    "confidence": 0.7,
+    "reason": "The question defines shipping time as averaged across the supplier's delivered purchase orders containing at least one product of the brand, which is the system's DISTINCT (brand, supplier, purchase_order_id) average; gold joins supplier_purchase_order_items without deduplication so a PO with several line items of the same brand is counted several times, shifting every average by a few tenths and reshuffling the gap ranking. The system's structure otherwise mirrors gold (same filters, same ROW_NUMBER tie-breaks, same HAVING and LIMIT), so the gold's fan-out is the debatable part."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__agent__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"gold weights each PO by its matching line items; system averages over distinct POs as the question states\", \"confidence\": 0.7, \"reason\": \"The question defines shipping time as averaged across the supplier's delivered purchase orders containing at least one product of the brand, which is the system's DISTINCT (brand, supplier, purchase_order_id) average; gold joins supplier_purchase_order_items without deduplication so a PO with several line items of the same brand is counted several times, shifting every average by a few tenths and reshuffling the gap ranking. The system's structure otherwise mirrors gold (same filters, same ROW_NUMBER tie-breaks, same HAVING and LIMIT), so the gold's fan-out is the debatable part.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_09/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "PO-grain average (system) vs gold's PO x line-item fan-out",
+    "confidence": 0.68,
+    "reason": "The question asks for the average 'across all of that supplier's delivered purchase orders that contain at least one product of the given brand', which is the system's reading (DISTINCT purchase_order_id before AVG); the gold averages over the spo x spoi x products join, so a PO with three lines of the brand is weighted three times, making the gold the debatable side of this small ranking difference."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__agent__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"PO-grain average (system) vs gold's PO x line-item fan-out\", \"confidence\": 0.68, \"reason\": \"The question asks for the average 'across all of that supplier's delivered purchase orders that contain at least one product of the given brand', which is the system's reading (DISTINCT purchase_order_id before AVG); the gold averages over the spo x spoi x products join, so a PO with three lines of the brand is weighted three times, making the gold the debatable side of this small ranking difference.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_09/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold weights each PO by brand line-item count",
+    "confidence": 0.7,
+    "reason": "The question defines shipping time as averaged across the supplier's delivered purchase orders that contain at least one product of the brand, which is exactly the system's DISTINCT (brand, supplier, purchase_order_id) average; gold omits that DISTINCT, so a PO with several line items of the same brand is counted multiple times in its AVG. The two queries are otherwise structurally identical, making the gold the debatable side."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__agent__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"gold weights each PO by brand line-item count\", \"confidence\": 0.7, \"reason\": \"The question defines shipping time as averaged across the supplier's delivered purchase orders that contain at least one product of the brand, which is exactly the system's DISTINCT (brand, supplier, purchase_order_id) average; gold omits that DISTINCT, so a PO with several line items of the same brand is counted multiple times in its AVG. The two queries are otherwise structurally identical, making the gold the debatable side.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_09/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold averages shipping days per line item (fan-out); system averages per distinct purchase order",
+    "confidence": 0.6,
+    "reason": "The only difference is the averaging grain: the gold joins supplier_purchase_order_items and g_products without deduplicating, so a PO with several line items of a brand is counted once per line, whereas the agent's SELECT DISTINCT ... purchase_order_id averages one value per PO. The question says the average is taken across the supplier's delivered purchase orders that contain at least one product of the brand, so the agent's per-PO grain is the faithful reading and the gold's fan-out is the debatable part."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__agent__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"gold averages shipping days per line item (fan-out); system averages per distinct purchase order\", \"confidence\": 0.6, \"reason\": \"The only difference is the averaging grain: the gold joins supplier_purchase_order_items and g_products without deduplicating, so a PO with several line items of a brand is counted once per line, whereas the agent's SELECT DISTINCT ... purchase_order_id averages one value per PO. The question says the average is taken across the supplier's delivered purchase orders that contain at least one product of the brand, so the agent's per-PO grain is the faithful reading and the gold's fan-out is the debatable part.\"}",
+   "usage": null
+  }
+ ]
+}

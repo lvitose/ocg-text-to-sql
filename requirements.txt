@@ -1,0 +1,18 @@
+# Core
+duckdb>=1.0.0
+pyyaml>=6.0
+google-generativeai>=0.8.0
+sentence-transformers>=3.0.0
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Data generation
+faker>=20.0.0
+
+# Dashboard & visualization
+dash>=2.17.0
+dash-bootstrap-components>=1.6.0
+plotly>=5.22.0
+
+# Optional: OpenAI embeddings (--embedding openai)
+# openai>=1.0.0

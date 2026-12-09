@@ -1,0 +1,74 @@
+{
+ "key": "filip.013__ocg24__agent__iter3",
+ "qid": "filip.013",
+ "tier": 24,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "added o.is_cancelled = FALSE; also dropped the gold's item_type = 'product' restriction",
+    "confidence": 0.8,
+    "reason": "The system joined g_orders solely to add an is_cancelled = FALSE predicate that the gold does not apply, changing the unit base per brand and reshuffling the top-10 ranking (GadgetHub and BookWorld drop out, HealthPlus and FitGear enter). It also omits item_type = 'product', though that may be neutralised by the INNER JOIN to g_products dropping voucher and shipping lines; the return-quantity arithmetic (ABS vs negation) is equivalent."
+   },
+   "raw": "{\"key\": \"filip.013__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"added o.is_cancelled = FALSE; also dropped the gold's item_type = 'product' restriction\", \"confidence\": 0.8, \"reason\": \"The system joined g_orders solely to add an is_cancelled = FALSE predicate that the gold does not apply, changing the unit base per brand and reshuffling the top-10 ranking (GadgetHub and BookWorld drop out, HealthPlus and FitGear enter). It also omits item_type = 'product', though that may be neutralised by the INNER JOIN to g_products dropping voucher and shipping lines; the return-quantity arithmetic (ABS vs negation) is equivalent.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing item_type='product'; extra is_cancelled restriction",
+    "confidence": 0.7,
+    "reason": "The system omitted gold's oi.item_type = 'product' filter, so voucher and shipping lines entered the ordered/returned unit counts, and it additionally joined g_orders to require is_cancelled = FALSE, a restriction gold does not apply; the per-brand rates and hence the top-10 ranking shift (GardenPro 25.32 vs 25.63, HealthPlus/FitGear displacing GadgetHub/BookWorld)."
+   },
+   "raw": "{\"key\": \"filip.013__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing item_type='product'; extra is_cancelled restriction\", \"confidence\": 0.7, \"reason\": \"The system omitted gold's oi.item_type = 'product' filter, so voucher and shipping lines entered the ordered/returned unit counts, and it additionally joined g_orders to require is_cancelled = FALSE, a restriction gold does not apply; the per-brand rates and hence the top-10 ranking shift (GardenPro 25.32 vs 25.63, HealthPlus/FitGear displacing GadgetHub/BookWorld).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing item_type='product'; added an is_cancelled filter the gold does not apply",
+    "confidence": 0.78,
+    "reason": "The agent used the right tables, join and quantity columns but omitted the gold's oi.item_type = 'product' restriction, so voucher and shipping lines enter the denominator, and it additionally joined g_orders to filter is_cancelled = FALSE, which the gold does not do. The combined filter drift changes every brand's rate (GardenPro 25.32 vs 25.63) and reshuffles the top-10 ranking."
+   },
+   "raw": "{\"key\": \"filip.013__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing item_type='product'; added an is_cancelled filter the gold does not apply\", \"confidence\": 0.78, \"reason\": \"The agent used the right tables, join and quantity columns but omitted the gold's oi.item_type = 'product' restriction, so voucher and shipping lines enter the denominator, and it additionally joined g_orders to filter is_cancelled = FALSE, which the gold does not do. The combined filter drift changes every brand's rate (GardenPro 25.32 vs 25.63) and reshuffles the top-10 ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing item_type='product' plus an extra is_cancelled=FALSE restriction",
+    "confidence": 0.78,
+    "reason": "Every gold column was in the seed; the system simply omitted the oi.item_type = 'product' restriction (so voucher and shipping lines enter the unit counts) and added an unrequested join to g_orders with is_cancelled = FALSE, which shifts both numerator and denominator and reorders the top-10 brands."
+   },
+   "raw": "{\"key\": \"filip.013__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing item_type='product' plus an extra is_cancelled=FALSE restriction\", \"confidence\": 0.78, \"reason\": \"Every gold column was in the seed; the system simply omitted the oi.item_type = 'product' restriction (so voucher and shipping lines enter the unit counts) and added an unrequested join to g_orders with is_cancelled = FALSE, which shifts both numerator and denominator and reorders the top-10 brands.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE filter (plus no item_type = 'product' restriction)",
+    "confidence": 0.7,
+    "reason": "The agent joined g_orders purely to add is_cancelled = FALSE, a filter gold does not apply, which changes every brand's unit counts and reshuffles the top-10 (GardenPro 25.32 vs 25.63, HealthPlus/FitGear displacing GadgetHub/BookWorld); it also omitted gold's item_type = 'product' restriction, though the g_products join likely already removes voucher and shipping lines. Notably the seed's return_rate metric card explicitly instructs excluding cancelled orders, so the KG guidance conflicts with the gold here."
+   },
+   "raw": "{\"key\": \"filip.013__ocg24__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE filter (plus no item_type = 'product' restriction)\", \"confidence\": 0.7, \"reason\": \"The agent joined g_orders purely to add is_cancelled = FALSE, a filter gold does not apply, which changes every brand's unit counts and reshuffles the top-10 (GardenPro 25.32 vs 25.63, HealthPlus/FitGear displacing GadgetHub/BookWorld); it also omitted gold's item_type = 'product' restriction, though the g_products join likely already removes voucher and shipping lines. Notably the seed's return_rate metric card explicitly instructs excluding cancelled orders, so the KG guidance conflicts with the gold here.\"}",
+   "usage": null
+  }
+ ]
+}

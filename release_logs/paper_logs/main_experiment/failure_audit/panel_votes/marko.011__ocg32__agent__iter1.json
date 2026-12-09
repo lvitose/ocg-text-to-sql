@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg32__agent__iter1",
+ "qid": "marko.011",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among equal headcount change",
+    "confidence": 0.8,
+    "reason": "Every department's six values match gold exactly; only departments tied on absolute change (e.g. sales and engineering, both +2) appear in a different order under the identical ORDER BY change DESC, which the comparator scores positionally."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order among equal headcount change\", \"confidence\": 0.8, \"reason\": \"Every department's six values match gold exactly; only departments tied on absolute change (e.g. sales and engineering, both +2) appear in a different order under the identical ORDER BY change DESC, which the comparator scores positionally.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_ORDERING",
+    "subtype": "tie-break on the change value; gold also specifies no tie-break",
+    "confidence": 0.62,
+    "reason": "Every visible headcount, change, rate and projection matches gold; the mismatches are departments tied on absolute change (engineering/sales both +2) coming back in a different order, and neither query specifies a tie-break."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__agent__iter1\", \"category\": \"LOGIC_ORDERING\", \"subtype\": \"tie-break on the change value; gold also specifies no tie-break\", \"confidence\": 0.62, \"reason\": \"Every visible headcount, change, rate and projection matches gold; the mismatches are departments tied on absolute change (engineering/sales both +2) coming back in a different order, and neither query specifies a tie-break.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal headcount changes",
+    "confidence": 0.78,
+    "reason": "Every headcount, change, rate and projection in the visible rows equals gold; the mismatches are departments tied on absolute change (e.g. engineering and sales, both +2) coming back in a different order under an ORDER BY that has no tie-breaker in either query."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break row order among equal headcount changes\", \"confidence\": 0.78, \"reason\": \"Every headcount, change, rate and projection in the visible rows equals gold; the mismatches are departments tied on absolute change (e.g. engineering and sales, both +2) coming back in a different order under an ORDER BY that has no tie-breaker in either query.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break ordering artefact",
+    "confidence": 0.82,
+    "reason": "Every headcount, change, growth rate and projection matches the gold; only departments tied on the ORDER BY key (sales and engineering, both +2) come back in a different order, and neither query defines a tie-break. Nothing in the system's logic is wrong."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break ordering artefact\", \"confidence\": 0.82, \"reason\": \"Every headcount, change, growth rate and projection matches the gold; only departments tied on the ORDER BY key (sales and engineering, both +2) come back in a different order, and neither query defines a tie-break. Nothing in the system's logic is wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal headcount changes",
+    "confidence": 0.6,
+    "reason": "All five visible rows match gold exactly on headcount, change, growth rate and projection, and the rows differ only where the change value ties (sales and engineering both +2), which ORDER BY absolute_change DESC leaves undetermined in both queries; the 4/8 verdict implies two further swapped positions among the unseen rows, consistent with a second tie pair. The three seed-missing employees columns were surfaced by the agent's get_table_columns call and used correctly."
+   },
+   "raw": "{\"key\": \"marko.011__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break row order among equal headcount changes\", \"confidence\": 0.6, \"reason\": \"All five visible rows match gold exactly on headcount, change, growth rate and projection, and the rows differ only where the change value ties (sales and engineering both +2), which ORDER BY absolute_change DESC leaves undetermined in both queries; the 4/8 verdict implies two further swapped positions among the unseen rows, consistent with a second tie pair. The three seed-missing employees columns were surfaced by the agent's get_table_columns call and used correctly.\"}",
+   "usage": null
+  }
+ ]
+}

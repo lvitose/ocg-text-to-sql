@@ -1,0 +1,56 @@
+{
+  "name": "xval2_gemini25pro_1c",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "3193475cf3bfe922dfebf9e63f5a2f2d4740b271",
+  "started": "2026-10-05T09:34:18.184576",
+  "iters": 1,
+  "workers": 4,
+  "family": "gemini",
+  "model": "gemini-2.5-pro",
+  "runs": [
+    {
+      "label": "xval2_gemini25pro_p1c_agent_ocg24_sch14_iter1",
+      "part": "1c",
+      "system": "agent",
+      "tier": 24,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20261005_094351_xval2_gemini25pro_p1c_agent_ocg24_sch14_iter1.json",
+      "finished": "2026-10-05T09:43:55.518922"
+    },
+    {
+      "label": "xval2_gemini25pro_p1c_bfull_ocg24_sch14_iter1",
+      "part": "1c",
+      "system": "bfull",
+      "tier": 24,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20261005_094859_xval2_gemini25pro_p1c_bfull_ocg24_sch14_iter1.json",
+      "finished": "2026-10-05T09:49:01.841584"
+    },
+    {
+      "label": "xval2_gemini25pro_p1c_agent_ocg32_sch14_iter1",
+      "part": "1c",
+      "system": "agent",
+      "tier": 32,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20261005_095845_xval2_gemini25pro_p1c_agent_ocg32_sch14_iter1.json",
+      "finished": "2026-10-05T09:58:49.977277"
+    },
+    {
+      "label": "xval2_gemini25pro_p1c_bfull_ocg32_sch14_iter1",
+      "part": "1c",
+      "system": "bfull",
+      "tier": 32,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20261005_100423_xval2_gemini25pro_p1c_bfull_ocg32_sch14_iter1.json",
+      "finished": "2026-10-05T10:04:25.992525"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "key": "luka.022__ocg32__baseline__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested FX conversion of spend to CHF",
+    "confidence": 0.6,
+    "reason": "Gold sums spend_amount at face value; the system multiplied every row by a currency_exchange_rates rate to CHF, which shifts the per-channel totals (e.g. google_ads 316013.61 vs 317172.41) and flips one position. The question never asks for currency conversion, and sibling questions in this suite state the face-value convention explicitly."
+  },
+  {
+    "key": "luka.027__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "revenue year taken from ca.touchpoint_date instead of o.order_date; plus FX conversion and relabelled channel values",
+    "confidence": 0.6,
+    "reason": "Attributed revenue is restricted by EXTRACT(YEAR FROM ca.touchpoint_date)=2025 rather than the order's own 2025 window, so both channels' revenue and ROAS are wrong (161773.17 -> 166553.30). Secondary deviations are the unrequested CHF conversion of spend and rewriting the channel keys as 'Google Ads'/'Meta Ads'."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter2",
+    "category": "LOGIC_ORDERING",
+    "subtype": "unspecified tie-break among departments with equal change; FLOAT cast also leaves values un-rounded",
+    "confidence": 0.55,
+    "reason": "The computed figures agree with gold (the 22.219999.../80.6699... noise is a single-precision FLOAT cast; the comparator accepts sub-1% numeric gaps elsewhere in this batch, so 1e-8 noise cannot be what failed), so the 3 unmatched positions come from ordering the change=1 ties differently (finance vs hr), which gold's ORDER BY leaves undetermined."
+  },
+  {
+    "key": "marko.012__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter",
+    "confidence": 0.8,
+    "reason": "The system added a touchpoint-date year filter that gold does not apply, dropping attribution rows whose touchpoint fell outside 2025 and lowering the attributed margin for most audiences (e.g. geo_de 57550.17 vs 59339.68). Spend is identical, so the extra filter is the sole cause."
+  },
+  {
+    "key": "marko.019__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.85,
+    "reason": "Right table and right date filter, but the system added a legal_basis predicate that excludes 2 of the 56 requests (54 vs 56); the question simply asks how many data subject requests were received in 2025."
+  },
+  {
+    "key": "marko.021__ocg32__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels emitted as '30-50 years' instead of '30-50'",
+    "confidence": 0.75,
+    "reason": "Bucketing, customer counts, revenue and margin are identical to gold in every row; the only difference is the ' years' suffix appended to the label strings, so the mismatch is a cosmetic labelling artefact rather than a different answer."
+  },
+  {
+    "key": "marko.029__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and is_return=FALSE filters",
+    "confidence": 0.8,
+    "reason": "Gold sums revenue_net over all non-cancelled order items with a product_sku, while the system additionally excluded return lines and non-product line types, changing every brand's yearly revenue and hence the ratios and the top-3 set (HealthPlus 0.78 vs 0.75, ElectroMax entering)."
+  },
+  {
+    "key": "ratko.018__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency='CHF' restriction, FX conversion used instead",
+    "confidence": 0.65,
+    "reason": "Gold reads 'total CHF spend' as the daily records already booked in CHF (spend_currency='CHF'), the reading the sibling questions spell out; the system instead converted foreign-currency spend, which lifts CMP-2025-006 over the 5,000 threshold and shifts the whole top-5 by one position. The system's reading is defensible but is not the suite's convention."
+  },
+  {
+    "key": "filip.002__ocg32__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested FX conversion of contract value_total to CHF",
+    "confidence": 0.6,
+    "reason": "Executive selection, ranking, contract counts and activity counts all match gold; only the signed values differ because the system multiplied value_total by a CHF exchange rate instead of summing at face value (579416.98 vs 546059.72). The five schema-validation retries are incidental - SQL was produced and ran, so this is not a crash."
+  },
+  {
+    "key": "filip.003__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level g_orders.total_amount_net instead of item-level SUM(revenue_net) with is_return=FALSE",
+    "confidence": 0.7,
+    "reason": "Gold defines 2025 revenue as the sum of non-returned order-item revenue_net, but the system summed the order-level total_amount_net column, which nets returns differently and changes the composite scores (LM-000337 13663.46 vs 13957.17) and drops LM-000221 out of the top 10. The correct column was visible in the full-schema dump."
+  },
+  {
+    "key": "filip.004__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled=FALSE on acquisition orders; plus FX conversion of spend",
+    "confidence": 0.65,
+    "reason": "The system restricted newly acquired customers to non-cancelled first orders, a filter gold does not apply, cutting the acquisition counts (6->4, 4->2, 7->5) and thus the CAC ranking; the unrequested CHF conversion additionally perturbs the spend column (1055.59 vs 1026.49)."
+  },
+  {
+    "key": "filip.005__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra attribution_weight=1.0 predicate and ca.customer_id=go.customer_id join condition; LEFT JOIN also emits 2 spend-only channels",
+    "confidence": 0.65,
+    "reason": "Spend is computed exactly as gold, but the new-customer counts are depressed by the extra attribution_weight=1.0 predicate and the added customer_id equality (tiktok_ads 1 vs 2, meta_ads 6 vs 8), which changes the CAC values and their order; the LEFT JOIN from spend also returns 8 rows instead of 6."
+  },
+  {
+    "key": "filip.006__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "cohort defined as first non-cancelled order in g_orders instead of g_customer_analytics.first_order_date",
+    "confidence": 0.6,
+    "reason": "By deriving the cohort from MIN(order_date) over non-cancelled orders only, customers whose true first order was cancelled slide into a later month, which both shrinks early cohorts and grows later ones (Jan 84 vs 88, Mar 47 vs 46) and yields a 12th cohort month; every downstream CAC, margin and payback figure follows from that."
+  },
+  {
+    "key": "filip.012__ocg32__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') integer boundary count instead of fractional hours",
+    "confidence": 0.8,
+    "reason": "Gold measures resolution time as (JULIAN(resolved_at)-JULIAN(detected_at))*24, a continuous value, while DATE_DIFF('hour', ...) counts whole hour boundaries, so the median and mean are off (2.5 vs 2.6, 3.5 vs 3.4) even though the incident filter and count (4) are right; the reversed column order compounds the mismatch."
+  },
+  {
+    "key": "filip.013__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE filter on the order items",
+    "confidence": 0.7,
+    "reason": "Gold scopes the 2025 units to oi.order_year and item_type='product' with no cancellation predicate, while the system joined g_orders and dropped cancelled orders, changing both numerator and denominator per brand (GardenPro 25.32 vs 25.63) and pushing GadgetHub out of the top 10."
+  }
+]

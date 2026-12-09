@@ -1,0 +1,74 @@
+{
+ "key": "filip.005__ocg32__agent__iter3",
+ "qid": "filip.005",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN driven from spend side instead of INNER JOIN",
+    "confidence": 0.7,
+    "reason": "Gold inner-joins new-customer counts to channel spend, while the system drove the query from channel spend with a LEFT JOIN, adding two channels (affiliate, direct_mail) that acquired zero customers and reporting their CAC as 0.00. The shared channels' CAC values are identical, so the join type is the only defect."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN driven from spend side instead of INNER JOIN\", \"confidence\": 0.7, \"reason\": \"Gold inner-joins new-customer counts to channel spend, while the system drove the query from channel spend with a LEFT JOIN, adding two channels (affiliate, direct_mail) that acquired zero customers and reporting their CAC as 0.00. The shared channels' CAC values are identical, so the join type is the only defect.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT instead of INNER join between spend and new customers",
+    "confidence": 0.75,
+    "reason": "The system drove off channel_spend with a LEFT JOIN to new customers, so channels with zero newly-acquired customers survive with CAC coerced to 0.00 and sort to the top (8 rows vs the gold's 6); the gold's INNER JOIN keeps only channels that actually acquired customers."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT instead of INNER join between spend and new customers\", \"confidence\": 0.75, \"reason\": \"The system drove off channel_spend with a LEFT JOIN to new customers, so channels with zero newly-acquired customers survive with CAC coerced to 0.00 and sort to the top (8 rows vs the gold's 6); the gold's INNER JOIN keeps only channels that actually acquired customers.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend side instead of INNER; kept channels with zero acquired customers",
+    "confidence": 0.8,
+    "reason": "Gold INNER-joins new-customer counts to channel spend (6 channels); the system drove off channel spend with a LEFT JOIN, returning 8 rows including 'affiliate' and 'direct_mail' with 0 customers and a bogus CAC of 0.00, which shifted every position. All shared channels have identical values, so the join cardinality is the only defect."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from spend side instead of INNER; kept channels with zero acquired customers\", \"confidence\": 0.8, \"reason\": \"Gold INNER-joins new-customer counts to channel spend (6 channels); the system drove off channel spend with a LEFT JOIN, returning 8 rows including 'affiliate' and 'direct_mail' with 0 customers and a bogus CAC of 0.00, which shifted every position. All shared channels have identical values, so the join cardinality is the only defect.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend side instead of INNER",
+    "confidence": 0.78,
+    "reason": "Gold inner-joins new_customers to channel_spend, while the system drove off channel_spend with a LEFT JOIN, keeping affiliate and direct_mail with 0 customers and CAC 0.0 and adding two spurious leading rows (8 rows vs 6). All six genuine channel rows and their values are identical."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN from spend side instead of INNER\", \"confidence\": 0.78, \"reason\": \"Gold inner-joins new_customers to channel_spend, while the system drove off channel_spend with a LEFT JOIN, keeping affiliate and direct_mail with 0 customers and CAC 0.0 and adding two spurious leading rows (8 rows vs 6). All six genuine channel rows and their values are identical.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN instead of INNER keeps channels with zero acquisitions",
+    "confidence": 0.72,
+    "reason": "Spend and new-customer aggregates are correct (the overlapping rows match gold exactly), but the system LEFT JOINed from channel_spend and coalesced CAC to 0, adding affiliate and direct_mail with 0 customers at the top of the ordering. Gold's INNER JOIN drops channels with no attributed new customers, giving 6 rows instead of 8."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__agent__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN instead of INNER keeps channels with zero acquisitions\", \"confidence\": 0.72, \"reason\": \"Spend and new-customer aggregates are correct (the overlapping rows match gold exactly), but the system LEFT JOINed from channel_spend and coalesced CAC to 0, adding affiliate and direct_mail with 0 customers at the top of the ordering. Gold's INNER JOIN drops channels with no attributed new customers, giving 6 rows instead of 8.\"}",
+   "usage": null
+  }
+ ]
+}

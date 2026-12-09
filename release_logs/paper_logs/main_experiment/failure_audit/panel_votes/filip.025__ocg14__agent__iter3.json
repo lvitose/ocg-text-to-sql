@@ -1,0 +1,74 @@
+{
+ "key": "filip.025__ocg14__agent__iter3",
+ "qid": "filip.025",
+ "tier": 14,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_01/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name absent from seed and never fetched; returned supplier_id",
+    "confidence": 0.85,
+    "reason": "The seed contained no suppliers column at all (only supplier_purchase_orders.supplier_id) and the agent's single schema tool call was get_table_columns on supplier_purchase_orders, so suppliers.supplier_name was never surfaced and the system never joined suppliers - it returned SUP-002, SUP-003, ... instead of supplier names. The OTIF values and the ranking are right; the REAL-cast float noise (63.08000183...) is a secondary defect."
+   },
+   "raw": "{\"key\": \"filip.025__ocg14__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name absent from seed and never fetched; returned supplier_id\", \"confidence\": 0.85, \"reason\": \"The seed contained no suppliers column at all (only supplier_purchase_orders.supplier_id) and the agent's single schema tool call was get_table_columns on supplier_purchase_orders, so suppliers.supplier_name was never surfaced and the system never joined suppliers - it returned SUP-002, SUP-003, ... instead of supplier names. The OTIF values and the ranking are right; the REAL-cast float noise (63.08000183...) is a secondary defect.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_01/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; suppliers table not joined",
+    "confidence": 0.85,
+    "reason": "The gold labels each row with suppliers.supplier_name, which was absent from the seed and was never surfaced by a tool call (the only lookup was get_table_columns on supplier_purchase_orders), so the system grouped by and returned supplier_id instead \u2014 the rates line up one for one with the gold. A secondary REAL cast leaves float noise (63.08000183105469) that would also have failed the comparator."
+   },
+   "raw": "{\"key\": \"filip.025__ocg14__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; suppliers table not joined\", \"confidence\": 0.85, \"reason\": \"The gold labels each row with suppliers.supplier_name, which was absent from the seed and was never surfaced by a tool call (the only lookup was get_table_columns on supplier_purchase_orders), so the system grouped by and returned supplier_id instead \\u2014 the rates line up one for one with the gold. A secondary REAL cast leaves float noise (63.08000183105469) that would also have failed the comparator.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_01/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; returned supplier_id instead",
+    "confidence": 0.82,
+    "reason": "The seed contained no columns from the suppliers table at all (only supplier_purchase_orders/_items) and the agent's single get_table_columns call targeted supplier_purchase_orders, so supplier_name was never surfaced and it output SUP-002 style ids; the OTIF rates themselves are correct apart from float32 display noise from the REAL cast."
+   },
+   "raw": "{\"key\": \"filip.025__ocg14__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; returned supplier_id instead\", \"confidence\": 0.82, \"reason\": \"The seed contained no columns from the suppliers table at all (only supplier_purchase_orders/_items) and the agent's single get_table_columns call targeted supplier_purchase_orders, so supplier_name was never surfaced and it output SUP-002 style ids; the OTIF rates themselves are correct apart from float32 display noise from the REAL cast.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_01/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped and reported supplier_id",
+    "confidence": 0.9,
+    "reason": "The seed contains no suppliers columns at all (only supplier_purchase_orders and supplier_purchase_order_items in the exact-name block), and the agent's single schema tool call was get_table_columns on supplier_purchase_orders, so suppliers.supplier_name was neither seeded nor surfaced. Consequently it never joined suppliers and returned SUP-002, SUP-003, ... instead of supplier names, even though the OTIF rates themselves are right."
+   },
+   "raw": "{\"key\": \"filip.025__ocg14__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; grouped and reported supplier_id\", \"confidence\": 0.9, \"reason\": \"The seed contains no suppliers columns at all (only supplier_purchase_orders and supplier_purchase_order_items in the exact-name block), and the agent's single schema tool call was get_table_columns on supplier_purchase_orders, so suppliers.supplier_name was neither seeded nor surfaced. Consequently it never joined suppliers and returned SUP-002, SUP-003, ... instead of supplier names, even though the OTIF rates themselves are right.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_01/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; returned supplier_id instead",
+    "confidence": 0.78,
+    "reason": "The seed surfaced only supplier_purchase_orders/items columns (no suppliers columns at all) and the agent's single schema tool call looked at supplier_purchase_orders, so supplier_name was neither seeded nor surfaced; it grouped and reported supplier_id (SUP-002) where gold reports the supplier name. A second, independent defect would also have failed the row: CAST(... AS REAL) leaves float noise in the rate (63.08000183105469 vs 63.08)."
+   },
+   "raw": "{\"key\": \"filip.025__ocg14__agent__iter3\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"suppliers.supplier_name never retrieved; returned supplier_id instead\", \"confidence\": 0.78, \"reason\": \"The seed surfaced only supplier_purchase_orders/items columns (no suppliers columns at all) and the agent's single schema tool call looked at supplier_purchase_orders, so supplier_name was neither seeded nor surfaced; it grouped and reported supplier_id (SUP-002) where gold reports the supplier name. A second, independent defect would also have failed the row: CAST(... AS REAL) leaves float noise in the rate (63.08000183105469 vs 63.08).\"}",
+   "usage": null
+  }
+ ]
+}

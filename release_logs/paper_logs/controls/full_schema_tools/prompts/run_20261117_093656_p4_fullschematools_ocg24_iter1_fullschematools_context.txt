@@ -1,0 +1,735 @@
+# Database Schema
+
+Complete documentation of all 24 tables: every column with its data type, key status, description and most frequent values; every join with its cardinality and meaning.
+
+## g_orders
+Order-level summary with totals, quantities, returns, cancellations, and vouchers. One row per order.
+Grain: order_id
+Primary key: order_id
+Domain: orders
+Columns:
+  - order_id (STRING, PK): Unique identifier for the order
+  - external_order_id (STRING): Original external order ID from the source system, used for behavioral data joins. May differ from order_id depending on account configuration
+  - order_date (STRING): Date when the order was placed | Values (5 most frequent of 758 distinct): 2024-05-30, 2025-02-14, 2024-10-12, 2024-05-06, 2025-05-07
+  - persona_id (STRING): Canonical persona identifier inherited from item-level order records. A single customer can have multiple persona_ids
+  - customer_id (STRING, FK → g_customer_analytics.customer_id): Unified customer identifier (email-based) that represents a single customer across all interactions
+  - total_amount (FLOAT64): Total order amount gross including tax, calculated as the sum of all line item revenue_gross values (products, vouchers, shipping) | Values (5 most frequent of 3053 distinct): 10.8, 29, 296.39, 10.27, 7.1
+  - total_amount_net (FLOAT64): Total order amount net excluding tax, calculated as the sum of all line item revenue_net values | Values (5 most frequent of 3050 distinct): 10.03, 26.93, 113.34, 0.47, 9.54
+  - total_margin_gross (FLOAT64): Total gross margin for the order, calculated as the sum of all line item margin_gross values | Values (5 most frequent of 2977 distinct): 2.63, 3.61, 3.36, 4.07, 3.95
+  - total_margin_net (FLOAT64): Total net margin for the order, calculated as the sum of all line item margin_net values | Values (5 most frequent of 2963 distinct): 2.44, 3.35, 3.12, 40.31, 3.78
+  - distinct_products_original (INT64): Number of distinct product SKUs originally ordered before any returns | Values (all 6 distinct): 1, 2, 3, 4, 5, 6
+  - distinct_products_returned (INT64): Number of distinct product SKUs that were fully returned (net quantity = 0 after returns) | Values (all 7 distinct): 0, 1, 2, 3, 4, 5, 6
+  - distinct_products_final (INT64): Number of distinct product SKUs remaining after returns (net quantity > 0) | Values (all 7 distinct): 1, 2, 3, 4, 0, 5, 6
+  - total_quantity (INT64): Net quantity of products after accounting for returns (initially ordered minus returned) | Values (all 16 distinct): 1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17
+  - quantity_initially_ordered (INT64): Total quantity of products initially ordered before any returns were processed | Values (all 17 distinct): 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 15, 17
+  - quantity_returned (INT64): Total quantity of products returned as a positive number | Values (all 13 distinct): 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 10, 12
+  - has_voucher (BOOLEAN): TRUE if the order has at least one voucher or discount applied | Values (all 2 distinct): False, True
+  - has_return (BOOLEAN): TRUE if the order contains any return line items (negative quantity or price) | Values (all 2 distinct): False, True
+  - last_return_date (STRING): Date of the most recent return processed for this order. NULL if no returns exist | Values (5 most frequent of 554 distinct): 2024-07-13, 2024-04-08, 2025-09-22, 2024-12-11, 2025-12-16
+  - return_type (STRING): Classification of the return status: 'full' (all products returned), 'partial' (some products returned), 'return_only' (contains only return lines with no matching original order), 'none' (no returns) | Values (all 4 distinct): none, partial, full, return_only
+  - return_rate (FLOAT64): Ratio of returned quantity to originally ordered quantity, expressed as a decimal between 0.0 and 1.0. NULL if no products were originally ordered | Values (all 50 distinct): 0, 1, 0.5, 0.3333, 0.25, 0.2, 0.6667, 0.1667, 0.4, 0.1429, 0.75, 0.2857, 0.125, 0.8, 0.6, 0.4286, 0.375, 0.1111, 0.5714, 0.2222, 0.8333, 0.8571, 0.3, 0.625, 0.1, 0.1818, 0.875, 0.7143, 0.4167, 0.0909, 0.4444, 0.3077, 0.4545, 0.3636, 0.7778, 0.2727, 0.0833, 0.7273, 0.9091, 0.8889, 0.3846, 0.0714, 0.5833, 0.0769, 0.5556, 0.4615, 0.4667, 0.7, 0.6154, 0.9
+  - is_cancelled (BOOLEAN): TRUE if the order was cancelled. FALSE for accounts without cancellation tracking | Values (all 2 distinct): False, True
+  - cancel_reason (STRING): Reason for cancellation from the source system, such as 'CUSTOMER', 'INVENTORY', 'PAYMENT', 'FRAUD', or 'OTHER'. NULL if the order was not cancelled | Values (all 5 distinct): FRAUD, INVENTORY, OTHER, PAYMENT, CUSTOMER
+  - voucher_count (INT64): Number of vouchers or discount codes applied to the order | Values (all 2 distinct): 0, 1
+  - shipping_cost_gross (FLOAT64): Gross shipping cost charged to the customer including tax | Values (5 most frequent of 957 distinct): 6.88, 7.27, 13.39, 13.75, 14.61
+  - shipping_cost_net (FLOAT64): Net shipping cost excluding tax | Values (5 most frequent of 894 distinct): 11.1, 6.17, 5.91, 9.55, 6.39
+  - products_revenue_gross (FLOAT64): Total gross revenue from product line items only (excludes vouchers and shipping) | Values (5 most frequent of 2850 distinct): 0, 25.44, 160.62, 117.07, 47.94
+  - products_revenue_net (FLOAT64): Total net revenue from product line items only (excludes vouchers and shipping) | Values (5 most frequent of 2843 distinct): 0, 23.62, 149.14, 100.6, 44.51
+  - products_margin_gross (FLOAT64): Total gross margin from product line items only | Values (5 most frequent of 2790 distinct): 0, 10.08, 17.59, 51.87, 38.98
+  - products_margin_net (FLOAT64): Total net margin from product line items only | Values (5 most frequent of 2768 distinct): 0, 9.36, 16.33, 48.16, 36.19
+  - vouchers_revenue_gross (FLOAT64): Total gross value of vouchers applied to the order. Typically negative as vouchers reduce the order total | Values (5 most frequent of 896 distinct): 0, -7.06, -8.2, -12.78, -6.42
+  - vouchers_revenue_net (FLOAT64): Total net value of vouchers applied to the order | Values (5 most frequent of 871 distinct): 0, -13.05, -6.56, -6.17, -4.74
+  - nth_order (INT64): Sequential order number for this customer across all their orders, including cancelled ones. 1 is their first order, 2 is their second, and so on. Cancelled orders still occupy a position in the sequence | Values (all 25 distinct): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+  - creation_tm (STRING): Technical timestamp used for incremental data processing | Values (5 most frequent of 785 distinct): 2025-01-13, 2024-05-30, 2024-03-06, 2025-06-17, 2025-02-02
+Relationships:
+  JOIN: g_orders.order_id = g_order_items.order_id [contains / reverse: belongs_to, one-to-many, inner] — Each order is composed of one or more line items representing products purchased, vouchers applied, shipping charges, and any returns
+  JOIN: g_orders.order_id = g_order_properties.order_id [has_properties / reverse: describes, one-to-one, inner] — Each order has exactly one set of properties describing the payment method, shipping method, store, language, and currency
+  JOIN: g_orders.customer_id = g_customer_analytics.customer_id [placed_by / reverse: placed, many-to-one, left] — Each order belongs to one customer. A customer can place many orders over time. Left join because some orders may have a NULL customer_id
+  JOIN: g_orders.order_id = shipments.order_id [shipped_via / reverse: fulfills, one-to-many, left] — Each non-cancelled, non-pickup order generates one or more physical shipments. Orders can be split across multiple shipments when items ship separately. Cancelled and pickup orders have no shipments
+
+## g_order_items
+Order line items including products, vouchers, shipping costs, and returns. One row per line item per order. Multiple item types can exist within a single order.
+Grain: order_id + line_item_number
+Primary key: order_id, line_item_number
+Domain: orders
+Columns:
+  - order_id (STRING, PK, FK → g_orders.order_id): Unique identifier for the order this line item belongs to
+  - external_order_id (STRING): Original external order ID from the source system, used for behavioral data joins
+  - line_item_number (INT64, PK): Sequential line item number within the order (1, 2, 3...). Together with order_id forms a composite unique identifier | Values (all 14 distinct): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
+  - line_item_id (STRING): Descriptive line item ID encoding the type and sequence. Format: {sequence}{type_suffix}{return_flag}. Type suffixes: s=shipping, v=voucher, f=fee, p=product. Suffix 'r' indicates a return. Examples: 1s (first shipping), 2v (second voucher), 3pr (third product return) | Values (all 19 distinct): 1s, 1p, 2p, 3p, 1v, 4p, 5p, 4pr, 5pr, 3pr, 6pr, 7pr, 2pr, 6p, 8pr, 9pr, 10pr, 11pr, 12pr
+  - order_date (STRING): Date when the order was placed | Values (5 most frequent of 758 distinct): 2024-12-03, 2024-05-30, 2024-05-06, 2024-10-12, 2025-04-12
+  - order_year (INT64): Year extracted from the order date as a string (e.g., '2025') | Values (all 3 distinct): 2025, 2024, 2026
+  - order_month (INT64): Month extracted from the order date as a zero-padded string (e.g., '01', '02', ..., '12') | Values (all 12 distinct): 1, 12, 5, 2, 8, 7, 11, 10, 3, 4, 9, 6
+  - order_datetime (STRING): Full timestamp when the order was placed, including time of day | Values (5 most frequent of 758 distinct): 2024-12-03, 2024-05-30, 2024-05-06, 2024-10-12, 2025-04-12
+  - original_date (STRING): Date used for revenue attribution. For regular items this equals the order date; for returns this is the date the return was processed | Values (5 most frequent of 803 distinct): 2024-12-03, 2024-05-30, 2025-04-12, 2024-05-06, 2024-10-12
+  - persona_id (STRING): Canonical persona identifier for the customer who placed the order
+  - customer_id (STRING, FK → g_customer_analytics.customer_id): Unified customer identifier (email-based) that represents a single customer across all interactions
+  - item_type (STRING): Type of line item: 'product' (purchased items), 'voucher' (discounts/coupons), 'additional_fee' (extra charges), or 'shipping_cost' (delivery fee) | Values (all 3 distinct): product, shipping_cost, voucher
+  - item_id (STRING): Identifier for the specific item within its type, such as a product ID, voucher code, or order ID for shipping
+  - item_description (STRING): Human-readable description of the line item, such as the product name or voucher description | Values (5 most frequent of 392 distinct): Standard Shipping (3-5 business days), Discount Voucher, Express Shipping (1-2 business days), Implicit Discount, Overnight Shipping (next business day)
+  - product_sku (STRING, FK → g_products.sku): Stock Keeping Unit of the product. NULL for non-product line items (vouchers, shipping, fees) | Values (5 most frequent of 600 distinct): SKU-7ab792d14c1a, SKU-1cfde7aed73a, SKU-451f442a6545, SKU-8d3a46b5d2ee, SKU-2a5949bcf8ac
+  - product_unit_sales_price_gross (FLOAT64): Gross price per unit that the customer actually paid including tax. Always a positive value even for returns — use product_quantity sign for direction. NULL for non-product items | Values (5 most frequent of 6862 distinct): 24.66, 25.44, 27.64, 43.59, 25.4
+  - product_unit_list_price_gross (FLOAT64): Original catalog price per unit before any discounts, including tax. Always positive. NULL for non-product items | Values (5 most frequent of 6862 distinct): 25.89, 26.71, 29.02, 45.77, 26.67
+  - product_total_list_price_gross (FLOAT64): Total original catalog price for all units in this line (unit list price times quantity). Negative for return lines. NULL for non-product items | Values (5 most frequent of 8503 distinct): 26.71, 70.3, 160.46, 92.77, 133.42
+  - product_unit_discount_value (FLOAT64): Discount amount per unit, calculated as list_price minus sales_price. Always zero or positive. NULL for non-product items | Values (5 most frequent of 2439 distinct): 1.76, 0.8, 1.78, 0.97, 1.23
+  - product_quantity (FLOAT64): Number of units in this line item. Positive for purchases, negative for returns. NULL for non-product items | Values (all 10 distinct): 1, 2, 3, -1, -2, 4, -3, 5, -4, -5
+  - is_return (BOOLEAN): TRUE if this line item represents a return or refund of a previously purchased item | Values (all 2 distinct): False, True
+  - revenue_gross (FLOAT64): Gross revenue contribution of this line item including tax. Positive for purchases and shipping, negative for returns and vouchers | Values (5 most frequent of 10042 distinct): 7.27, 6.88, 13.39, 14.39, 13.75
+  - revenue_net (FLOAT64): Net revenue contribution of this line item excluding tax | Values (5 most frequent of 9858 distinct): 11.1, 5.91, 6.17, 9.55, 5.26
+  - margin_gross (FLOAT64): Gross profit margin for this line item. NULL for vouchers and fee line items | Values (5 most frequent of 8473 distinct): 2.34, 2.06, 2.91, 4.36, 4.99
+  - margin_net (FLOAT64): Net profit margin for this line item. NULL for vouchers and fee line items | Values (5 most frequent of 8252 distinct): 1.88, 2.14, 4.61, 3.7, 2.79
+  - voucher_source (STRING): Origin of the voucher discount: 'explicit' (customer-applied promo code), 'implicit' (system-calculated automatic discount), or NULL for non-voucher items | Values (all 2 distinct): explicit, implicit
+  - order_sys_cd (STRING): Order channel or system code identifying the sales channel, such as 'ECM' for e-commerce, 'ERP' for enterprise system, or 'Mobile App' | Values (all 3 distinct): ECM, ERP, Mobile App
+  - data_source_system (STRING): Source system that originated this record, such as 'magento', 'erp', 'shopify', or 'custom' | Values (all 4 distinct): magento, erp, shopify, custom
+  - string_attributes (FLOAT64): Array of additional string attributes from the source system in structured format
+  - creation_tm (STRING): Technical timestamp used for incremental data processing | Values (5 most frequent of 803 distinct): 2024-12-03, 2024-05-30, 2025-04-12, 2024-05-06, 2024-10-12
+Relationships:
+  JOIN: g_order_items.order_id = g_orders.order_id [belongs_to / reverse: contains, many-to-one, inner] — Each line item belongs to exactly one order. Use this join to access order-level totals, dates, and return classifications
+  JOIN: g_order_items.product_sku = g_products.sku [purchases / reverse: purchased_in, many-to-one, left] — Each product line item references one product from the catalog. Left join because non-product items (vouchers, shipping, fees) have NULL product_sku
+  JOIN: g_order_items.customer_id = g_customer_analytics.customer_id [ordered_by / reverse: ordered, many-to-one, left] — Each line item is associated with the customer who placed the order. Gives access to customer demographics and lifetime metrics
+  JOIN: g_order_items.order_id = g_order_properties.order_id [has_properties / reverse: applies_to, many-to-one, inner] — Connects line items to order-level attributes like payment method, shipping method, and store
+
+## g_order_properties
+Order-level attributes and properties. One row per order containing payment, shipping, language, currency, and store information.
+Grain: order_id
+Primary key: order_id
+Domain: orders
+Columns:
+  - order_id (STRING, PK, FK → g_orders.order_id): Unique identifier for the order
+  - external_order_id (STRING): Original external order ID from the source system
+  - order_date (STRING): Date when the order was placed | Values (5 most frequent of 758 distinct): 2024-05-30, 2025-02-14, 2024-10-12, 2024-05-06, 2025-05-07
+  - store (STRING): Store or sales channel where the order was placed, such as 'online', 'store_zurich', 'store_bern', 'store_basel', or 'store_geneva' | Values (all 5 distinct): online, store_zurich, store_bern, store_basel, store_geneva
+  - payment_method (STRING): Payment method used for the order, such as 'credit_card', 'paypal', 'invoice', 'sofort', 'apple_pay', or 'google_pay' | Values (all 6 distinct): credit_card, paypal, invoice, sofort, apple_pay, google_pay
+  - shipping_method (STRING): Shipping method selected for the order: 'standard' (3-5 days), 'express' (1-2 days), 'overnight' (next day), or 'pickup' (in-store collection) | Values (all 4 distinct): standard, express, overnight, pickup
+  - shipping_description (STRING): Human-readable description of the selected shipping method with estimated delivery timeframe | Values (all 4 distinct): Standard Shipping (3-5 business days), Express Shipping (1-2 business days), Overnight Shipping (next business day), In-Store Pickup
+  - language (STRING): Language code of the order, indicating the customer's language preference: 'en', 'de', 'fr', or 'it' | Values (all 4 distinct): en, de, fr, it
+  - currency_code (STRING): Currency in which the order was placed: 'CHF', 'EUR', or 'USD' | Values (all 3 distinct): CHF, EUR, USD
+  - order_sys_cd (STRING): Order channel or system code identifying the sales channel, such as 'ECM', 'ERP', or 'Mobile App' | Values (all 3 distinct): ECM, ERP, Mobile App
+Relationships:
+  JOIN: g_order_properties.order_id = g_orders.order_id [describes / reverse: has_properties, one-to-one, inner] — Each order property row corresponds to exactly one order, providing payment, shipping, store, and language details
+
+## g_products
+Product catalog with pricing, categories, stock levels, and lifetime performance metrics. One row per product SKU.
+Grain: sku
+Primary key: sku
+Domain: products
+Columns:
+  - sku (STRING, PK): Stock Keeping Unit — unique product variant code that identifies a specific purchasable item | Values (5 most frequent of 600 distinct): SKU-bb462a303b92, SKU-f72ccb33a849, SKU-3cd26a27a6d7, SKU-5cf1d2ba7092, SKU-7ca65a9dcdd1
+  - product_id (STRING): Internal product identifier from the product catalog system
+  - group_id (STRING): Product group identifier that groups product variants together (e.g., same shirt in different sizes). Standalone products without variants have their own unique group_id
+  - title (STRING): Product display name as shown to the customer | Values (5 most frequent of 386 distinct): Video Games Collection, Non-Fiction eBooks Collection, Blu-rays Collection, Fiction Collection, PC Games Collection
+  - brand (STRING): Product brand or manufacturer name | Values (all 36 distinct): BookWorld, BeautyFirst, ReadMore, NaturalCare, FitGear, GameMaster, DigitalEdge, HomeStyle, ContentPlus, OutdoorX, MediaHub, StyleCo, LivingSpace, ChicBoutique, ToyWorld, KidsJoy, UrbanWear, FunZone, PlayTime, ActiveLife, GlowCo, TrendSetter, AdventureGear, GardenPro, DecorMaster, SmartTech, WellnessPro, ModernFit, CozyHome, TechPro, InnovateTech, ElectroMax, HealthPlus, FashionFirst, GadgetHub, SportsPro
+  - stock (INT64): Current inventory stock level (number of units available) | Values (5 most frequent of 348 distinct): 107, 60, 175, 191, 78
+  - current_price (FLOAT64): Current catalog list price of the product. This is the present-day price, not the historical price at which it was ordered | Values (5 most frequent of 593 distinct): 104.09, 20.64, 24.36, 34.33, 181.74
+  - current_discount_price (FLOAT64): Current catalog sale/discount price. NULL if the product is not currently on sale. Not a historical order price | Values (5 most frequent of 67 distinct): 7.21, 17.59, 34.41, 75.07, 85.67
+  - link (STRING): Relative URL path to the product detail page | Values (5 most frequent of 600 distinct): /product/SKU-bb462a303b92, /product/SKU-f72ccb33a849, /product/SKU-3cd26a27a6d7, /product/SKU-5cf1d2ba7092, /product/SKU-7ca65a9dcdd1
+  - is_active (INT64): Product availability status: 1 if the product is enabled and available, 0 if disabled or delisted | Values (all 2 distinct): 1, 0
+  - color (STRING): Product color. NULL for products where color is not applicable | Values (all 16 distinct): Red, Purple, Rose Gold, Gray, Yellow, Pink, Blue, Beige, Silver, Brown, Green, Gold, Orange, Navy, White, Black
+  - top_category_id (STRING): Identifier for the broadest product category level | Values (all 7 distinct): CAT-TOP-02, CAT-TOP-07, CAT-TOP-06, CAT-TOP-05, CAT-TOP-01, CAT-TOP-04, CAT-TOP-03
+  - medium_category_id (STRING): Identifier for the mid-level product category | Values (all 36 distinct): CAT-MED-11, CAT-MED-07, CAT-MED-30, CAT-MED-28, CAT-MED-23, CAT-MED-33, CAT-MED-27, CAT-MED-18, CAT-MED-21, CAT-MED-08, CAT-MED-37, CAT-MED-02, CAT-MED-12, CAT-MED-34, CAT-MED-31, CAT-MED-24, CAT-MED-36, CAT-MED-26, CAT-MED-10, CAT-MED-35, CAT-MED-09, CAT-MED-22, CAT-MED-19, CAT-MED-01, CAT-MED-16, CAT-MED-06, CAT-MED-13, CAT-MED-32, CAT-MED-15, CAT-MED-14, CAT-MED-20, CAT-MED-17, CAT-MED-05, CAT-MED-29, CAT-MED-25, CAT-MED-03
+  - sub_category_id (STRING): Identifier for the most specific product sub-category
+  - top_category_label (STRING): Human-readable name of the broad product category, such as 'Electronics', 'Clothing', 'Home & Garden', 'Sports & Outdoors', 'Books & Media', 'Health & Beauty', 'Toys & Games' | Values (all 7 distinct): Clothing, Toys & Games, Health & Beauty, Books & Media, Electronics, Sports & Outdoors, Home & Garden
+  - medium_category_label (STRING): Human-readable name of the mid-level category within the top category (e.g., 'Laptops' under 'Electronics', 'Men' under 'Clothing') | Values (all 36 distinct): Accessories, Men, Fragrances, Skincare, Books, Board Games, Games, Fitness, Winter Sports, Women, Dolls, Smartphones, Furniture, Action Figures, Hair Care, E-Books, Building Sets, Movies, Shoes, Puzzles, Kids, Water Sports, Cycling, Laptops, Tools, Gaming, Kitchen, Supplements, Decor, Bedding, Camping, Garden, Audio, Makeup, Music, Tablets
+  - sub_category_label (STRING): Human-readable name of the most specific sub-category (e.g., 'Gaming Laptops', 'T-Shirts', 'Headphones') | Values (5 most frequent of 134 distinct): Body Sprays, Boots, Video Games, 3D Puzzles, Moisturizers
+  - supplier_id (STRING, FK → suppliers.supplier_id): Identifier of the supplier that provides this product | Values (all 19 distinct): SUP-019, SUP-013, SUP-011, SUP-012, SUP-018, SUP-005, SUP-014, SUP-016, SUP-007, SUP-009, SUP-015, SUP-017, SUP-010, SUP-006, SUP-008, SUP-002, SUP-004, SUP-001, SUP-003
+  - total_orders_count (INT64): Total number of distinct orders that contain this product SKU across all time | Values (all 24 distinct): 13, 14, 15, 11, 12, 16, 10, 9, 17, 8, 18, 19, 20, 7, 6, 21, 22, 5, 25, 3, 24, 23, 26, 4
+  - total_quantity_ordered (INT64): Cumulative number of units ordered across all orders, excluding returns | Values (all 37 distinct): 21, 24, 23, 20, 19, 22, 18, 28, 17, 16, 25, 14, 15, 26, 27, 13, 12, 30, 11, 29, 10, 32, 31, 34, 33, 9, 39, 8, 40, 36, 35, 43, 3, 38, 4, 41, 7
+  - total_quantity_returned (INT64): Cumulative number of units returned across all orders, expressed as a positive number | Values (all 15 distinct): 2, 3, 1, 4, 0, 5, 6, 7, 8, 9, 11, 10, 12, 15, 13
+  - return_rate (FLOAT64): Proportion of ordered units that were returned, expressed as a decimal between 0.0 and 1.0. NULL if the product has never been ordered | Values (5 most frequent of 135 distinct): 0, 0.25, 0.2, 0.1429, 0.1667
+  - first_order_date (STRING): Date of the earliest order that included this product | Values (5 most frequent of 152 distinct): 2024-01-09, 2024-01-14, 2024-01-17, 2024-01-01, 2024-01-19
+  - last_order_date (STRING): Date of the most recent order that included this product | Values (5 most frequent of 157 distinct): 2026-01-23, 2026-02-07, 2026-02-03, 2026-01-30, 2026-02-05
+  - days_since_last_order (INT64): Number of days between the most recent order and the reference date. NULL if never ordered | Values (5 most frequent of 157 distinct): 18, 3, 7, 11, 5
+  - total_revenue_gross (FLOAT64): Cumulative gross revenue generated by this product across all orders, including tax | Values (5 most frequent of 600 distinct): 1127.46, 16693.17, 268.28, 841.42, 7006.94
+  - total_revenue_net (FLOAT64): Cumulative net revenue generated by this product across all orders, excluding tax | Values (5 most frequent of 600 distinct): 1046.86, 15499.69, 249.1, 781.26, 6505.98
+  - total_margin_gross (FLOAT64): Cumulative gross margin generated by this product across all orders | Values (5 most frequent of 600 distinct): 467.36, 6524.25, 104.56, 334.17, 3037.34
+  - total_margin_net (FLOAT64): Cumulative net margin generated by this product across all orders | Values (5 most frequent of 598 distinct): 279.5, 171.01, 433.94, 6057.8, 97.08
+  - margin_rate (FLOAT64): Average margin rate calculated as total_margin_gross divided by total_revenue_gross. NULL if the product has no revenue | Values (5 most frequent of 412 distinct): 0.3986, 0.3904, 0.3888, 0.4117, 0.3903
+  - unique_customers_count (INT64): Number of distinct customers who have ordered this product at least once | Values (all 22 distinct): 12, 13, 15, 11, 14, 10, 16, 9, 8, 17, 18, 7, 19, 20, 6, 21, 22, 23, 5, 3, 24, 4
+  - avg_quantity_per_order (FLOAT64): Average number of units of this product per order | Values (5 most frequent of 92 distinct): 1.5, 2, 1.75, 1.67, 1.6
+  - is_active_last_30_days (INT64): 1 if the product was ordered at least once in the last 30 days, 0 otherwise | Values (all 2 distinct): 0, 1
+  - is_active_last_90_days (INT64): 1 if the product was ordered at least once in the last 90 days, 0 otherwise | Values (all 2 distinct): 1, 0
+  - is_active_last_365_days (INT64): 1 if the product was ordered at least once in the last 365 days, 0 otherwise | Values (all 2 distinct): 1, 0
+  - avg_order_price (FLOAT64): Average unit price at which this product was sold historically, excluding returns | Values (5 most frequent of 592 distinct): 7.69, 67.95, 151.09, 31.96, 126.51
+  - min_order_price (FLOAT64): Lowest unit price at which this product was sold historically | Values (5 most frequent of 594 distinct): 25.4, 88.35, 32.38, 38.31, 29.88
+  - max_order_price (FLOAT64): Highest unit price at which this product was sold historically | Values (5 most frequent of 597 distinct): 19.8, 35.76, 237.22, 105.35, 910.85
+Relationships:
+  JOIN: g_products.sku = g_order_items.product_sku [purchased_in / reverse: purchases, one-to-many, inner] — Each product can appear in many order line items across different orders. Use this to analyze product sales volume, revenue, and customer purchasing patterns
+  JOIN: g_products.product_id = product_property_optimized.product_id [has_attributes / reverse: describes, one-to-many, left] — Each product has multiple property rows in key-value format (size, material, weight). A product typically has 3 property rows
+  JOIN: g_products.group_id = product_reviews.group_id [reviewed_in / reverse: reviews, many-to-many, left] — Reviews are written at the product group level, so all product variants (e.g., different sizes of the same shirt) share the same set of reviews. Multiple products in a group map to the same reviews
+  JOIN: g_products.sku = inventory_snapshots.sku [stocked_in / reverse: tracks_stock_of, one-to-many, left] — Each product has weekly inventory snapshots tracking stock levels, sales, and restocking over approximately one year
+  JOIN: g_products.supplier_id = suppliers.supplier_id [supplied_by / reverse: supplies, many-to-one, inner] — Each product is provided by exactly one supplier. Use this to analyze supplier-level product performance and pricing
+  JOIN: g_products.sku = supplier_purchase_order_items.sku [replenished_via / reverse: replenishes, one-to-many, left] — Each product can appear in multiple supplier purchase order line items, representing replenishment orders placed with the supplier over time
+  JOIN: g_products.sku = silver_google_events_mock.product_sku [browsed_in / reverse: interacts_with, one-to-many, left] — Each product can have many web analytics events (views, add to cart, purchases). Not all products have web events, and not all events have a product_sku
+
+## product_property_optimized
+Product attributes stored in a key-value format. Each product has multiple rows, one per property (e.g., size, material, weight). Useful for filtering and faceted search.
+Grain: product_id + property_name
+Primary key: product_id, property_name
+Domain: products
+Columns:
+  - product_id (STRING, PK, FK → g_products.product_id): Internal product identifier that this property belongs to
+  - property_name (STRING, PK): Name of the product attribute, such as 'size', 'material', or 'weight' | Values (all 3 distinct): size, material, weight
+  - property_value (STRING): Value of the product attribute, such as 'XL', 'Cotton', '500g', or '42' (shoe size) | Values (5 most frequent of 426 distinct): Plastic, Standard, Large, XL, Medium
+  - property_ts (STRING): Timestamp when this property was created or last updated | Values (5 most frequent of 301 distinct): 2025-09-21, 2025-08-27, 2026-03-21, 2025-10-19, 2026-01-03
+  - creation_tm (STRING): Technical timestamp used for incremental data processing | Values (5 most frequent of 301 distinct): 2025-09-21, 2025-08-27, 2026-03-21, 2025-10-19, 2026-01-03
+  - client_id (STRING): Client or tenant identifier for multi-tenant environments | Values (all 1 distinct): demo-client-001
+  - src_sys_id (STRING): Source system identifier indicating where the property data originated | Values (all 1 distinct): mock-system
+  - group_id (STRING): Product group identifier that groups related product variants together
+  - pg_products (INT64): Number of products in the same product group that share this property value | Values (all 1 distinct): 1
+Relationships:
+  JOIN: product_property_optimized.product_id = g_products.product_id [describes / reverse: has_attributes, many-to-one, inner] — Each property row belongs to one product. Multiple properties per product are stored as separate rows (key-value pattern)
+
+## g_customer_analytics
+Customer profile combining demographics, contact information, and lifetime purchase metrics. One row per customer.
+Grain: customer_id
+Primary key: customer_id
+Domain: customers
+Columns:
+  - customer_id (STRING, PK): Unified customer identifier (email-based) that represents a single customer across all interactions
+  - subscriber_id (STRING): Subscriber or account ID from the registration system. NULL for guest customers
+  - primary_persona_id (STRING): Primary canonical persona identifier used to link behavioral data to this customer
+  - email (STRING): Primary email address of the customer
+  - emails (STRING): Array of all email addresses associated with this customer | Values (5 most frequent of 600 distinct): ["valerie.martin683@example.com"], ["kimberly.tate361@example.com"], ["eric.miller298@example.com"], ["sarah.ward464@example.com"], ["douglas.rivers309@example.com"]
+  - customer_source (STRING): How the customer was acquired: 'registered' (created an account), 'guest' (checked out without registering), or 'erp' (imported from enterprise system) | Values (all 2 distinct): registered, guest
+  - firstname (STRING): Customer's first name | Values (5 most frequent of 271 distinct): David, John, Michael, James, Mark
+  - lastname (STRING): Customer's last name | Values (5 most frequent of 360 distinct): Brown, Johnson, Smith, Miller, Moore
+  - salutation (STRING): Customer's salutation or title (e.g., 'Herr', 'Frau')
+  - gender (STRING): Customer's gender: 'M' (male), 'F' (female), or 'O' (other) | Values (all 3 distinct): M, F, O
+  - date_of_birth (STRING): Customer's date of birth | Values (5 most frequent of 63 distinct): 1970-02-24, 1996-02-18, 1998-02-17, 1974-02-23, 1948-03-01
+  - account_creation (STRING): Date when the customer account was created | Values (5 most frequent of 308 distinct): 2024-05-20, 2024-08-13, 2026-02-01, 2025-04-05, 2024-05-06
+  - language (STRING): Customer's preferred language, derived from the language most frequently used in their orders: 'en', 'de', 'fr', or 'it'
+  - phone (STRING): Customer's landline phone number | Values (5 most frequent of 600 distinct): (319)219-6584x88215, 001-773-908-7272x867, 488.858.0453x483, 429-754-7844, 449-698-8104x709
+  - mobile_phone (STRING): Customer's mobile phone number | Values (5 most frequent of 422 distinct): 429-754-7844, 449-698-8104x709, (435)677-7313x590, 001-579-384-6593x542, 888.859.6742x4082
+  - verified_mobile_phone (STRING): Mobile phone number validated and normalized to E.164 international format. NULL if the number could not be verified
+  - customer_card (STRING): Customer loyalty card or membership card identifier
+  - address (STRING): Customer's street address
+  - city (STRING): Customer's city of residence | Values (5 most frequent of 455 distinct): Bülach, Wald, Köniz, La Chaux-de-Fonds, Brig-Glis
+  - zipcode (STRING): Customer's postal or ZIP code | Values (5 most frequent of 596 distinct): 9459, 4815, 5370, 8943, 99390
+  - countryiso (STRING): Customer's country as an ISO code, such as 'CH' (Switzerland), 'DE' (Germany), 'US' (United States), or 'GB' (United Kingdom) | Values (all 4 distinct): CH, US, DE, GB
+  - latitude (FLOAT64): Geographic latitude of the customer's location, derived from their postal code | Values (5 most frequent of 600 distinct): 43.2463, 47.4379, 49.615, 36.01, 48.157
+  - longitude (FLOAT64): Geographic longitude of the customer's location, derived from their postal code | Values (5 most frequent of 600 distinct): -124.4257, 8.5094, 12.5993, -76.1628, 12.1406
+  - region_cd (STRING): Customer's region or canton code within their country | Values (5 most frequent of 95 distinct): WLS, AR, BE, AI, ENG
+  - lifetime_orders (INT64): Total number of orders the customer has placed across all time | Values (all 26 distinct): 1, 2, 4, 3, 6, 5, 7, 16, 15, 13, 24, 17, 18, 8, 11, 23, 9, 14, 10, 12, 21, 20, 25, 22, 19, 0
+  - lifetime_orders_regular (INT64): Number of orders that had no returns at all | Values (all 24 distinct): 1, 0, 2, 3, 4, 9, 11, 8, 5, 13, 6, 15, 16, 10, 14, 12, 7, 19, 18, 20, 17, 23, 21, 22
+  - lifetime_orders_with_returns (INT64): Number of orders that contained at least one returned item | Values (all 10 distinct): 0, 1, 2, 3, 4, 6, 5, 7, 8, 9
+  - lifetime_quantity (INT64): Total product quantity after subtracting all returns | Values (5 most frequent of 85 distinct): 2, 1, 3, 5, 4
+  - lifetime_quantity_ordered (INT64): Total product quantity originally ordered before any returns | Values (5 most frequent of 100 distinct): 5, 2, 3, 1, 6
+  - lifetime_quantity_returned (INT64): Total product quantity that was returned | Values (all 29 distinct): 0, 1, 2, 3, 5, 4, 8, 6, 7, 9, 11, 10, 12, 13, 19, 14, 17, 16, 15, 20, 22, 18, 29, 41, 27, 28, 26, 30, 21
+  - lifetime_revenue_gross (FLOAT64): Cumulative gross revenue from all orders including tax | Values (5 most frequent of 598 distinct): 601.95, 2295.09, 1517.5, 2539.53, 429.75
+  - lifetime_revenue_net (FLOAT64): Cumulative net revenue from all orders excluding tax | Values (5 most frequent of 598 distinct): 113.34, 2131.01, 1408.99, 2357.97, 399.02
+  - lifetime_margin_gross (FLOAT64): Cumulative gross profit margin from all orders | Values (5 most frequent of 596 distinct): 83.98, 401.87, 83.93, 1100.43, 614.65
+  - lifetime_margin_net (FLOAT64): Cumulative net profit margin from all orders | Values (5 most frequent of 598 distinct): 77.98, 1021.76, 570.69, 826.56, 169.67
+  - avg_order_value_gross (FLOAT64): Average gross order value including tax, calculated as lifetime_revenue_gross divided by lifetime_orders | Values (5 most frequent of 595 distinct): 839.02, 920.18, 324.57, 601.95, 765.03
+  - avg_order_value_net (FLOAT64): Average net order value excluding tax | Values (5 most frequent of 597 distinct): 854.39, 113.34, 710.34, 281.8, 1178.99
+  - avg_order_margin_gross (FLOAT64): Average gross margin per order | Values (5 most frequent of 593 distinct): 4.83, 2.54, 222.4, 83.98, 401.87
+  - avg_order_margin_net (FLOAT64): Average net margin per order | Values (5 most frequent of 592 distinct): 39.61, 4.48, 23.1, 134.21, 206.5
+  - avg_order_size (FLOAT64): Average number of product items per order after returns | Values (5 most frequent of 62 distinct): 2, 1, 3, 4, 5
+  - avg_order_size_before_returns (FLOAT64): Average number of product items per order before any returns were processed | Values (5 most frequent of 55 distinct): 3, 5, 2, 1, 6
+  - first_order_date (STRING): Date of the customer's earliest purchase | Values (5 most frequent of 367 distinct): 2024-01-09, 2024-01-06, 2024-01-11, 2024-01-17, 2024-01-14
+  - last_order_date (STRING): Date of the customer's most recent purchase | Values (5 most frequent of 369 distinct): 2026-01-23, 2026-02-07, 2025-07-05, 2026-01-30, 2026-01-29
+  - order_dates (STRING): JSON array of all order dates sorted chronologically | Values (5 most frequent of 540 distinct): ["2024-10-14"], ["2025-07-05"], ["2025-01-01"], ["2025-06-16"], ["2025-11-14"]
+  - customer_lifetime_days (INT64): Number of days between the customer's first and last order. 0 if the customer has only one order | Values (5 most frequent of 229 distinct): 0, 740, 755, 526, 722
+  - avg_days_between_orders (FLOAT64): Average number of days between consecutive orders, indicating purchase frequency. NULL if the customer has only one order | Values (5 most frequent of 262 distinct): 42.6, 36, 31.1, 43.5, 41
+  - days_since_last_order (FLOAT64): Number of days since the customer's most recent purchase, indicating recency | Values (5 most frequent of 369 distinct): 18, 3, 220, 11, 12
+  - is_active (INT64): 1 if the customer placed an order within the last 90 days, 0 otherwise | Values (all 2 distinct): 0, 1
+  - is_repeat_customer (INT64): 1 if the customer has placed more than one order, 0 for single-order customers | Values (all 2 distinct): 0, 1
+  - return_rate_percent (FLOAT64): Percentage of ordered items that were returned, on a scale from 0 to 100 | Values (5 most frequent of 151 distinct): 0, 100, 50, 66.7, 33.3
+Relationships:
+  JOIN: g_customer_analytics.customer_id = g_orders.customer_id [placed / reverse: placed_by, one-to-many, inner] — Each customer can place many orders. Use this to analyze ordering patterns, frequency, and customer value over time
+  JOIN: g_customer_analytics.customer_id = g_order_items.customer_id [ordered / reverse: ordered_by, one-to-many, inner] — Each customer has many order line items across all their orders. Useful for product-level purchase analysis per customer
+  JOIN: g_customer_analytics.customer_id = product_reviews.customer_id [authored / reverse: authored_by, one-to-many, left] — Each customer can write reviews for products they have purchased or used. Not all customers write reviews
+  JOIN: g_customer_analytics.customer_id = silver_google_events_mock.customer_id [browsed / reverse: generated_by, one-to-many, left] — Each customer can generate many web analytics events across browsing sessions. Only logged-in sessions have a customer_id; anonymous sessions have NULL
+  JOIN: g_customer_analytics.customer_id = shipments.customer_id [received / reverse: delivered_to, one-to-many, left] — Each customer can have many shipments delivered to them across different orders
+
+## silver_google_events_mock
+Google Analytics 4 style web events tracking user behavior on the website. Each row represents a single user interaction such as viewing a page, adding a product to cart, or completing a purchase.
+Grain: event_timestamp + user_pseudo_id + session_id + event_name
+Domain: web_analytics
+Columns:
+  - event_timestamp (STRING): Timestamp when the user interaction occurred | Values (5 most frequent of 36879 distinct): 2024-01-05T11:56:46Z, 2024-01-15T09:34:29Z, 2024-03-24T17:46:26Z, 2024-03-26T08:13:59Z, 2024-05-04T11:27:44Z
+  - customer_id (STRING, FK → g_customer_analytics.customer_id): Unified customer identifier (email-based) for logged-in users. NULL for anonymous browsing sessions
+  - user_pseudo_id (STRING): Anonymous client identifier assigned by Google Analytics, used to track users who are not logged in
+  - session_id (STRING): Session identifier that groups all events occurring within a single browsing session
+  - event_name (STRING): Type of user interaction: 'page_view' (visited a page), 'view_item' (viewed a product), 'add_to_cart', 'remove_from_cart', 'view_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase' (completed an order), 'search' (searched for a product) | Values (all 10 distinct): page_view, view_item, add_to_cart, view_cart, search, begin_checkout, add_shipping_info, add_payment_info, purchase, remove_from_cart
+  - device_category (STRING): Type of device used for the interaction: 'desktop', 'mobile', or 'tablet' | Values (all 3 distinct): mobile, desktop, tablet
+  - product_sku (STRING, FK → g_products.sku): Stock Keeping Unit of the product involved in the event. NULL for events not related to a specific product (e.g., page_view, search) | Values (5 most frequent of 600 distinct): SKU-119b5eca1ae5, SKU-e5ca559f4f2e, SKU-fc7c5dfcca29, SKU-8bb58843db34, SKU-35b39e997109
+Relationships:
+  JOIN: silver_google_events_mock.customer_id = g_customer_analytics.customer_id [generated_by / reverse: browsed, many-to-one, left] — Links web events to identified customers. Only events from logged-in sessions have a customer_id; anonymous sessions will not match
+  JOIN: silver_google_events_mock.product_sku = g_products.sku [interacts_with / reverse: browsed_in, many-to-one, left] — Links product-related events (view_item, add_to_cart, purchase) to the product catalog. Events like page_view and search have NULL product_sku
+
+## product_reviews
+Customer product reviews at the product group level. Each row is one review. Only one review per customer per product group is allowed. Reviews can be verified (linked to an actual purchase) or unverified.
+Grain: review_id
+Primary key: review_id
+Domain: products
+Columns:
+  - review_id (STRING, PK): Unique identifier for the review
+  - group_id (STRING, FK → g_products.group_id): Product group identifier for the reviewed product. All variants of a product (e.g., different sizes) share the same reviews
+  - customer_id (STRING, FK → g_customer_analytics.customer_id): Unified customer identifier (email-based) of the person who wrote the review
+  - sku (STRING, FK → g_products.sku): Stock Keeping Unit of the specific product variant the reviewer purchased. NULL for unverified reviews where no purchase record exists | Values (5 most frequent of 589 distinct): SKU-b0ba66bafe8c, SKU-17ec5e34198b, SKU-0bc7760b5f55, SKU-394bacb25467, SKU-603f43627162
+  - rating (INT64): Star rating on a scale from 1 (worst) to 5 (best) | Values (all 5 distinct): 5, 4, 3, 2, 1
+  - review_title (STRING): Short summary headline of the review, such as 'Great product!' or 'Disappointed' | Values (all 26 distinct): Highly recommended, Best purchase, Five stars, Very satisfied, Exactly what I needed, Excellent quality, Great product!, Outstanding, Love it!, Perfect, Acceptable, Fair enough, As expected, Waste of money, It's okay, Decent product, Does the job, Very poor, Not worth the price, Average quality, Returned it, Disappointed, Nothing special, Below expectations, Would not recommend, Poor quality
+  - review_text (STRING): Full text body of the review describing the customer's experience | Values (5 most frequent of 1924 distinct): Bought the Blu-rays Collection and it arrived quickly. Very pleased., Really happy with this Classic Cables. Works perfectly., Solid quality Fiction Collection. Recommended for anyone looking for this., The PC Games Collection exceeded my expectations. Great value for the price., The Fiction Collection exceeded my expectations. Great value for the price.
+  - review_date (STRING): Date when the review was published. For verified reviews this is typically 7 to 90 days after the purchase date | Values (5 most frequent of 736 distinct): 2026-02-10, 2025-01-05, 2025-03-27, 2024-07-28, 2024-06-09
+  - verified_purchase (BOOLEAN): TRUE if the reviewer has a confirmed purchase of this product in the order history, FALSE for reviews without a matching purchase | Values (all 2 distinct): True, False
+  - helpful_votes (INT64): Number of times other customers marked this review as helpful | Values (5 most frequent of 51 distinct): 6, 5, 4, 7, 10
+  - unhelpful_votes (INT64): Number of times other customers marked this review as unhelpful | Values (all 4 distinct): 2, 3, 1, 0
+Relationships:
+  JOIN: product_reviews.group_id = g_products.group_id [reviews / reverse: reviewed_in, many-to-many, inner] — Reviews are linked to products through product groups. Since multiple product variants share a group_id, joining produces a many-to-many result — one review maps to all variants in the group
+  JOIN: product_reviews.customer_id = g_customer_analytics.customer_id [authored_by / reverse: authored, many-to-one, inner] — Each review is written by one customer. Use this to correlate review behavior with customer demographics and purchasing patterns
+
+## inventory_snapshots
+Weekly inventory snapshots per product SKU. Each row captures the stock level, sales activity, and restocking for one product at one warehouse on a specific Monday. Covers approximately one year of weekly data.
+Grain: snapshot_date + sku
+Primary key: snapshot_date, sku
+Domain: inventory
+Columns:
+  - snapshot_date (STRING, PK): Date of the inventory snapshot, always a Monday. Snapshots are taken weekly | Values (5 most frequent of 52 distinct): 2025-02-17, 2025-02-24, 2025-03-03, 2025-03-10, 2025-03-17
+  - sku (STRING, PK, FK → g_products.sku): Stock Keeping Unit of the product this snapshot describes | Values (5 most frequent of 600 distinct): SKU-bb462a303b92, SKU-f72ccb33a849, SKU-3cd26a27a6d7, SKU-5cf1d2ba7092, SKU-7ca65a9dcdd1
+  - stock_quantity (FLOAT64): Number of units in stock at the time of the snapshot. A value of 0 indicates an out-of-stock situation | Values (5 most frequent of 840 distinct): 69, 55, 74, 72, 61
+  - is_out_of_stock (BOOLEAN): TRUE when the stock quantity is zero, indicating the product is currently unavailable | Values (all 2 distinct): False, True
+  - units_sold_last_7_days (FLOAT64): Number of units sold during the seven days preceding this snapshot | Values (all 9 distinct): 0, 1, 2, 3, 4, 5, 6, 7, 8
+  - units_received_last_7_days (INT64): Number of units received from supplier restocking during the seven days preceding this snapshot. 0 if no restocking occurred | Values (all 17 distinct): 0, 2, 4, 3, 5, 1, 15, 13, 10, 20, 39, 32, 16, 11, 33, 29, 12
+  - warehouse_location (STRING): Identifier of the warehouse holding this inventory: 'WH-ZURICH', 'WH-BERN', or 'WH-BASEL' | Values (all 3 distinct): WH-ZURICH, WH-BERN, WH-BASEL
+  - warehouse_name (STRING): Full descriptive name of the warehouse, such as 'Zurich Central Warehouse', 'Bern Distribution Center', or 'Basel Logistics Hub' | Values (all 3 distinct): Zurich Central Warehouse, Bern Distribution Center, Basel Logistics Hub
+  - warehouse_zipcode (INT64): Swiss postal code of the warehouse location | Values (all 3 distinct): 8005, 3014, 4057
+Relationships:
+  JOIN: inventory_snapshots.sku = g_products.sku [tracks_stock_of / reverse: stocked_in, many-to-one, inner] — Each inventory snapshot belongs to one product. Use this to analyze stock trends, out-of-stock frequency, and restock patterns for specific products or categories
+
+## suppliers
+Supplier master data containing company information, contract terms, and performance ratings. Each supplier serves one or more product categories.
+Grain: supplier_id
+Primary key: supplier_id
+Domain: suppliers
+Columns:
+  - supplier_id (STRING, PK): Unique identifier for the supplier, formatted as SUP-001, SUP-002, etc. | Values (all 19 distinct): SUP-001, SUP-002, SUP-003, SUP-004, SUP-005, SUP-006, SUP-007, SUP-008, SUP-009, SUP-010, SUP-011, SUP-012, SUP-013, SUP-014, SUP-015, SUP-016, SUP-017, SUP-018, SUP-019
+  - supplier_name (STRING): Legal company name of the supplier, such as 'TechSource GmbH' or 'Alpine Textiles AG' | Values (all 19 distinct): TechSource GmbH, Dragon Electronics Ltd, SmartParts AG, CircuitFlow Inc, Alpine Textiles AG, Milano Fashion SRL, Nordic Fabrics AB, HomeGoods Europe GmbH, Nordic Home AB, GardenCraft CH, SportSupply AG, ActiveGear GmbH, MediaDistro GmbH, BookSource Ltd, NaturaCare SRL, BioSupply AG, WellnessSource GmbH, PlayFactory GmbH, ToyWorld Ltd
+  - primary_category (STRING): Main product category that this supplier provides, such as 'Electronics', 'Clothing', or 'Home & Garden' | Values (all 7 distinct): Electronics, Clothing, Home & Garden, Health & Beauty, Sports & Outdoors, Books & Media, Toys & Games
+  - country (STRING): Country where the supplier is located, as an ISO code: 'CH', 'DE', 'CN', 'IT', 'SE', or 'US' | Values (all 6 distinct): DE, CH, CN, US, IT, SE
+  - city (STRING): City where the supplier's office or warehouse is located | Values (all 12 distinct): Frankfurt, Bern, Shanghai, Los Angeles, Munich, Basel, Florence, Stockholm, Gothenburg, Milan, Zurich, Hamburg
+  - zipcode (INT64): Postal code of the supplier's location | Values (all 12 distinct): 60311, 3011, 200000, 90001, 80331, 4001, 50122, 11120, 41101, 20121, 8001, 20095
+  - contact_name (STRING): Name of the primary contact person at the supplier | Values (all 19 distinct): Whitney Thompson, Sandra Mueller, Christopher Wright, Daniel Villarreal, Robert Taylor, Matthew Ferguson, Richard Harris, Mark Richards, Laura Griffin, Richard Diaz, Donald Mann, Sergio Chapman, Andrea Lyons, Ricky Holmes, Sharon Williams, Charles Elliott, Steven Mendoza, Ian Smith, Chad Barker
+  - contact_email (STRING): Email address of the primary contact person | Values (all 19 distinct): techsourcegmbh@example.com, dragonelectronicsltd@example.com, smartpartsag@example.com, circuitflowinc@example.com, alpinetextilesag@example.com, milanofashionsrl@example.com, nordicfabricsab@example.com, homegoodseuropegmbh@example.com, nordichomeab@example.com, gardencraftch@example.com, sportsupplyag@example.com, activegeargmbh@example.com, mediadistrogmbh@example.com, booksourceltd@example.com, naturacaresrl@example.com, biosupplyag@example.com, wellnesssourcegmbh@example.com, playfactorygmbh@example.com, toyworldltd@example.com
+  - payment_terms (STRING): Agreed payment terms for purchase orders: 'NET30' (pay within 30 days), 'NET45', 'NET60', or 'NET90' | Values (all 4 distinct): NET60, NET30, NET45, NET90
+  - lead_time_days (INT64): Average number of days between placing a purchase order and receiving the goods. Varies by supplier country and logistics capabilities | Values (all 12 distinct): 10, 7, 8, 9, 38, 22, 17, 14, 24, 15, 13, 39
+  - min_order_value (FLOAT64): Minimum order value required by the supplier for a purchase order, in the supplier's currency | Values (all 19 distinct): 516.99, 4556.56, 108.32, 1381.49, 384.55, 509.89, 286.65, 534.1, 613.97, 190.68, 207, 679.39, 504.38, 1562.25, 518.62, 236.53, 290.97, 750.81, 1582.34
+  - currency (STRING): Currency used for transactions with this supplier: 'CHF', 'EUR', or 'USD'. Determined by the supplier's country | Values (all 3 distinct): EUR, CHF, USD
+  - supplier_rating (FLOAT64): Internal quality and reliability rating of the supplier on a scale from 1.0 (poor) to 5.0 (excellent) | Values (all 13 distinct): 2.9, 2.8, 4.9, 4.7, 4.4, 3.6, 3.2, 4.2, 4.6, 5, 3.9, 3.8, 2.5
+  - is_active (BOOLEAN): TRUE if the supplier currently has an active contract, FALSE if the contract has ended | Values (all 2 distinct): True, False
+  - contract_start_date (STRING): Date when the contractual relationship with the supplier began | Values (all 17 distinct): 2020-05-10, 2022-05-01, 2023-08-16, 2021-12-05, 2023-09-07, 2023-10-10, 2021-08-01, 2021-06-18, 2021-11-27, 2022-11-21, 2020-08-04, 2021-02-24, 2020-07-22, 2022-02-01, 2021-04-12, 2022-11-23, 2020-05-22
+  - contract_end_date (STRING): Date when the contract with the supplier ended. NULL for suppliers with active, ongoing contracts | Values (all 2 distinct): 2025-12-30, 2025-10-21
+Relationships:
+  JOIN: suppliers.supplier_id = g_products.supplier_id [supplies / reverse: supplied_by, one-to-many, inner] — Each supplier provides multiple products. Use this to analyze which supplier's products generate the most revenue, have the highest return rates, or best customer ratings
+  JOIN: suppliers.supplier_id = supplier_purchase_orders.supplier_id [receives / reverse: ordered_from, one-to-many, inner] — Each supplier receives multiple purchase orders over time. Use this to analyze ordering frequency, delivery reliability, and spend per supplier
+
+## supplier_purchase_orders
+Inbound purchase orders placed with suppliers to replenish inventory. Each row represents one purchase order with delivery tracking and fulfillment status.
+Grain: purchase_order_id
+Primary key: purchase_order_id
+Domain: suppliers
+Columns:
+  - purchase_order_id (STRING, PK): Unique identifier for the purchase order, formatted as PO-YYYYMMDD-xxxxxxxx
+  - supplier_id (STRING, FK → suppliers.supplier_id): Identifier of the supplier this purchase order was placed with | Values (all 19 distinct): SUP-001, SUP-002, SUP-003, SUP-005, SUP-006, SUP-008, SUP-009, SUP-010, SUP-011, SUP-012, SUP-013, SUP-014, SUP-015, SUP-016, SUP-019, SUP-007, SUP-017, SUP-004, SUP-018
+  - order_date (STRING): Date when the purchase order was submitted to the supplier | Values (5 most frequent of 720 distinct): 2025-08-10, 2025-10-28, 2025-07-11, 2025-08-25, 2024-01-11
+  - expected_delivery_date (STRING): Estimated delivery date based on the supplier's lead time and the order date | Values (5 most frequent of 730 distinct): 2024-10-14, 2025-10-29, 2024-11-11, 2024-12-29, 2024-05-23
+  - actual_delivery_date (STRING): Date when the goods were actually received. NULL for orders that have not yet been delivered (pending, confirmed, in transit, or cancelled) | Values (5 most frequent of 682 distinct): 2025-03-25, 2024-11-28, 2025-08-02, 2024-07-14, 2025-03-14
+  - status (STRING): Current fulfillment status of the purchase order: 'delivered', 'partially_delivered', 'in_transit', 'confirmed', 'pending', or 'cancelled' | Values (all 6 distinct): delivered, partially_delivered, in_transit, confirmed, pending, cancelled
+  - total_amount (FLOAT64): Total monetary value of the purchase order in the supplier's currency, calculated as the sum of all line item costs | Values (5 most frequent of 1997 distinct): 3911.15, 4544.89, 798, 22916.63, 105484.79
+  - currency (STRING): Currency of the purchase order, matching the supplier's preferred currency | Values (all 3 distinct): EUR, CHF, USD
+  - num_items (INT64): Number of distinct product SKUs included in this purchase order | Values (all 8 distinct): 2, 3, 1, 4, 5, 6, 7, 8
+Relationships:
+  JOIN: supplier_purchase_orders.supplier_id = suppliers.supplier_id [ordered_from / reverse: receives, many-to-one, inner] — Each purchase order is placed with one supplier. Use this to access supplier details like lead time, country, and payment terms
+  JOIN: supplier_purchase_orders.purchase_order_id = supplier_purchase_order_items.purchase_order_id [contains / reverse: belongs_to, one-to-many, inner] — Each purchase order contains one or more line items, each representing a different product SKU being ordered from the supplier
+
+## supplier_purchase_order_items
+Individual line items within supplier purchase orders. Each row represents one product SKU ordered from a supplier, with quantity, pricing, and quality inspection results.
+Grain: purchase_order_id + line_item_number
+Primary key: purchase_order_id, line_item_number
+Domain: suppliers
+Columns:
+  - purchase_order_id (STRING, PK, FK → supplier_purchase_orders.purchase_order_id): Identifier of the purchase order this line item belongs to
+  - line_item_number (INT64, PK): Sequential position of this line item within the purchase order (1, 2, 3...) | Values (all 8 distinct): 1, 2, 3, 4, 5, 6, 7, 8
+  - sku (STRING, FK → g_products.sku): Stock Keeping Unit of the product being ordered from the supplier | Values (5 most frequent of 600 distinct): SKU-097c6fdfd319, SKU-7d3926b00500, SKU-7ca65a9dcdd1, SKU-99505334249b, SKU-51814264647b
+  - quantity_ordered (INT64): Number of units ordered from the supplier. Purchase orders are typically bulk orders ranging from 10 to 200 units | Values (5 most frequent of 191 distinct): 183, 110, 25, 84, 138
+  - quantity_received (FLOAT64): Number of units actually received and counted at the warehouse. NULL for orders not yet delivered. May be less than quantity_ordered due to damage, defects, or short shipments | Values (5 most frequent of 196 distinct): 84, 138, 19, 22, 113
+  - unit_cost (FLOAT64): Cost per unit paid to the supplier, representing the wholesale acquisition cost of the product | Values (5 most frequent of 5078 distinct): 27.91, 17.75, 74.21, 10.63, 34.42
+  - total_cost (FLOAT64): Total cost for this line item, calculated as quantity_ordered multiplied by unit_cost | Values (5 most frequent of 6031 distinct): 2442, 2606.1, 1938, 673.4, 6489.12
+  - quality_status (STRING): Result of the quality inspection upon receiving goods: 'accepted' (all units pass), 'partial_reject' (some units rejected), 'rejected' (entire batch rejected), or 'pending' (not yet inspected) | Values (all 4 distinct): accepted, pending, partial_reject, rejected
+Relationships:
+  JOIN: supplier_purchase_order_items.purchase_order_id = supplier_purchase_orders.purchase_order_id [belongs_to / reverse: contains, many-to-one, inner] — Each line item belongs to one purchase order. Use this to access order-level information like status, dates, and supplier
+  JOIN: supplier_purchase_order_items.sku = g_products.sku [replenishes / reverse: replenished_via, many-to-one, inner] — Each purchase order line item references one product. Use this to compare supplier acquisition cost (unit_cost) with retail price (current_price) to understand true product margins
+
+## shipments
+Physical shipments for customer orders. One order can be split into multiple shipments when items ship from different warehouses or at different times. Tracks carrier assignment, warehouse origin, delivery estimates, actual delivery, and shipping costs.
+Grain: shipment_id
+Primary key: shipment_id
+Domain: logistics
+Columns:
+  - shipment_id (STRING, PK): Unique identifier for the shipment
+  - order_id (STRING, FK → g_orders.order_id): Identifier of the customer order this shipment fulfills. Multiple shipments can exist for a single order in case of split shipping
+  - customer_id (STRING, FK → g_customer_analytics.customer_id): Unified customer identifier (email-based) of the recipient
+  - carrier (STRING): Name of the shipping carrier handling the delivery: 'Swiss Post', 'DHL', 'DPD', 'UPS', or 'FedEx' | Values (all 5 distinct): DHL, Swiss Post, DPD, FedEx, UPS
+  - carrier_tracking_number (STRING): Tracking number assigned by the carrier for shipment tracking, with carrier-specific prefixes (e.g., 'CH...' for Swiss Post, 'JJD...' for DHL) | Values (5 most frequent of 3132 distinct): JJD899104712611, CH047267748942, CH044440055206, JJD011991528677, JJD907446353484
+  - shipping_method (STRING): Shipping speed selected for this shipment: 'standard' (3-5 business days), 'express' (1-2 business days), or 'overnight' (next business day) | Values (all 3 distinct): standard, express, overnight
+  - origin_warehouse (STRING): Identifier of the warehouse from which the shipment was dispatched: 'WH-ZURICH', 'WH-BERN', or 'WH-BASEL' | Values (all 3 distinct): WH-ZURICH, WH-BERN, WH-BASEL
+  - destination_country (STRING): Country ISO code of the delivery address | Values (all 4 distinct): CH, US, DE, GB
+  - destination_city (STRING): City of the delivery address | Values (5 most frequent of 437 distinct): La Chaux-de-Fonds, Brig-Glis, Renens, Allschwil, Martigny
+  - destination_zipcode (STRING): Postal code of the delivery address | Values (5 most frequent of 572 distinct): 92790, 48218, 49440, 50507, 42721
+  - weight_kg (FLOAT64): Total weight of the shipment in kilograms | Values (5 most frequent of 1295 distinct): 14.51, 4.55, 5.51, 3.67, 2.78
+  - package_count (INT64): Number of physical packages in this shipment (1 to 3) | Values (all 3 distinct): 1, 2, 3
+  - estimated_delivery_date (STRING): Expected delivery date provided by the carrier at time of dispatch | Values (5 most frequent of 763 distinct): 2025-11-16, 2025-08-27, 2025-12-21, 2025-07-26, 2025-03-17
+  - actual_delivery_date (STRING): Date when the shipment was actually delivered to the customer. NULL if the shipment has not been delivered or was returned to sender | Values (5 most frequent of 765 distinct): 2025-01-29, 2025-12-20, 2025-07-31, 2025-02-19, 2025-12-29
+  - shipping_cost (FLOAT64): Shipping fee charged to the customer in CHF | Values (5 most frequent of 1450 distinct): 5.63, 14.83, 14.98, 12.5, 9.85
+  - carrier_cost (FLOAT64): Actual cost paid to the carrier for this shipment in CHF. Represents the company's logistics expense | Values (5 most frequent of 1313 distinct): 7.38, 4.44, 4.25, 4.42, 8.24
+  - shipment_status (STRING): Final delivery outcome of the shipment: 'delivered' (successfully received by customer) or 'returned_to_sender' (could not be delivered after multiple attempts) | Values (all 2 distinct): delivered, returned_to_sender
+  - created_at (STRING): Timestamp when the shipment record was created in the system | Values (5 most frequent of 753 distinct): 2024-10-12, 2025-04-12, 2024-12-03, 2024-05-06, 2025-05-07
+  - items_count (INT64): Number of distinct product SKUs included in this shipment | Values (all 5 distinct): 2, 1, 4, 3, 5
+Relationships:
+  JOIN: shipments.order_id = g_orders.order_id [fulfills / reverse: shipped_via, many-to-one, inner] — Each shipment fulfills one customer order. Multiple shipments can exist per order when items are split across different packages or warehouses
+  JOIN: shipments.customer_id = g_customer_analytics.customer_id [delivered_to / reverse: received, many-to-one, inner] — Each shipment is delivered to one customer. Use this to analyze delivery patterns by customer location, country, or segment
+  JOIN: shipments.shipment_id = shipment_events.shipment_id [tracked_by / reverse: tracks, one-to-many, inner] — Each shipment has a chronological sequence of tracking events from warehouse creation through final delivery or return. Typically 4 to 14 events per shipment
+  JOIN: shipments.order_id = g_order_properties.order_id [associated_with / reverse: associated_with, many-to-one, inner] — Connects shipments to order-level attributes. Useful for analyzing shipping performance by payment method, store, or language
+
+## shipment_events
+Chronological tracking event log for shipments. Each shipment progresses through a sequence of events from creation in the warehouse to final delivery or return. Events include warehouse processing, carrier handoff, hub transit, customs clearance for international shipments, delivery attempts, and final outcome.
+Grain: event_id
+Primary key: event_id
+Domain: logistics
+Columns:
+  - event_id (STRING, PK): Unique identifier for this tracking event
+  - shipment_id (STRING, FK → shipments.shipment_id): Identifier of the shipment this event belongs to
+  - event_type (STRING): Type of tracking event in the delivery sequence: 'created' (shipment initiated), 'picking' (items being picked from shelves), 'picked' (all items collected), 'packed' (packaged for shipping), 'label_printed' (shipping label generated), 'handed_to_carrier' (given to shipping carrier), 'in_transit' (moving between locations), 'at_sorting_hub' (arrived at a distribution center), 'customs_clearance' (undergoing customs processing for international shipments), 'out_for_delivery' (on the delivery vehicle), 'delivered' (received by customer), 'delivery_attempted' (delivery tried but failed), 'failed_delivery' (delivery permanently failed after multiple attempts), 'return_initiated' (return shipment started), 'returned_to_sender' (package returned to origin warehouse) | Values (all 15 distinct): at_sorting_hub, created, picked, packed, handed_to_carrier, in_transit, delivered, out_for_delivery, picking, label_printed, customs_clearance, delivery_attempted, failed_delivery, return_initiated, returned_to_sender
+  - event_timestamp (STRING): Timestamp when this tracking event occurred. Events within a shipment are in chronological order | Values (5 most frequent of 783 distinct): 2024-10-12, 2025-04-12, 2025-12-04, 2025-05-07, 2025-08-31
+  - event_date (STRING): Date portion of the event timestamp | Values (5 most frequent of 783 distinct): 2024-10-12, 2025-04-12, 2025-12-04, 2025-05-07, 2025-08-31
+  - location (STRING): Name of the location where the event occurred, such as a warehouse city name, sorting hub name, or delivery city | Values (5 most frequent of 449 distinct): Zurich, Bern, In Transit, Basel, Leipzig Int. Hub
+  - location_type (STRING): Category of the event location: 'warehouse' (origin facility), 'sorting_hub' (distribution center), 'customs' (customs processing facility), 'local_hub' (local delivery depot), 'destination' (customer's address area), or 'in_transit' (between locations) | Values (all 6 distinct): warehouse, destination, sorting_hub, in_transit, local_hub, customs
+  - notes (STRING): Additional context for the event. Populated for delivery attempts (e.g., 'Customer not home', 'Wrong address'), customs processing, and return completion | Values (all 10 distinct): Customs processing, Delivery failed after maximum attempts, Address not found, Wrong address, Weather delay, Access denied - no buzzer code, Package too large for mailbox, Customer not home, Refused by recipient, Business closed
+  - is_exception (BOOLEAN): TRUE if this event represents an abnormal situation in the delivery process, such as a failed delivery attempt, delivery failure, or return | Values (all 2 distinct): False, True
+Relationships:
+  JOIN: shipment_events.shipment_id = shipments.shipment_id [tracks / reverse: tracked_by, many-to-one, inner] — Each tracking event belongs to one shipment. Use this to access shipment-level information like carrier, warehouse, delivery dates, and costs
+
+## payment_transactions
+Payment processor transactions for customer orders. Each order can have multiple transactions (authorization, capture, refund, chargeback, adjustment) handled by different payment processors such as Stripe, PayPal, Datatrans, Adyen, or Klarna.
+Grain: transaction_id
+Primary key: transaction_id
+Domain: finance
+Columns:
+  - transaction_id (STRING, PK): Unique identifier for the transaction, formatted as TXN-YYYYMMDD-xxxxxxxx
+  - order_id (STRING, FK → g_orders.order_id): Identifier of the customer order this transaction belongs to
+  - transaction_type (STRING): Type of payment transaction: 'authorization' (initial card auth hold), 'capture' (funds moved to merchant), 'refund' (full or partial refund to customer), 'chargeback' (customer disputed charge), or 'adjustment' (reconciliation correction) | Values (all 4 distinct): authorization, capture, refund, chargeback
+  - payment_processor (STRING): Third-party payment processor handling the transaction: 'stripe', 'paypal', 'datatrans' (Swiss-specific), 'adyen', or 'klarna' (buy-now-pay-later) | Values (all 4 distinct): adyen, stripe, paypal, datatrans
+  - amount (FLOAT64): Transaction amount in the transaction currency. Positive for captures and authorizations, negative for refunds and chargebacks | Values (5 most frequent of 3981 distinct): 29, 10.27, 7.1, 116.21, 266.25
+  - currency (STRING): Currency of the transaction amount, matching the order currency: 'CHF', 'EUR', or 'USD' | Values (all 3 distinct): CHF, EUR, USD
+  - processor_fee (FLOAT64): Fee charged by the payment processor for handling this transaction. Typically calculated as a percentage of the amount plus a fixed fee (e.g., 2.9% + 0.30 for Stripe). Zero for refunds and adjustments | Values (5 most frequent of 1915 distinct): 0, 0.49, 0.56, 0.46, 0.48
+  - processor_fee_currency (STRING): Currency in which the processor fee is charged, usually matching the transaction currency | Values (all 3 distinct): CHF, EUR, USD
+  - processed_at (STRING): Timestamp when the payment processor returned a final response for this transaction | Values (5 most frequent of 6983 distinct): 2025-05-18 11:12:00, 2024-06-06 22:51:00, 2024-06-25 04:24:00, 2025-06-17 13:46:00, 2025-12-06 16:57:00
+  - settlement_date (STRING): Date when the funds were actually settled into the merchant's bank account. Typically 2 business days after processed_at for cards, same-day for PayPal | Values (5 most frequent of 802 distinct): 2025-12-10, 2025-01-01, 2024-03-10, 2024-06-01, 2025-05-11
+  - settlement_status (STRING): Current state of fund settlement: 'pending' (not yet settled), 'settled' (funds received), 'reconciled' (settlement matched to bank statement), or 'failed' (settlement attempt failed) | Values (all 2 distinct): settled, pending
+  - processor_reference_id (STRING): External identifier assigned by the payment processor, used for reconciliation against processor reports
+  - risk_score (FLOAT64): Fraud risk score assigned by the processor on a scale from 0.0 (very low risk) to 1.0 (very high risk). NULL if the processor did not return a score | Values (5 most frequent of 810 distinct): 0.352, 0.658, 0.778, 0.341, 0.652
+Relationships:
+  JOIN: payment_transactions.order_id = g_orders.order_id [settles / reverse: settled_by, many-to-one, inner] — Each payment transaction belongs to one order. A single order can have multiple transactions — typically an authorization followed by a capture, plus any refunds or chargebacks
+
+## currency_exchange_rates
+Daily foreign exchange rates used to convert amounts between currencies for financial reporting. Sourced from the Swiss National Bank (SNB), European Central Bank (ECB), or internal treasury desk rates.
+Grain: rate_date + from_currency + to_currency
+Primary key: rate_date, from_currency, to_currency
+Domain: finance
+Columns:
+  - rate_date (STRING, PK): Date for which this exchange rate is valid. Rates are published once per business day | Values (5 most frequent of 772 distinct): 2024-01-01, 2024-01-02, 2024-01-03, 2024-01-04, 2024-01-05
+  - from_currency (STRING, PK): Source currency of the conversion, as a three-letter ISO code: 'EUR', 'USD', 'GBP', or 'CHF' | Values (all 4 distinct): EUR, USD, CHF, GBP
+  - to_currency (STRING, PK): Target currency of the conversion: 'CHF' (primary reporting currency), 'EUR', 'USD' | Values (all 3 distinct): CHF, USD, EUR
+  - rate (FLOAT64): Exchange rate: multiplying an amount in from_currency by this rate yields the amount in to_currency | Values (5 most frequent of 4658 distinct): 1.0174, 0.9229, 1.1146, 0.8744, 0.8865
+  - source (STRING): Source of the rate: 'snb' (Swiss National Bank), 'ecb' (European Central Bank), or 'internal' (treasury desk override) | Values (all 2 distinct): snb, ecb
+
+## gl_entries
+General ledger entries implementing double-entry bookkeeping. Each business event (order, payment, refund, inventory adjustment, payroll) generates multiple GL entries that sum to zero per transaction. Entries are posted to account codes following standard chart of accounts conventions.
+Grain: entry_id
+Primary key: entry_id
+Domain: finance
+Columns:
+  - entry_id (STRING, PK): Unique identifier for the ledger entry
+  - entry_date (STRING): Business date when the transaction occurred | Values (5 most frequent of 754 distinct): 2024-05-30, 2024-05-06, 2025-04-12, 2025-02-14, 2024-07-16
+  - posting_date (STRING): Date when the entry was actually posted to the ledger, which may lag entry_date by a few days for month-end closes | Values (5 most frequent of 773 distinct): 2025-02-18, 2024-05-30, 2024-01-14, 2025-12-10, 2024-05-28
+  - source_document_type (STRING): Type of source document that triggered this entry: 'order' (sales order), 'payment' (payment transaction), 'refund' (customer refund), 'inventory_adjustment' (stock write-off), 'expense' (operational expense), or 'payroll' (salary payment) | Values (all 2 distinct): order, payment
+  - source_document_id (STRING): Identifier of the source document (e.g., order_id, transaction_id, purchase_order_id). This is a polymorphic foreign key — its meaning depends on source_document_type
+  - account_code (STRING): Standard chart-of-accounts code following format N000-NAME-CATEGORY. Examples: '4000-REVENUE-PRODUCT', '5000-COGS', '2200-VAT-PAYABLE', '1100-ACCOUNTS-RECEIVABLE', '6100-PAYMENT-PROCESSING-FEES', '1000-CASH-CHF' | Values (all 7 distinct): 1100-ACCOUNTS-RECEIVABLE, 4000-REVENUE-PRODUCT, 2200-VAT-PAYABLE, 5000-COGS, 1300-INVENTORY, 1000-CASH-CHF, 6100-PAYMENT-PROCESSING-FEES
+  - account_name (STRING): Human-readable name of the account, such as 'Product Revenue', 'Cost of Goods Sold', or 'VAT Payable' | Values (all 7 distinct): Accounts Receivable, Product Revenue, VAT Payable, Cost of Goods Sold, Inventory, Cash — CHF, Payment Processing Fees
+  - debit_amount (FLOAT64): Debit amount for this entry. Either debit_amount or credit_amount is non-zero, never both | Values (5 most frequent of 9610 distinct): 0, 0.46, 0.48, 5.03, 2.38
+  - credit_amount (FLOAT64): Credit amount for this entry. Either debit_amount or credit_amount is non-zero, never both | Values (5 most frequent of 10074 distinct): 0, 7.56, 0.43, 0.81, 8.26
+  - currency (STRING): Currency of the debit/credit amount, typically CHF for Swiss reporting | Values (all 1 distinct): CHF
+  - cost_center (STRING): Cost center tag for managerial accounting: 'SALES', 'OPS', 'MARKETING', 'ADMIN', 'WAREHOUSE-ZURICH', 'WAREHOUSE-BERN', 'WAREHOUSE-BASEL' | Values (all 3 distinct): SALES, ADMIN, OPS
+  - description (STRING): Free-text description of the entry, typically a short summary of the transaction | Values (5 most frequent of 23000 distinct): Revenue recognition for order ORD-20241024-8d42cf0e, Product revenue from order ORD-20241024-8d42cf0e, VAT collected on order ORD-20241024-8d42cf0e, COGS for order ORD-20241024-8d42cf0e, Inventory released for order ORD-20241024-8d42cf0e
+
+## marketing_campaigns
+Marketing campaign master data. Each row represents one campaign run by the marketing department across various channels and platforms. Campaigns have defined start and end dates, budgets, and target audiences.
+Grain: campaign_id
+Primary key: campaign_id
+Domain: marketing
+Columns:
+  - campaign_id (STRING, PK): Unique identifier for the campaign, formatted as CMP-YYYY-NNN
+  - campaign_name (STRING): Human-readable campaign name, such as 'Spring Sale 2025' or 'Black Friday Electronics' | Values (all 23 distinct): Easter Promotion 2025, Retargeting Flash 2024, Black Friday 2025, Spring Sale 2025, Winter Clearance 2025, Winter Clearance 2024, Autumn Trends 2025, Mothers Day 2024, Mothers Day 2025, Black Friday 2024, VIP Exclusive 2024, Fathers Day 2024, Summer Collection 2024, Christmas Gifts 2025, Autumn Trends 2024, New Customer Welcome 2024, Brand Awareness 2024, Summer Collection 2025, Retargeting Flash 2025, Easter Promotion 2024, Christmas Gifts 2024, Cyber Week 2025, Valentine Specials 2025
+  - campaign_type (STRING): Type of marketing campaign: 'brand' (awareness), 'performance' (direct response), 'retargeting' (re-engagement), 'newsletter' (email), 'influencer' (creator partnerships) | Values (all 5 distinct): brand, influencer, performance, newsletter, retargeting
+  - channel (STRING): Primary marketing channel: 'google_ads', 'meta_ads', 'tiktok_ads', 'email', 'display', 'affiliate', 'organic_social', or 'direct_mail' | Values (all 8 distinct): google_ads, meta_ads, email, organic_social, display, tiktok_ads, direct_mail, affiliate
+  - start_date (STRING): First date the campaign was active | Values (5 most frequent of 54 distinct): 2025-07-08, 2025-07-19, 2024-08-31, 2025-07-10, 2025-12-20
+  - end_date (STRING): Last date the campaign was active. NULL for ongoing campaigns | Values (5 most frequent of 55 distinct): 2025-08-02, 2024-09-07, 2025-08-24, 2026-01-19, 2025-02-10
+  - total_budget (FLOAT64): Total budget allocated to the campaign in the budget currency | Values (5 most frequent of 55 distinct): 1504.66, 1136.82, 8033.31, 48183.09, 7201.37
+  - budget_currency (STRING): Currency of the total_budget, typically 'CHF' or 'EUR' | Values (all 2 distinct): CHF, EUR
+  - target_audience (STRING): Intended audience segment: 'new_customers', 'lapsed' (inactive customers), 'vip', 'b2b', 'geo_ch', 'geo_de', or 'all' | Values (all 7 distinct): geo_de, b2b, vip, geo_ch, new_customers, lapsed, all
+  - status (STRING): Current campaign state: 'draft', 'active', 'paused', 'completed', or 'cancelled' | Values (all 1 distinct): completed
+  - owner_department (STRING): Department running the campaign: 'brand', 'performance', or 'crm' | Values (all 3 distinct): brand, crm, performance
+Relationships:
+  JOIN: marketing_campaigns.campaign_id = campaign_daily_spend.campaign_id [spends_via / reverse: belongs_to, one-to-many, inner] — Each campaign has daily spend records across one or more advertising platforms. Use this to track day-over-day ad spend, impressions, and clicks
+  JOIN: marketing_campaigns.campaign_id = campaign_attributions.campaign_id [attributed_to / reverse: attributes_from, one-to-many, inner] — Each campaign can be credited for many customer touchpoints through multi-touch attribution. Use this to measure ROAS, customer acquisition cost, and campaign-driven revenue
+
+## campaign_daily_spend
+Daily advertising spend per campaign per platform. One row per (campaign, platform, date) combination. Populated nightly from platform reporting APIs (Google Ads, Meta, TikTok, email provider).
+Grain: spend_date + campaign_id + platform
+Primary key: spend_date, campaign_id, platform
+Domain: marketing
+Columns:
+  - spend_date (STRING, PK): Date for which spend is reported | Values (5 most frequent of 669 distinct): 2025-08-20, 2025-08-21, 2025-08-22, 2025-08-23, 2025-08-24
+  - campaign_id (STRING, PK, FK → marketing_campaigns.campaign_id): Identifier of the campaign this spend belongs to
+  - platform (STRING, PK): Specific ad platform that billed the spend: 'google_search', 'google_display', 'meta_facebook', 'meta_instagram', 'tiktok', 'linkedin', or 'email_sendgrid' | Values (all 10 distinct): google_display, meta_facebook, meta_instagram, google_search, email_sendgrid, organic_meta, organic_tiktok, print, tiktok, affiliate_network
+  - impressions (INT64): Number of ad impressions served on that date for that campaign on that platform | Values (5 most frequent of 2649 distinct): 7344, 22218, 22680, 38425, 9512
+  - clicks (INT64): Number of clicks the ads received | Values (5 most frequent of 1392 distinct): 450, 297, 231, 279, 749
+  - spend_amount (FLOAT64): Amount spent in spend_currency for that day, platform, and campaign | Values (5 most frequent of 2645 distinct): 208.63, 71.89, 62.74, 138.36, 164.62
+  - spend_currency (STRING): Currency in which spend was billed, typically 'CHF' or 'EUR' | Values (all 2 distinct): CHF, EUR
+  - reported_conversions (INT64): Number of conversions as reported by the platform itself. These are typically inflated compared to first-party attribution | Values (5 most frequent of 211 distinct): 4, 5, 8, 7, 10
+Relationships:
+  JOIN: campaign_daily_spend.campaign_id = marketing_campaigns.campaign_id [belongs_to / reverse: spends_via, many-to-one, inner] — Each daily spend record belongs to one campaign. Use this to sum total spend for reporting or budget tracking
+
+## campaign_attributions
+Multi-touch attribution linking web sessions and orders to marketing campaigns. Each row represents one attributed touchpoint. One conversion (order) typically has multiple attribution rows if the customer interacted with multiple campaigns before purchasing. Attribution weight sums to 1.0 across all touchpoints for a given order.
+Grain: attribution_id
+Primary key: attribution_id
+Domain: marketing
+Columns:
+  - attribution_id (STRING, PK): Unique identifier for the attribution record
+  - session_id (STRING, FK → silver_google_events_mock.session_id): Identifier of the web session where the touchpoint occurred
+  - customer_id (STRING, FK → g_customer_analytics.customer_id): Unified customer identifier if the session was logged in. NULL for anonymous touchpoints
+  - order_id (STRING, FK → g_orders.order_id): Identifier of the order this touchpoint contributed to. NULL for pre-purchase touchpoints that did not convert
+  - campaign_id (STRING, FK → marketing_campaigns.campaign_id): Identifier of the marketing campaign attributed
+  - touchpoint_date (STRING): Date of the touchpoint interaction | Values (5 most frequent of 706 distinct): 2025-06-14, 2025-04-02, 2024-08-09, 2025-06-02, 2025-01-02
+  - touchpoint_position (INT64): Position of this touchpoint in the customer journey: 1 for the first interaction, 2 for the second, and so on | Values (all 4 distinct): 1, 2, 3, 4
+  - attribution_type (STRING): Attribution model used to assign weight: 'first_touch', 'last_touch', 'linear' (equal weight across touchpoints), 'time_decay' (more weight to recent touchpoints), or 'position_based' (40% first, 40% last, 20% middle) | Values (all 5 distinct): first_touch, time_decay, position_based, last_touch, linear
+  - attribution_weight (FLOAT64): Fractional weight assigned to this touchpoint under the chosen attribution model, between 0.0 and 1.0. Sum of weights for all touchpoints of a single order equals 1.0 | Values (all 16 distinct): 1, 0, 0.5, 0.3333, 0.4, 0.6667, 0.2, 0.25, 0.1429, 0.2857, 0.5714, 0.1, 0.0667, 0.1333, 0.2667, 0.5333
+  - utm_source (STRING): UTM source parameter: 'google', 'facebook', 'tiktok', 'newsletter', 'affiliate', or 'direct' | Values (all 8 distinct): facebook, google, newsletter, organic_social, display_network, tiktok, direct_mail, affiliate
+  - utm_medium (STRING): UTM medium parameter: 'cpc' (paid search), 'cpm' (display), 'social', 'email', 'organic', or 'referral' | Values (all 7 distinct): social, cpc, email, organic, cpm, offline, referral
+  - utm_campaign (STRING): UTM campaign parameter, typically mirrors marketing_campaigns.campaign_name | Values (all 23 distinct): retargeting_flash_2024, easter_promotion_2025, mothers_day_2024, autumn_trends_2025, spring_sale_2025, black_friday_2025, winter_clearance_2024, mothers_day_2025, black_friday_2024, winter_clearance_2025, vip_exclusive_2024, summer_collection_2024, christmas_gifts_2025, fathers_day_2024, valentine_specials_2025, brand_awareness_2024, autumn_trends_2024, new_customer_welcome_2024, summer_collection_2025, retargeting_flash_2025, easter_promotion_2024, cyber_week_2025, christmas_gifts_2024
+Relationships:
+  JOIN: campaign_attributions.campaign_id = marketing_campaigns.campaign_id [credits / reverse: credited_by, many-to-one, inner] — Each attribution record credits one campaign for a customer touchpoint or conversion
+  JOIN: campaign_attributions.order_id = g_orders.order_id [attributes_to / reverse: attributed_from, many-to-one, left] — Each attribution may reference an order as the conversion event. Left join because pre-purchase touchpoints (awareness, consideration) do not yet have an order_id
+  JOIN: campaign_attributions.customer_id = g_customer_analytics.customer_id [attributed_customer / reverse: has_attributions, many-to-one, left] — Each attribution may reference a known customer. Left join because anonymous pre-login touchpoints have NULL customer_id
+  JOIN: campaign_attributions.session_id = silver_google_events_mock.session_id [originated_in / reverse: generated_attribution, many-to-one, left] — Each attribution originates from a web session. Use this to connect marketing attribution to the underlying browsing behavior
+
+## employees
+Company employees including warehouse workers, customer support agents, sales representatives, and corporate staff. Includes employment status, role, department, manager hierarchy, and compensation.
+Grain: employee_id
+Primary key: employee_id
+Domain: hr_ops
+Columns:
+  - employee_id (STRING, PK): Unique identifier for the employee, formatted as EMP-NNNNN
+  - first_name (STRING): Employee first name | Values (5 most frequent of 121 distinct): Jean-Claude, David, Hugo, Manon, André
+  - last_name (STRING): Employee last name | Values (5 most frequent of 128 distinct): Cretton, Rappaz, Martin, Fischer, Wallace
+  - email (STRING): Corporate email address | Values (5 most frequent of 136 distinct): julie.blaser@ocg.ch, hugo.hall@ocg.ch, jean-claude.bachmann@ocg.ch, kyle.cretton@ocg.ch, gina.buehler@ocg.ch
+  - role (STRING): Specific job role: 'warehouse_picker', 'warehouse_packer', 'warehouse_loader', 'warehouse_supervisor', 'customer_support_agent', 'customer_support_lead', 'sales_rep', 'account_manager', 'engineer', 'data_analyst', 'finance_analyst', 'hr_specialist', 'marketing_manager', 'executive' | Values (all 14 distinct): warehouse_picker, customer_support_agent, warehouse_packer, warehouse_loader, engineer, sales_rep, marketing_manager, finance_analyst, hr_specialist, executive, customer_support_lead, account_manager, warehouse_supervisor, data_analyst
+  - department (STRING): Organizational department: 'operations', 'customer_service', 'sales', 'engineering', 'finance', 'hr', 'marketing', or 'management' | Values (all 8 distinct): operations, customer_service, sales, engineering, marketing, finance, hr, management
+  - employment_type (STRING): Type of employment contract: 'full_time', 'part_time', 'contractor', or 'intern' | Values (all 3 distinct): full_time, contractor, part_time
+  - primary_location (STRING): Primary work location: 'WH-ZURICH', 'WH-BERN', 'WH-BASEL' (warehouses), 'HQ-ZURICH' (headquarters), or 'REMOTE' | Values (all 4 distinct): HQ-ZURICH, WH-BERN, WH-BASEL, WH-ZURICH
+  - hire_date (STRING): Date when the employee was hired | Values (5 most frequent of 129 distinct): 2025-04-16, 2022-10-05, 2020-11-09, 2025-06-25, 2023-06-20
+  - termination_date (STRING): Date when the employee left the company. NULL for currently employed staff | Values (all 4 distinct): 2025-09-16, 2024-11-23, 2025-06-26, 2025-08-29
+  - manager_id (STRING, FK → employees.employee_id): Identifier of this employee's direct manager, a self-reference to employees.employee_id. NULL for the CEO or top-level executives | Values (all 6 distinct): EMP-00003, EMP-00005, EMP-00004, EMP-00006, EMP-00001, EMP-00002
+  - base_salary_annual (FLOAT64): Base annual salary in the salary currency, before bonuses or overtime | Values (5 most frequent of 136 distinct): 280357.64, 313262.34, 225993.36, 77758.23, 89184.82
+  - salary_currency (STRING): Currency of the salary, typically 'CHF' for Swiss employees | Values (all 1 distinct): CHF
+Relationships:
+  JOIN: employees.manager_id = employees.employee_id [reports_to / reverse: manages, many-to-one, left] — Each employee reports to one manager (self-referential). Use this to traverse the org hierarchy. Left join because top-level executives have NULL manager_id
+  JOIN: employees.employee_id = warehouse_shifts.employee_id [works_shifts / reverse: worked_by, one-to-many, left] — Each warehouse employee has many shift records over time. Non-warehouse employees have no shift records
+  JOIN: employees.employee_id = application_incidents.incident_commander [commands_incidents / reverse: commanded_by, one-to-many, left] — Some employees (typically engineers and ops managers) lead incident response. Each employee may have commanded many incidents
+  JOIN: employees.employee_id = data_subject_requests.assigned_to [handles_requests / reverse: handled_by, one-to-many, left] — Data protection officers and HR specialists handle privacy requests. Each employee may be assigned many requests
+
+## warehouse_shifts
+Shift schedule and work log for warehouse staff. Each row represents one employee's shift at one warehouse on one date. Includes actual hours worked, items handled, and error counts for productivity analysis.
+Grain: shift_id
+Primary key: shift_id
+Domain: hr_ops
+Columns:
+  - shift_id (STRING, PK): Unique identifier for the shift record
+  - employee_id (STRING, FK → employees.employee_id): Identifier of the employee who worked this shift
+  - warehouse_location (STRING): Warehouse where the shift took place: 'WH-ZURICH', 'WH-BERN', or 'WH-BASEL' | Values (all 3 distinct): WH-BERN, WH-ZURICH, WH-BASEL
+  - shift_date (STRING): Date of the shift | Values (5 most frequent of 772 distinct): 2026-01-19, 2026-02-10, 2026-02-09, 2025-08-21, 2025-08-29
+  - shift_start (STRING): Timestamp when the shift started (actual clock-in time) | Values (5 most frequent of 1872 distinct): 2025-11-27 06:00:00, 2025-11-25 06:00:00, 2025-09-23 06:00:00, 2026-02-04 06:00:00, 2026-02-09 06:00:00
+  - shift_end (STRING): Timestamp when the shift ended (actual clock-out time) | Values (5 most frequent of 4931 distinct): 2025-11-27 14:00:00, 2025-11-25 14:00:00, 2025-09-23 14:00:00, 2025-10-20 14:00:00, 2026-02-04 14:00:00
+  - shift_type (STRING): Type of shift: 'morning' (06:00-14:00), 'afternoon' (14:00-22:00), 'night' (22:00-06:00), 'weekend', or 'overtime' | Values (all 4 distinct): morning, afternoon, weekend, night
+  - hours_worked (FLOAT64): Actual hours worked during the shift, including overtime | Values (all 32 distinct): 8, 11.8, 11, 9.9, 10.5, 11.3, 11.2, 10.1, 11.6, 11.4, 9.6, 10.9, 10.3, 11.9, 9.3, 11.5, 9.5, 9.4, 10, 10.8, 10.2, 10.7, 9.7, 11.7, 10.6, 9.8, 10.4, 9.2, 11.1, 9.1, 12, 9
+  - items_picked (INT64): Number of product units picked from shelves during the shift. Zero for non-picker roles | Values (5 most frequent of 122 distinct): 0, 86, 178, 95, 83
+  - items_packed (INT64): Number of product units packed into shipment boxes during the shift. Zero for non-packer roles | Values (5 most frequent of 92 distinct): 0, 148, 80, 137, 103
+  - items_loaded (INT64): Number of shipment boxes loaded onto carrier vehicles during the shift. Zero for non-loader roles | Values (5 most frequent of 52 distinct): 0, 61, 60, 36, 40
+  - errors_reported (INT64): Number of errors reported during the shift, such as picking wrong SKU, damage, or missed items | Values (all 4 distinct): 0, 1, 2, 3
+  - overtime_hours (FLOAT64): Portion of hours_worked that counts as overtime (beyond standard 8-hour day) | Values (all 32 distinct): 0, 3.8, 3, 1.9, 2.5, 3.3, 3.2, 2.1, 3.6, 3.4, 1.6, 2.9, 2.3, 3.9, 1.3, 3.5, 1.5, 1.4, 2, 2.8, 2.2, 2.7, 1.7, 3.7, 2.6, 1.8, 2.4, 1.2, 3.1, 1.1, 4, 1
+Relationships:
+  JOIN: warehouse_shifts.employee_id = employees.employee_id [worked_by / reverse: works_shifts, many-to-one, inner] — Each shift was worked by exactly one employee. Use this to compute per-worker productivity metrics
+
+## application_incidents
+Production application incidents tracking system outages, degradations, and operational issues. Populated from the incident management system (PagerDuty / OpsGenie) and augmented with post-mortem findings including revenue impact estimates.
+Grain: incident_id
+Primary key: incident_id
+Domain: it_compliance
+Columns:
+  - incident_id (STRING, PK): Unique internal identifier for the incident | Values (all 45 distinct): INC-0979ebbc1d, INC-d19d7b872d, INC-d25e53cbc2, INC-8aa6bafb31, INC-c35bb0622f, INC-78f5612084, INC-2f2420b5cc, INC-dbb8fa290d, INC-a3215b214d, INC-a121613c9d, INC-f74a8b9931, INC-b4ec4e6cfa, INC-24061fee5c, INC-7ea226c1a9, INC-83d97cc0b9, INC-ec5d7e6f34, INC-4262ef09fb, INC-ad5a7723ee, INC-88c4bc887a, INC-bb16efd522, INC-46650439ee, INC-2f1e64a06e, INC-6d4630f7db, INC-58a8b58dbc, INC-19bd22f25c, INC-85e6c0cf32, INC-36295bf1fb, INC-9975d2d76a, INC-3f5ce8b04f, INC-83ac39c90b, INC-0bb07b87a9, INC-f9c1563197, INC-7a99db0ee4, INC-4154589772, INC-a799de1c19, INC-f8e5e3c93f, INC-9f6fc2e699, INC-05df127cdf, INC-077c8e39e6, INC-8db5096189, INC-fa076cf6a2, INC-508ec474c4, INC-74ac3a63be, INC-d757786536, INC-8253c09fc5
+  - incident_number (STRING): Human-readable incident number in format INC-YYYY-NNNN | Values (all 45 distinct): INC-2025-0001, INC-2025-0002, INC-2025-0003, INC-2024-0004, INC-2024-0005, INC-2024-0006, INC-2024-0007, INC-2024-0008, INC-2024-0009, INC-2024-0010, INC-2024-0011, INC-2024-0012, INC-2025-0013, INC-2025-0014, INC-2024-0015, INC-2025-0016, INC-2024-0017, INC-2025-0018, INC-2025-0019, INC-2026-0020, INC-2025-0021, INC-2024-0022, INC-2026-0023, INC-2026-0024, INC-2025-0025, INC-2024-0026, INC-2024-0027, INC-2025-0028, INC-2026-0029, INC-2024-0030, INC-2024-0031, INC-2025-0032, INC-2025-0033, INC-2025-0034, INC-2025-0035, INC-2025-0036, INC-2024-0037, INC-2024-0038, INC-2024-0039, INC-2024-0040, INC-2025-0041, INC-2026-0042, INC-2025-0043, INC-2025-0044, INC-2024-0045
+  - affected_system (STRING): Name of the impacted system or service: 'checkout', 'product_search', 'payment', 'inventory', 'shipping', 'email', 'auth', 'homepage', or 'cart' | Values (all 9 distinct): email, checkout, homepage, cart, auth, product_search, payment, shipping, inventory
+  - severity (STRING): Severity classification: 'sev1_critical' (full outage, revenue impact), 'sev2_major' (degraded service, user impact), 'sev3_minor' (limited impact), or 'sev4_low' (cosmetic, no user impact) | Values (all 4 distinct): sev3_minor, sev2_major, sev4_low, sev1_critical
+  - started_at (STRING): Timestamp when the incident actually began (determined from logs, not detection time) | Values (all 45 distinct): 2025-04-28 01:27:00, 2025-09-12 04:38:00, 2025-07-24 03:35:00, 2024-07-24 16:48:00, 2024-11-21 14:32:00, 2024-12-21 11:39:00, 2024-04-18 02:40:00, 2024-01-03 23:56:00, 2024-01-28 07:39:00, 2024-06-03 18:36:00, 2024-07-11 08:41:00, 2024-08-08 15:34:00, 2025-07-11 00:25:00, 2025-12-11 09:18:00, 2024-10-09 12:03:00, 2025-03-27 19:16:00, 2024-06-10 02:17:00, 2025-04-05 20:21:00, 2025-11-30 09:40:00, 2026-01-05 05:53:00, 2025-01-15 03:55:00, 2024-05-27 05:19:00, 2026-01-08 16:38:00, 2026-01-05 13:31:00, 2025-11-18 13:38:00, 2024-05-13 05:35:00, 2024-01-19 15:05:00, 2025-11-30 22:30:00, 2026-01-31 09:49:00, 2024-03-22 00:22:00, 2024-03-29 13:05:00, 2025-06-27 17:25:00, 2025-12-04 18:58:00, 2025-12-08 09:31:00, 2025-02-11 06:42:00, 2025-03-08 21:00:00, 2024-04-24 23:15:00, 2024-01-05 04:13:00, 2024-03-03 06:03:00, 2024-03-08 00:57:00, 2025-01-29 20:19:00, 2026-01-15 17:46:00, 2025-05-29 02:13:00, 2025-03-02 08:19:00, 2024-04-13 14:39:00
+  - detected_at (STRING): Timestamp when the monitoring alert first fired | Values (all 45 distinct): 2025-04-28 01:31:00, 2025-09-12 04:51:00, 2025-07-24 03:45:00, 2024-07-24 16:59:00, 2024-11-21 14:43:00, 2024-12-21 11:52:00, 2024-04-18 02:51:00, 2024-01-04 00:05:00, 2024-01-28 07:59:00, 2024-06-03 18:42:00, 2024-07-11 08:50:00, 2024-08-08 15:52:00, 2025-07-11 00:27:00, 2025-12-11 09:35:00, 2024-10-09 12:07:00, 2025-03-27 19:25:00, 2024-06-10 02:19:00, 2025-04-05 20:34:00, 2025-11-30 09:57:00, 2026-01-05 06:10:00, 2025-01-15 03:59:00, 2024-05-27 05:28:00, 2026-01-08 17:00:00, 2026-01-05 13:56:00, 2025-11-18 13:55:00, 2024-05-13 05:52:00, 2024-01-19 15:16:00, 2025-11-30 22:46:00, 2026-01-31 10:06:00, 2024-03-22 00:24:00, 2024-03-29 13:08:00, 2025-06-27 17:38:00, 2025-12-04 19:20:00, 2025-12-08 09:40:00, 2025-02-11 07:03:00, 2025-03-08 21:11:00, 2024-04-24 23:21:00, 2024-01-05 04:28:00, 2024-03-03 06:16:00, 2024-03-08 01:09:00, 2025-01-29 20:35:00, 2026-01-15 17:58:00, 2025-05-29 02:26:00, 2025-03-02 08:43:00, 2024-04-13 14:56:00
+  - resolved_at (STRING): Timestamp when the incident was fully resolved and service restored. NULL for open incidents | Values (all 45 distinct): 2025-04-28 03:43:00, 2025-09-12 06:42:00, 2025-07-24 05:46:00, 2024-07-24 18:36:00, 2024-11-21 16:00:00, 2024-12-21 13:04:00, 2024-04-18 03:14:00, 2024-01-04 07:41:00, 2024-01-28 09:05:00, 2024-06-03 20:15:00, 2024-07-11 10:43:00, 2024-08-08 20:32:00, 2025-07-11 00:32:00, 2025-12-11 10:20:00, 2024-10-09 18:03:00, 2025-03-27 20:38:00, 2024-06-10 06:00:00, 2025-04-05 21:45:00, 2025-11-30 10:30:00, 2026-01-05 07:25:00, 2025-01-15 07:17:00, 2024-05-27 08:59:00, 2026-01-08 23:03:00, 2026-01-05 14:54:00, 2025-11-18 14:56:00, 2024-05-13 07:00:00, 2024-01-19 22:33:00, 2025-12-01 06:25:00, 2026-01-31 11:04:00, 2024-03-22 03:30:00, 2024-03-29 15:25:00, 2025-06-27 18:06:00, 2025-12-04 21:04:00, 2025-12-08 13:39:00, 2025-02-11 07:58:00, 2025-03-08 23:12:00, 2024-04-25 02:03:00, 2024-01-05 07:16:00, 2024-03-03 08:49:00, 2024-03-08 08:36:00, 2025-01-29 22:41:00, 2026-01-15 18:42:00, 2025-05-29 03:52:00, 2025-03-02 10:05:00, 2024-04-13 17:30:00
+  - duration_minutes (INT64): Total duration of the incident in minutes, from started_at to resolved_at | Values (all 43 distinct): 85, 99, 136, 124, 131, 108, 88, 34, 465, 86, 122, 298, 7, 62, 360, 82, 223, 84, 50, 92, 202, 220, 385, 83, 78, 448, 475, 75, 188, 140, 41, 126, 248, 76, 132, 168, 183, 166, 459, 142, 56, 106, 171
+  - root_cause_category (STRING): High-level root cause category from post-mortem: 'deployment' (bad release), 'database' (DB issue), 'third_party' (external provider outage), 'network' (connectivity), 'capacity' (resource exhaustion), 'config_change', or 'human_error' | Values (all 7 distinct): human_error, deployment, config_change, third_party, network, database, capacity
+  - root_cause_summary (STRING): Short free-text summary of the root cause, typically one or two sentences | Values (all 40 distinct): Wrong config pushed to cart production, Feature flag flip broke checkout, Engineer accidentally dropped email table, Google Maps API rate-limited our inventory, Rolled back v417 after auth regression, Deployment introduced memory leak in auth, DNS resolution failure for email backend, Cloudflare issue affected cart traffic, Wrong config pushed to payment production, Wrong config pushed to email production, AWS AZ network partition affected auth, Cloudflare issue affected email traffic, homepage disk filled up during log rotation, Engineer accidentally dropped product_search table, Misconfigured auth autoscaling caused instance churn, Bad release caused 500 errors on shipping, Bad release caused 500 errors on product_search, Bad release caused 500 errors on homepage, DNS resolution failure for product_search backend, Bad release caused 500 errors on checkout, Misconfigured homepage autoscaling caused instance churn, Deadlock in payment transaction isolation, Rolled back v318 after shipping regression, Slow query on product_search table caused timeouts, AWS AZ network partition affected homepage, Engineer accidentally dropped inventory table, Deployment introduced memory leak in shipping, Feature flag flip broke cart, Deadlock in email transaction isolation, Feature flag flip broke homepage, Cloudflare issue affected payment traffic, Google Maps API rate-limited our checkout, Cloudflare issue affected checkout traffic, Slow query on checkout table caused timeouts, Engineer accidentally dropped shipping table, Feature flag flip broke payment, Rolled back v462 after product_search regression, Wrong config pushed to inventory production, DNS resolution failure for homepage backend, Deadlock in auth transaction isolation
+  - incident_commander (STRING, FK → employees.employee_id): Identifier of the employee who led the incident response | Values (all 16 distinct): EMP-00120, EMP-00121, EMP-00115, EMP-00013, EMP-00002, EMP-00118, EMP-00114, EMP-00111, EMP-00001, EMP-00117, EMP-00004, EMP-00116, EMP-00003, EMP-00113, EMP-00005, EMP-00122
+  - orders_impacted (INT64): Estimated number of orders that were impacted by the incident, populated after post-mortem | Values (all 5 distinct): 0, 102, 57, 40, 95
+  - revenue_impact_chf (FLOAT64): Estimated lost revenue in CHF due to the incident, based on normal order volume during the affected window | Values (all 5 distinct): 0, 13629.38, 6217.58, 4120.67, 11557.6
+  - postmortem_url (STRING): URL to the detailed post-mortem document. NULL for incidents that did not require a formal post-mortem | Values (all 16 distinct): https://internal.ocg.ch/incidents/INC-2024-0004, https://internal.ocg.ch/incidents/INC-2024-0008, https://internal.ocg.ch/incidents/INC-2024-0012, https://internal.ocg.ch/incidents/INC-2025-0014, https://internal.ocg.ch/incidents/INC-2024-0015, https://internal.ocg.ch/incidents/INC-2025-0016, https://internal.ocg.ch/incidents/INC-2024-0017, https://internal.ocg.ch/incidents/INC-2026-0020, https://internal.ocg.ch/incidents/INC-2026-0023, https://internal.ocg.ch/incidents/INC-2024-0027, https://internal.ocg.ch/incidents/INC-2025-0028, https://internal.ocg.ch/incidents/INC-2025-0033, https://internal.ocg.ch/incidents/INC-2025-0034, https://internal.ocg.ch/incidents/INC-2024-0040, https://internal.ocg.ch/incidents/INC-2025-0041, https://internal.ocg.ch/incidents/INC-2026-0042
+Relationships:
+  JOIN: application_incidents.incident_commander = employees.employee_id [commanded_by / reverse: commands_incidents, many-to-one, left] — Each incident has one commander leading the response. Left join because some low-severity incidents may have no formal commander assigned
+
+## data_subject_requests
+Data subject requests submitted by customers under GDPR (European Union) or the Swiss Federal Act on Data Protection (FADP). Tracks privacy compliance workflow including access, erasure, rectification, and portability requests.
+Grain: request_id
+Primary key: request_id
+Domain: it_compliance
+Columns:
+  - request_id (STRING, PK): Unique identifier for the data subject request
+  - request_type (STRING): Type of request: 'access' (GDPR Art. 15 — send my data), 'erasure' (Art. 17 — right to be forgotten), 'rectification' (Art. 16 — correct my data), 'portability' (Art. 20 — export my data), 'objection' (Art. 21), or 'restriction' (Art. 18) | Values (all 6 distinct): access, erasure, rectification, objection, portability, restriction
+  - legal_basis (STRING): Legal framework under which the request was submitted: 'gdpr_art_15', 'gdpr_art_17', 'gdpr_art_20', 'swiss_fadp', or 'ccpa' (California) | Values (all 8 distinct): gdpr_art_15, gdpr_art_17, gdpr_art_16, swiss_fadp, gdpr_art_21, gdpr_art_20, gdpr_art_18, ccpa
+  - customer_id (STRING, FK → g_customer_analytics.customer_id): Identifier of the customer making the request, if the customer_id could be verified. NULL for requests from anonymous or unverified individuals
+  - submitter_email (STRING): Email address of the person submitting the request, used for verification and communication | Values (5 most frequent of 115 distinct): customer_vincent.ortega530@example.com@example.com, customer_brandon.norman892@example.com@example.com, customer_deborah.melendez378@example.com@example.com, customer_brian.richards147@example.com@example.com, customer_amy.martin94@example.com@example.com
+  - submitted_at (STRING): Timestamp when the request was first received | Values (5 most frequent of 119 distinct): 2026-01-13 21:00:00, 2025-01-09 10:00:00, 2025-08-11 14:00:00, 2025-03-15 22:00:00, 2025-09-17 19:00:00
+  - received_channel (STRING): Channel through which the request was received: 'email', 'web_form', 'postal_mail', or 'phone' | Values (all 4 distinct): email, web_form, phone, postal_mail
+  - status (STRING): Current processing state: 'received', 'verified' (identity confirmed), 'in_progress', 'completed' (fulfilled), 'rejected' (invalid or fraudulent), or 'pending_verification' | Values (all 2 distinct): completed, rejected
+  - due_date (STRING): Legal deadline for responding to the request. GDPR requires response within 30 calendar days | Values (5 most frequent of 113 distinct): 2026-02-12, 2025-10-10, 2025-08-28, 2024-06-27, 2025-12-23
+  - completed_at (STRING): Timestamp when the request was fully processed and the customer was notified | Values (5 most frequent of 111 distinct): 2025-08-04 16:00:00, 2025-01-19 10:00:00, 2025-08-15 14:00:00, 2025-03-24 22:00:00, 2025-10-01 19:00:00
+  - assigned_to (STRING, FK → employees.employee_id): Identifier of the employee handling this request, typically an HR specialist or privacy officer | Values (all 16 distinct): EMP-00121, EMP-00011, EMP-00003, EMP-00131, EMP-00130, EMP-00001, EMP-00012, EMP-00013, EMP-00129, EMP-00126, EMP-00127, EMP-00123, EMP-00125, EMP-00124, EMP-00002, EMP-00128
+  - rejection_reason (STRING): Reason if the request was rejected, such as 'identity_not_verified', 'no_matching_data', 'legal_exception_applies', or 'duplicate_request' | Values (all 4 distinct): identity_not_verified, no_matching_data, duplicate_request, legal_exception_applies
+  - records_affected (INT64): Number of database records created, modified, or deleted as a result of fulfilling the request | Values (5 most frequent of 62 distinct): 2, 5, 0, 3, 16
+Relationships:
+  JOIN: data_subject_requests.customer_id = g_customer_analytics.customer_id [submitted_by / reverse: has_submitted_requests, many-to-one, left] — Each request is submitted by one customer if the identity could be verified. Left join because anonymous or unverified requests have NULL customer_id
+  JOIN: data_subject_requests.assigned_to = employees.employee_id [assigned_to / reverse: handles_requests, many-to-one, left] — Each request is assigned to one employee (typically privacy officer or HR specialist). Left join because unassigned requests exist during intake
+
+# Metrics
+Business metrics defined for this database. Each entry gives the formula, the business description, the required filter conditions, notes / caveats, and the columns and tables it uses.
+  [METRIC] revenue_gross = SUM(g_orders.total_amount)
+         description: Total gross revenue including tax from product sales, after accounting for returns and voucher discounts. This is the top-line revenue figure.
+         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE
+         note: total_amount already includes voucher deductions and return adjustments. Do NOT subtract vouchers separately — they are already factored in. For product-only revenue without shipping and vouchers, use SUM(g_orders.products_revenue_gross) instead.
+         uses: g_orders.total_amount, g_orders.is_cancelled
+         tables: g_orders
+  [METRIC] revenue_net = SUM(g_orders.total_amount_net)
+         description: Total net revenue excluding tax from product sales, after accounting for returns and voucher discounts.
+         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE
+         note: Net revenue removes the Swiss VAT (7.7%) from the gross amount. Use this for margin calculations and profitability analysis.
+         uses: g_orders.total_amount_net, g_orders.is_cancelled
+         tables: g_orders
+  [METRIC] margin_gross = SUM(g_orders.total_margin_gross)
+         description: Total gross profit margin — the difference between revenue and cost of goods sold, including tax.
+         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE
+         note: Margin is pre-calculated at the order level. For product-level margin analysis, use g_order_items.margin_gross filtered to item_type = 'product'.
+         uses: g_orders.total_margin_gross, g_orders.is_cancelled
+         tables: g_orders
+  [METRIC] demand_value = SUM(g_order_items.revenue_gross)
+         description: Total gross revenue from original order line items before any returns are processed. Includes products, vouchers, and shipping — everything except return lines. Represents the original order value as placed by the customer.
+         filter: WHERE g_order_items.is_return = FALSE
+         note: Includes all original line item types (products, vouchers, shipping) — only excludes return lines. The difference between demand_value and revenue_gross (from g_orders) equals the return_value. Voucher lines have negative revenue_gross, so they naturally reduce the demand total.
+         uses: g_order_items.revenue_gross, g_order_items.is_return
+         tables: g_order_items
+  [METRIC] return_value = SUM(g_order_items.revenue_gross)
+         description: Total gross revenue impact of product returns. This is a negative number representing the monetary value of goods returned by customers.
+         filter: WHERE g_order_items.is_return = TRUE
+         note: Return line items have negative revenue_gross values, so the result of this SUM is negative. To get the absolute return value, use ABS(). Includes all return types (product returns only — vouchers and shipping are not returned). Combine with demand_value to understand net revenue: demand_value + return_value ≈ products_revenue_gross.
+         uses: g_order_items.revenue_gross, g_order_items.is_return
+         tables: g_order_items
+  [METRIC] order_count = COUNT(DISTINCT g_orders.order_id)
+         description: Total number of orders placed by customers. Each order is counted once regardless of how many items or shipments it contains.
+         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE
+         note: Always use COUNT(DISTINCT order_id) rather than COUNT(*) when joining with other tables to avoid double-counting from one-to-many joins.
+         uses: g_orders.order_id, g_orders.is_cancelled
+         tables: g_orders
+  [METRIC] average_order_value = SUM(g_orders.total_amount) / COUNT(DISTINCT g_orders.order_id)
+         description: Average gross revenue per order (AOV). A key e-commerce metric indicating how much customers spend per transaction.
+         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE
+         note: This is revenue-weighted AOV. For customer-level AOV, use g_customer_analytics.avg_order_value_gross which is pre-calculated per customer.
+         uses: g_orders.total_amount, g_orders.order_id, g_orders.is_cancelled
+         tables: g_orders
+  [METRIC] return_rate = SUM(g_orders.quantity_returned) / NULLIF(SUM(g_orders.quantity_initially_ordered), 0)
+         description: Percentage of ordered product units that were returned. Measures the proportion of demand that resulted in a return.
+         filter: Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE
+         note: Result is a decimal between 0 and 1 (multiply by 100 for percentage). Use NULLIF to avoid division by zero. For product-level return rates, g_products.return_rate is pre-calculated. For customer-level, use g_customer_analytics.return_rate_percent (already in 0-100 scale).
+         uses: g_orders.quantity_returned, g_orders.quantity_initially_ordered, g_orders.is_cancelled
+         tables: g_orders
+  [METRIC] shipping_margin = SUM(shipments.shipping_cost - shipments.carrier_cost)
+         description: Profit margin on shipping — the difference between what customers pay for shipping and what the company pays to the carrier.
+         note: shipping_cost is what the customer pays, carrier_cost is the actual logistics expense. A positive value means shipping is profitable. For per-carrier analysis, GROUP BY shipments.carrier.
+         uses: shipments.shipping_cost, shipments.carrier_cost
+         tables: shipments
+  [METRIC] supplier_rejection_rate = 100.0 * SUM(CASE WHEN supplier_purchase_order_items.quality_status IN ('rejected', 'partial_reject') THEN supplier_purchase_order_items.quantity_ordered ELSE 0 END) / NULLIF(SUM(supplier_purchase_order_items.quantity_ordered), 0)
+         description: Percentage of ordered units that were rejected or partially rejected during quality inspection. Measures supplier quality weighted by quantity — one line item of 100 rejected units counts more than a line item of 1 rejected unit.
+         filter: Only delivered POs: JOIN supplier_purchase_orders WHERE status = 'delivered'
+         note: This is the quantity-weighted rejection rate (percentage of units, not line items). Use NULLIF to avoid division by zero when a supplier has no delivered items.
+         uses: supplier_purchase_order_items.quality_status, supplier_purchase_order_items.quantity_ordered, supplier_purchase_orders.status
+         tables: supplier_purchase_order_items, supplier_purchase_orders
+  [METRIC] payment_processing_fees = SUM(payment_transactions.processor_fee)
+         description: Total fees charged by payment processors (Stripe, PayPal, Datatrans, Adyen, Klarna) for handling customer payments. This is a direct operational cost of the business.
+         filter: Typically filter by settlement_status = 'settled' or 'reconciled'; exclude refunds and chargebacks if measuring acquiring cost only
+         note: Fees are in transaction currency — convert using currency_exchange_rates for CHF-consolidated reporting. Fee structure varies: Stripe ~2.9% + 0.30 CHF, PayPal ~3.4% + 0.55 CHF, Datatrans ~1.5% + 0.35 CHF.
+         uses: payment_transactions.processor_fee, payment_transactions.settlement_status, payment_transactions.transaction_type
+         tables: payment_transactions
+  [METRIC] return_on_ad_spend = SUM(g_orders.total_amount * campaign_attributions.attribution_weight) / NULLIF(SUM(campaign_daily_spend.spend_amount), 0)
+         description: Return on Advertising Spend (ROAS) — the ratio of attributed revenue to ad spend. Industry standard for measuring marketing efficiency. A ROAS of 3.0 means each CHF spent generates 3 CHF in attributed revenue.
+         filter: Match attribution and spend windows to the same campaign_id
+         note: Use attribution_weight to allocate fractional credit for multi-touch journeys. ROAS is computed per-campaign then aggregated, not as a single global ratio, to avoid Simpson's paradox. Convert spend to same currency as revenue via currency_exchange_rates before dividing.
+         uses: g_orders.total_amount, campaign_attributions.attribution_weight, campaign_attributions.order_id, campaign_daily_spend.spend_amount
+         tables: g_orders, campaign_attributions, campaign_daily_spend
+  [METRIC] customer_acquisition_cost = SUM(campaign_daily_spend.spend_amount) / NULLIF(COUNT(DISTINCT CASE WHEN g_orders.nth_order = 1 THEN campaign_attributions.customer_id END), 0)
+         description: Customer Acquisition Cost (CAC) — the average cost to acquire one new customer via marketing. Computed as total marketing spend divided by the number of first-order customers attributed to marketing during a period.
+         filter: Match spend window to first-order window; consider only attributed orders (campaign_attributions.order_id IS NOT NULL)
+         note: Only count NEW customers (nth_order = 1). For cohort-specific CAC, group by first_order_date month.
+         uses: campaign_daily_spend.spend_amount, campaign_attributions.customer_id, g_orders.nth_order
+         filtered by: campaign_attributions.order_id
+         tables: campaign_daily_spend, campaign_attributions, g_orders
+  [METRIC] warehouse_productivity = SUM(warehouse_shifts.items_picked + warehouse_shifts.items_packed + warehouse_shifts.items_loaded) / NULLIF(SUM(warehouse_shifts.hours_worked), 0)
+         description: Throughput per worker hour for warehouse operations — number of items handled (picked, packed, or loaded) per hour of paid work. Key operational KPI.
+         filter: Filter by warehouse_shifts.warehouse_location for per-warehouse analysis; filter by shift_date range for period analysis
+         note: Different role types contribute different items columns — pickers fill items_picked, packers fill items_packed. Per-employee productivity adjusts for role: use items_picked only for pickers (WHERE role = 'warehouse_picker').
+         uses: warehouse_shifts.items_picked, warehouse_shifts.items_packed, warehouse_shifts.items_loaded, warehouse_shifts.hours_worked, warehouse_shifts.warehouse_location
+         tables: warehouse_shifts
+  [METRIC] incident_revenue_impact = SUM(application_incidents.revenue_impact_chf)
+         description: Total estimated revenue lost due to production incidents, computed from post-mortem estimates stored on each incident record. Used for SRE reporting and infrastructure investment justification.
+         filter: Filter by resolved_at or started_at range; filter by severity for sev1/sev2 only if measuring critical impact
+         note: Already expressed in CHF — no FX conversion needed. Zero for incidents with no revenue impact (internal tooling outages, etc.).
+         uses: application_incidents.revenue_impact_chf, application_incidents.severity, application_incidents.started_at
+         tables: application_incidents
+  [METRIC] mean_time_to_resolve = AVG((JULIAN(application_incidents.resolved_at) - JULIAN(application_incidents.detected_at)) * 24)
+         description: Mean Time To Resolve (MTTR) — the average elapsed time from when a production incident is detected to when it is resolved. Industry-standard reliability KPI; lower is better. Reported in hours.
+         filter: WHERE application_incidents.resolved_at IS NOT NULL — only include resolved incidents. Filter by severity to compute per-severity MTTR (sev1/sev2/sev3/sev4)
+         note: Uses (resolved_at - detected_at), not (resolved_at - started_at) — detection delay is part of MTTR by SRE convention. Multiply by 24 to convert JULIAN day-difference to hours. For median MTTR (more robust to outliers), substitute PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ...) for AVG.
+         uses: application_incidents.detected_at, application_incidents.resolved_at, application_incidents.severity
+         tables: application_incidents
+  [METRIC] brand_conversion_rate = 100.0 * COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand AND customer also has a non-cancelled order containing a product of that brand) / NULLIF(COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand), 0)
+         description: Customer-level conversion rate per brand: the percentage of customers who first showed intent for a brand (had at least one view_item or add_to_cart event for any product of that brand in silver_google_events_mock) and then placed at least one non-cancelled order containing a product of that same brand. Measures how effectively a brand turns browsers into buyers. A returned item still counts as a purchase here — the buy event happened.
+         filter: Intent events: event_name IN ('view_item', 'add_to_cart') in silver_google_events_mock with customer_id IS NOT NULL and product_sku IS NOT NULL. Purchases: g_orders.is_cancelled = FALSE (cancellation removes the buy event; returns do not). Brand mapping: g_products.brand via product_sku.
+         note: Implementation typically uses two CTEs: brand_intent (DISTINCT customer_id, brand from filtered events JOIN g_products on sku) and brand_buyers (DISTINCT customer_id, brand from non-cancelled order-items JOIN g_products on sku). Then LEFT JOIN intent to buyers and aggregate per brand. For per-brand breakdown GROUP BY brand. Do NOT filter g_order_items.is_return — a returned item still counts as a purchase that happened.
+         uses: silver_google_events_mock.customer_id, silver_google_events_mock.event_name, silver_google_events_mock.product_sku, g_orders.customer_id, g_orders.is_cancelled, g_order_items.order_id, g_order_items.product_sku, g_products.brand, g_products.sku
+         tables: silver_google_events_mock, g_orders, g_order_items, g_products
+  [METRIC] brand_retention_rate = 100.0 * COUNT(DISTINCT customer_id) FILTER (WHERE customer placed 2+ distinct non-cancelled orders containing the brand) / NULLIF(COUNT(DISTINCT customer_id) FILTER (WHERE customer placed 1+ non-cancelled order containing the brand), 0)
+         description: Customer-level retention rate per brand using the repeat-purchase definition: the percentage of customers who bought a brand at least once and then returned for at least one more order containing the same brand. A customer is 'retained' for brand X if they have 2 or more distinct non-cancelled orders that contain at least one product of brand X. Returns are not subtracted — buying-then-returning still counts as a buy event.
+         filter: Both numerator and denominator restrict to non-cancelled orders (g_orders.is_cancelled = FALSE). Brand membership of an order is determined by: at least one product in the order belongs to the brand, mapped through g_order_items.product_sku → g_products.brand. Do NOT also filter g_order_items.is_return — a returned item still represents a buy event.
+         note: Repeat-purchase definition (no time window — lifetime). Implementation: for each (customer_id, brand) pair count distinct non-cancelled order_ids; the denominator is customers with count ≥ 1 and the numerator is customers with count ≥ 2. For per-brand breakdown GROUP BY brand.
+         uses: g_orders.customer_id, g_orders.order_id, g_orders.is_cancelled, g_order_items.order_id, g_order_items.product_sku, g_products.brand, g_products.sku
+         filtered by: g_order_items.is_return
+         tables: g_orders, g_order_items, g_products
+  [METRIC] cart_abandonment_rate = 100.0 * COUNT(DISTINCT session_id) FILTER (WHERE session had add_to_cart event AND session did NOT have purchase event) / NULLIF(COUNT(DISTINCT session_id) FILTER (WHERE session had add_to_cart event), 0)
+         description: Percentage of web sessions that engaged with the cart (had at least one add_to_cart event) but did not complete a purchase in the same session. Measures how often shoppers leave items in their cart without buying. Defined over distinct web sessions, not orders or customers.
+         filter: Apply a date window on event_timestamp (e.g. EXTRACT(YEAR FROM event_timestamp) = 2025). For per-device breakdown, GROUP BY device_category.
+         note: Computed over distinct web sessions: a session is 'engaged' if at least one event_name='add_to_cart' occurred during it, and is 'abandoned' if engaged AND no event_name='purchase' occurred during it. The session-level aggregation requires grouping by session_id first (e.g. MAX(CASE WHEN event_name='add_to_cart' THEN 1 ELSE 0 END) AS had_atc per session_id), then aggregating across sessions in the outer query. Typical e-commerce abandonment rates are 60-80%.
+         uses: silver_google_events_mock.session_id, silver_google_events_mock.event_name, silver_google_events_mock.device_category, silver_google_events_mock.event_timestamp
+         tables: silver_google_events_mock

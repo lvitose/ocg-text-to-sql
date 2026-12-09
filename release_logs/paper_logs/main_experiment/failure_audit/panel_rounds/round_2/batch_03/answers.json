@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.025__ocg24__agent__iter1",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped/labelled by supplier_id",
+    "confidence": 0.75,
+    "reason": "The OTIF percentages are identical to gold, but the required label column suppliers.supplier_name was not in the seed (explicitly listed as missing) and the two tool calls only touched supplier_purchase_orders, so the agent grouped and labelled by supplier_id instead. Slight caveat: the explore() output is not shown, so 'not surfaced by tools' is inferred from the tools' scope."
+  },
+  {
+    "key": "filip.027__ocg24__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.6,
+    "reason": "Gold divides converted sessions by SUM(had_view) (sessions that had a view_item), while the system divides by COUNT of all 2025 sessions, i.e. it omits the had_view = 1 restriction on the denominator. Every rate is therefore uniformly too low (13.71 vs 16.96 etc.) with the ordering preserved."
+  },
+  {
+    "key": "luka.002__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal p90 values",
+    "confidence": 0.8,
+    "reason": "MEDIAN/QUANTILE_CONT and DATE_DIFF are equivalent to gold's PERCENTILE_CONT and JULIAN difference and every value matches exactly; only tied rows (DPD/Swiss Post at 3.0, FedEx/UPS at 0.0) sit in a different order, and neither the question nor either query specifies a tie-break. Gold's own row order for this question flips between iter1 and iter2, proving the mismatch is comparator nondeterminism rather than a system ordering choice."
+  },
+  {
+    "key": "luka.003__ocg24__agent__iter1",
+    "category": "AGENT_CRASH",
+    "subtype": "no SQL, no tool calls",
+    "confidence": 0.97,
+    "reason": "The system produced no SQL at all and made zero tool calls; the comparator reports 'Empty or invalid SQL', which is the definition of an upstream runtime/API failure rather than a reasoning error."
+  },
+  {
+    "key": "luka.011__ocg24__agent__iter1",
+    "category": "VALUE_LITERAL",
+    "subtype": "brand case mismatch: 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.93,
+    "reason": "The right column (g_products.brand) was used but with the question's casing rather than the stored values, so brand IN ('Digitaledge','Smarttech') matched nothing and the query returned 0 rows; the seed's value-match section even showed the correct literal 'DigitalEdge'."
+  },
+  {
+    "key": "luka.013__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs from gold (rate, count, median)",
+    "confidence": 0.85,
+    "reason": "All three scalars are identical to gold (0.5479, 219, 11.0); the system merely emitted them in the order the question phrases them (rate, count, median) instead of gold's (count, rate, median), and the comparator's positional value matching scored that as 1/3."
+  },
+  {
+    "key": "marko.011__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among departments with equal change",
+    "confidence": 0.7,
+    "reason": "The query reproduces gold's headcount logic, growth rate and projection and every shown row matches exactly, with the same 8 departments; the 2 positional misses are tied change values (several departments share +2 / +1) whose order neither query pins down. The iter2 file of the same question shows gold itself listing sales and engineering in the opposite order, and its INNER-JOIN variant returning the same 8 rows confirms no department has hc_2024 = 0, so the FULL OUTER JOIN + COALESCE here is a no-op."
+  },
+  {
+    "key": "filip.001__ocg24__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter on the revenue line items",
+    "confidence": 0.55,
+    "reason": "The question asks only for non-cancelled, non-returned line items, but the system additionally restricted to item_type = 'product', dropping shipping and voucher lines and lowering every warehouse's revenue (650844.20 vs 684805.22). A second divergence points the other way: the system pre-aggregates revenue per order and joins DISTINCT (warehouse, order_id), avoiding the fan-out gold incurs for orders split across several delivered shipments, so part of the ~5 % gap may be gold double-counting."
+  },
+  {
+    "key": "filip.006__ocg24__agent__iter2",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold's INNER JOIN to cohort_spend drops a cohort month with no CHF spend",
+    "confidence": 0.55,
+    "reason": "Cohort sizes, CAC, margin and payback are computed identically and all shared rows match; the only difference is that the system returns 12 cohort months and gold 11, because gold's INNER JOIN onto CHF spend silently drops a month the question explicitly asks to return ('for each such monthly cohort'), whereas the system's LEFT JOIN applies the stated formula literally (spend of 0 / cohort size). The mechanical alternative reading is LOGIC_JOIN (LEFT vs INNER), but the system's output is the more faithful answer to the question as written."
+  },
+  {
+    "key": "filip.013__ocg24__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "sku-level fan-out between two line-grain CTEs, plus unnegated return quantities",
+    "confidence": 0.5,
+    "reason": "brand_quantities joins g_products to an ordered-lines CTE and a returns CTE on sku alone, so each ordered line is duplicated per return line and vice versa, corrupting both sums before any ratio is formed (magnitudes roughly double gold's). A co-cause is the sign: product_quantity is negative for returns (as the seed states) and the system summed it unnegated, so every rate comes out negative and the ranking is inverted; fixing either bug alone would not reproduce gold."
+  },
+  {
+    "key": "filip.014__ocg24__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined reviews to products on group_id instead of sku",
+    "confidence": 0.55,
+    "reason": "The question states each review is about one specific product and asks for that product's top category, i.e. the product_reviews.sku -> g_products.sku path; the system took the other available FK path (group_id), which changes the review population (group-level reviews with NULL sku are pulled in) and shifts every category average downward. WRONG_COLUMN is the near alternative, since product_reviews.sku was in the seed at 0.986 with a 'specific product variant' description."
+  },
+  {
+    "key": "luka.002__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal p90 values",
+    "confidence": 0.8,
+    "reason": "Every median and P90 value matches gold exactly and the ORDER BY is the same; only the two carriers tied at p90 = 3.0 (Swiss Post, DPD) are swapped, and the question specifies no tie-break. Gold's own ordering of those two carriers differs between iter1 and iter2 of this same question, so the mismatch is comparator nondeterminism, not a system ordering error."
+  },
+  {
+    "key": "luka.004__ocg24__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 at SKU grain",
+    "confidence": 0.75,
+    "reason": "Brand revenues and top-SKU shares match gold exactly, but the system added HAVING SUM(revenue_net) > 0 per (brand, sku), dropping SKUs whose 2025 net revenue nets to zero, so the SKU counts are short by one for several brands (InnovateTech 11 vs 12, ElectroMax 11 vs 12) while the totals are unchanged."
+  },
+  {
+    "key": "luka.013__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs from gold (rate, count, median)",
+    "confidence": 0.85,
+    "reason": "The filters, join and all three values are identical to gold (0.5479, 219, 11.0); the system just returned rate before count, following the question's phrasing, and the comparator's positional value matching scored 1/3."
+  },
+  {
+    "key": "marko.011__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among departments with equal change",
+    "confidence": 0.75,
+    "reason": "Headcounts, changes, growth rates and projections are identical to gold for every shown row and both results have the same 8 departments; the 4 positional misses are pairs tied on the ORDER BY key (engineering/sales at +2, hr/finance at +1) that no tie-break resolves. Gold lists sales before engineering here and engineering before sales in the iter1 file of the same question, confirming the row order is nondeterministic on both sides."
+  }
+]

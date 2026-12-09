@@ -1,0 +1,74 @@
+{
+ "key": "ratko.030__ocg32__agent__iter3",
+ "qid": "ratko.030",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter applied inside the first-order ranking window",
+    "confidence": 0.7,
+    "reason": "Same defect as ratko.021: ROW_NUMBER partitioned over 2025-only orders yields each customer's first 2025 order rather than their first-ever order (nth_order=1), so the cohorts grow from 39/61 to 98/157 and every revenue figure with them."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filter applied inside the first-order ranking window\", \"confidence\": 0.7, \"reason\": \"Same defect as ratko.021: ROW_NUMBER partitioned over 2025-only orders yields each customer's first 2025 order rather than their first-ever order (nth_order=1), so the cohorts grow from 39/61 to 98/157 and every revenue figure with them.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order scoped to 2025 instead of lifetime",
+    "confidence": 0.78,
+    "reason": "Same scoping error as ratko.021: ROW_NUMBER over orders already restricted to 2025 defines 'first-ever order' within the year, inflating both cohorts (98/157 vs 39/61) and all revenue figures. g_orders.nth_order was present in the seed at 0.826, ruling out SCHEMA_LINKING_FAIL."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order scoped to 2025 instead of lifetime\", \"confidence\": 0.78, \"reason\": \"Same scoping error as ratko.021: ROW_NUMBER over orders already restricted to 2025 defines 'first-ever order' within the year, inflating both cohorts (98/157 vs 39/61) and all revenue figures. g_orders.nth_order was present in the seed at 0.826, ruling out SCHEMA_LINKING_FAIL.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first-ever order rank computed after the 2025/non-cancelled/loyalty filters",
+    "confidence": 0.7,
+    "reason": "Gold uses nth_order = 1 for 'first-ever order' (present in the seed at 0.826 and explicitly requested in the agent's own get_table_columns call), but the agent ranked with ROW_NUMBER over orders already restricted to 2025, non-cancelled and loyalty members, so customers whose true first order predates 2025 were admitted (255 vs 100 customers). Every downstream revenue figure inherits this inflated cohort."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first-ever order rank computed after the 2025/non-cancelled/loyalty filters\", \"confidence\": 0.7, \"reason\": \"Gold uses nth_order = 1 for 'first-ever order' (present in the seed at 0.826 and explicitly requested in the agent's own get_table_columns call), but the agent ranked with ROW_NUMBER over orders already restricted to 2025, non-cancelled and loyalty members, so customers whose true first order predates 2025 were admitted (255 vs 100 customers). Every downstream revenue figure inherits this inflated cohort.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter applied before first-order determination",
+    "confidence": 0.75,
+    "reason": "Same root cause as the sibling question: ROW_NUMBER over orders already restricted to 2025 yields each customer's first 2025 order rather than first-ever order (nth_order = 1), so customers acquired before 2025 enter both cohorts (255 vs 100 customers) and every revenue figure is far too high."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filter applied before first-order determination\", \"confidence\": 0.75, \"reason\": \"Same root cause as the sibling question: ROW_NUMBER over orders already restricted to 2025 yields each customer's first 2025 order rather than first-ever order (nth_order = 1), so customers acquired before 2025 enter both cohorts (255 vs 100 customers) and every revenue figure is far too high.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order within 2025 instead of first-ever order (nth_order = 1)",
+    "confidence": 0.75,
+    "reason": "Same cohort-definition error as ratko.021: ROW_NUMBER was computed over orders already restricted to 2025, so customers whose first-ever order predates 2025 were admitted (255 vs 100 customers), and their later revenue inflates both cohort averages; nth_order was in the seed and even requested via get_table_columns but not used."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order within 2025 instead of first-ever order (nth_order = 1)\", \"confidence\": 0.75, \"reason\": \"Same cohort-definition error as ratko.021: ROW_NUMBER was computed over orders already restricted to 2025, so customers whose first-ever order predates 2025 were admitted (255 vs 100 customers), and their later revenue inflates both cohort averages; nth_order was in the seed and even requested via get_table_columns but not used.\"}",
+   "usage": null
+  }
+ ]
+}

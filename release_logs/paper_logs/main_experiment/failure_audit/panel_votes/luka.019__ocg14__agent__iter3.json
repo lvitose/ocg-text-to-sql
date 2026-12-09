@@ -1,0 +1,74 @@
+{
+ "key": "luka.019__ocg14__agent__iter3",
+ "qid": "luka.019",
+ "tier": 14,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.95,
+    "reason": "The agent produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'. Per the rules this is AGENT_CRASH regardless of suppliers.supplier_name being absent from the seed."
+   },
+   "raw": "{\"key\": \"luka.019__ocg14__agent__iter3\", \"category\": \"AGENT_CRASH\", \"subtype\": \"empty SQL, zero tool calls\", \"confidence\": 0.95, \"reason\": \"The agent produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'. Per the rules this is AGENT_CRASH regardless of suppliers.supplier_name being absent from the seed.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.95,
+    "reason": "The agent produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'; the rule makes empty SQL decisive even though suppliers.supplier_name/supplier_id were also absent from the seed."
+   },
+   "raw": "{\"key\": \"luka.019__ocg14__agent__iter3\", \"category\": \"AGENT_CRASH\", \"subtype\": \"empty SQL, zero tool calls\", \"confidence\": 0.95, \"reason\": \"The agent produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'; the rule makes empty SQL decisive even though suppliers.supplier_name/supplier_id were also absent from the seed.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "AGENT_CRASH",
+    "subtype": "no SQL, no tool calls",
+    "confidence": 0.95,
+    "reason": "The agent produced no SQL at all and made zero tool calls, so the comparator reported 'Empty or invalid SQL'; nothing about the query logic can be judged."
+   },
+   "raw": "{\"key\": \"luka.019__ocg14__agent__iter3\", \"category\": \"AGENT_CRASH\", \"subtype\": \"no SQL, no tool calls\", \"confidence\": 0.95, \"reason\": \"The agent produced no SQL at all and made zero tool calls, so the comparator reported 'Empty or invalid SQL'; nothing about the query logic can be judged.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, no tool calls",
+    "confidence": 0.95,
+    "reason": "The system produced no SQL at all and made zero tool calls, so the comparator reported 'Empty or invalid SQL'. No reasoning error can be assessed; this is an upstream runtime/API failure."
+   },
+   "raw": "{\"key\": \"luka.019__ocg14__agent__iter3\", \"category\": \"AGENT_CRASH\", \"subtype\": \"empty SQL, no tool calls\", \"confidence\": 0.95, \"reason\": \"The system produced no SQL at all and made zero tool calls, so the comparator reported 'Empty or invalid SQL'. No reasoning error can be assessed; this is an upstream runtime/API failure.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "AGENT_CRASH",
+    "subtype": "no SQL, no tool calls",
+    "confidence": 0.95,
+    "reason": "The agent produced no SQL at all and made zero tool calls, so the comparator reported 'Empty or invalid SQL'. No reasoning error can be attributed beyond the upstream runtime/API failure."
+   },
+   "raw": "{\"key\": \"luka.019__ocg14__agent__iter3\", \"category\": \"AGENT_CRASH\", \"subtype\": \"no SQL, no tool calls\", \"confidence\": 0.95, \"reason\": \"The agent produced no SQL at all and made zero tool calls, so the comparator reported 'Empty or invalid SQL'. No reasoning error can be attributed beyond the upstream runtime/API failure.\"}",
+   "usage": null
+  }
+ ]
+}

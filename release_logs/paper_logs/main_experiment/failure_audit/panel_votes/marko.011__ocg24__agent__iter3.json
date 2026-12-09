@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg24__agent__iter3",
+ "qid": "marko.011",
+ "tier": 24,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "identical ORDER BY, tie-order nondeterminism on equal absolute change",
+    "confidence": 0.55,
+    "reason": "Every visible value matches the gold and the only visible discrepancy is engineering and sales, both at change = +2, swapping places under an ORDER BY identical to the gold's with no tie-break specified. Two of the three unseen rows also mismatch; a second tie pair explains that, but so would a department missing from the 2024 CTE, where the system's COALESCE(hc_2024, 1) would yield a rate where the gold's NULLIF gives NULL - I cannot run SQL to distinguish them, hence the low confidence."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"identical ORDER BY, tie-order nondeterminism on equal absolute change\", \"confidence\": 0.55, \"reason\": \"Every visible value matches the gold and the only visible discrepancy is engineering and sales, both at change = +2, swapping places under an ORDER BY identical to the gold's with no tie-break specified. Two of the three unseen rows also mismatch; a second tie pair explains that, but so would a department missing from the 2024 CTE, where the system's COALESCE(hc_2024, 1) would yield a rate where the gold's NULLIF gives NULL - I cannot run SQL to distinguish them, hence the low confidence.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break, identical row set",
+    "confidence": 0.7,
+    "reason": "Every department's 2024/2025 headcount, change, growth rate and projection match gold exactly; sales and engineering both have change = 2 and swap places, and neither the question nor gold's ORDER BY specifies a tie-break, so the only difference is the order of tied rows."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break, identical row set\", \"confidence\": 0.7, \"reason\": \"Every department's 2024/2025 headcount, change, growth rate and projection match gold exactly; sales and engineering both have change = 2 and swap places, and neither the question nor gold's ORDER BY specifies a tie-break, so the only difference is the order of tied rows.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-order swaps among departments with equal headcount change",
+    "confidence": 0.72,
+    "reason": "Every headcount, change, growth rate and projection reproduces the gold; the positional mismatches come from departments tied on the ORDER BY key (engineering and sales both +2) being emitted in the other order, and neither query specifies a tie-break. Caveat: COALESCE(hc_2024, 1) is not strictly equivalent to the gold's NULLIF(hc_2024, 0), but it only diverges for a department with zero 2024 headcount, which does not appear in these results."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-order swaps among departments with equal headcount change\", \"confidence\": 0.72, \"reason\": \"Every headcount, change, growth rate and projection reproduces the gold; the positional mismatches come from departments tied on the ORDER BY key (engineering and sales both +2) being emitted in the other order, and neither query specifies a tie-break. Caveat: COALESCE(hc_2024, 1) is not strictly equivalent to the gold's NULLIF(hc_2024, 0), but it only diverges for a department with zero 2024 headcount, which does not appear in these results.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between departments with equal headcount change",
+    "confidence": 0.62,
+    "reason": "Headcount, change, growth rate and projection agree department by department in the visible rows; the only difference is that sales and engineering (both change = 2) swap places under an ORDER BY the question leaves without a tie-break, though rows 6-8 are not shown and the system's COALESCE(hc_2024, 1) denominator would diverge from gold's NULLIF for any department with zero 2024 headcount."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break between departments with equal headcount change\", \"confidence\": 0.62, \"reason\": \"Headcount, change, growth rate and projection agree department by department in the visible rows; the only difference is that sales and engineering (both change = 2) swap places under an ORDER BY the question leaves without a tie-break, though rows 6-8 are not shown and the system's COALESCE(hc_2024, 1) denominator would diverge from gold's NULLIF for any department with zero 2024 headcount.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order among departments with equal headcount change",
+    "confidence": 0.65,
+    "reason": "Every visible value matches gold; the 4/8 score is explained by swaps among departments tied on the ORDER BY key (engineering and sales both +2), and the question defines no tie-break. Rows 6-8 are not shown, and the system's COALESCE(hc_2024, 1) divisor instead of gold's NULLIF(hc_2024, 0) would give a genuinely different rate for any department with zero 2024 headcount, which is why confidence is not higher."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie order among departments with equal headcount change\", \"confidence\": 0.65, \"reason\": \"Every visible value matches gold; the 4/8 score is explained by swaps among departments tied on the ORDER BY key (engineering and sales both +2), and the question defines no tie-break. Rows 6-8 are not shown, and the system's COALESCE(hc_2024, 1) divisor instead of gold's NULLIF(hc_2024, 0) would give a genuinely different rate for any department with zero 2024 headcount, which is why confidence is not higher.\"}",
+   "usage": null
+  }
+ ]
+}

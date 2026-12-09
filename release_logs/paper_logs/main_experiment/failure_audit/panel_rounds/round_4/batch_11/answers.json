@@ -1,0 +1,107 @@
+[
+  {
+    "key": "ratko.021__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter applied before first-order determination",
+    "confidence": 0.75,
+    "reason": "The agent ranked orders with ROW_NUMBER inside a set already filtered to 2025, so it took each customer's earliest 2025 order instead of customers whose lifetime first order (g_orders.nth_order = 1, which was in the seed) fell in 2025. That inflates the cohort from 162 to 419 and shifts all four metrics."
+  },
+  {
+    "key": "ratko.027__ocg32__agent__iter3",
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "COUNT(DISTINCT customer_id) instead of one row per lead",
+    "confidence": 0.8,
+    "reason": "The question asks for the number of converted leads, but the system counted distinct converted_to_customer_id values in both numerator and denominator, collapsing leads that share a customer (159 leads to 141 customers). Wrong counting grain, not a filter or join error."
+  },
+  {
+    "key": "ratko.030__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter applied before first-order determination",
+    "confidence": 0.75,
+    "reason": "Same root cause as the sibling question: ROW_NUMBER over orders already restricted to 2025 yields each customer's first 2025 order rather than first-ever order (nth_order = 1), so customers acquired before 2025 enter both cohorts (255 vs 100 customers) and every revenue figure is far too high."
+  },
+  {
+    "key": "filip.001__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter on line items",
+    "confidence": 0.5,
+    "reason": "The question restricts only to non-cancelled orders and non-returned line items, but the system added item_type = 'product', dropping shipping and voucher lines and lowering revenue for all three warehouses (shift columns match exactly). Part of the gap may also come from gold's un-deduplicated shipment fan-out, which the system avoided with DISTINCT."
+  },
+  {
+    "key": "filip.003__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "order-level has_return = FALSE instead of line-item is_return; question wording says 'non-returned orders'",
+    "confidence": 0.5,
+    "reason": "The system dropped entire orders that contained any return (has_return = FALSE) and summed g_orders.total_amount_net instead of the non-returned line items' revenue_net, so revenue and the resulting top-10 ranking differ from gold. Two stacked substitutions rather than one clean alternative reading, though the phrase 'non-returned orders' does give the filter some support."
+  },
+  {
+    "key": "filip.004__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on acquisition orders (plus FX-converted spend)",
+    "confidence": 0.55,
+    "reason": "The system added go.is_cancelled = FALSE when counting newly acquired customers, which lowers the count in every row (6 to 4, 4 to 2, 7 to 5) even where spend is identical, changing CAC and the ranking; a secondary deviation is converting spend to CHF via exchange rates where gold sums spend_amount as booked."
+  },
+  {
+    "key": "filip.005__ocg32__baseline__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend keeps channels with no attributed customers",
+    "confidence": 0.6,
+    "reason": "All six gold rows match positionally; the system returned 8 rows because it drove off CHF spend and LEFT JOINed the acquisition counts, retaining two channels whose CAC is undefined, where gold inner-joins. The 'for each marketing channel' phrasing gives the LEFT JOIN some support, hence moderate confidence."
+  },
+  {
+    "key": "filip.012__ocg32__baseline__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.8,
+    "reason": "The row set and filters are right, but time-to-resolve was computed with integer-hour DATE_DIFF instead of a fractional day difference, so the median becomes 2.5 vs 2.6 and the average 3.5 vs 3.4; the swapped column order (median before count) compounds the comparator mismatch."
+  },
+  {
+    "key": "filip.014__ocg32__baseline__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "linked reviews via group_id instead of sku",
+    "confidence": 0.6,
+    "reason": "The question states each review is about one specific product, and product_reviews.sku was visible in the full schema, yet the system joined reviews to a DISTINCT group_id-to-category map, changing which reviews land in which category and how they are weighted; the resulting averages and ordering both differ."
+  },
+  {
+    "key": "filip.016__ocg32__baseline__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "numerator joined at campaign grain to CHF-spend campaigns only",
+    "confidence": 0.7,
+    "reason": "The system aggregated both sides per campaign and LEFT JOINed revenue onto the CHF-spend campaigns, so attributed revenue from campaigns in the same channel without CHF spend is silently dropped; that is why google_ads ROAS falls from 0.11 to 0.08 while channels whose campaigns all had CHF spend match."
+  },
+  {
+    "key": "luka.013__ocg32__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "float32 cast artefact plus column order",
+    "confidence": 0.8,
+    "reason": "Count (219) and median lead time (11.0) are identical and the rate is the same number: CAST(... AS FLOAT) made ROUND emit 0.5479000210762024 instead of 0.5479. The SQL is functionally equivalent; the mismatch is a single-precision formatting artefact plus a column order the question never pinned."
+  },
+  {
+    "key": "luka.022__ocg32__baseline__iter1",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "FX conversion to CHF vs gold's raw sum of mixed currencies",
+    "confidence": 0.6,
+    "reason": "Seven of eight channels match; the three that differ are those with non-CHF spend records, which the system converted to CHF via currency_exchange_rates. The question gives no currency instruction, so gold's naive sum across mixed currencies is itself debatable and the conversion is a defensible reading."
+  },
+  {
+    "key": "luka.027__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM touchpoint_date) = 2025 filter",
+    "confidence": 0.85,
+    "reason": "Spend matches exactly for both channels; the system added a year filter on campaign_attributions.touchpoint_date, discarding 2024 touchpoints that were attributed to 2025 orders, so attributed revenue and ROAS come out too low."
+  },
+  {
+    "key": "luka.028__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_deleted = FALSE; missing lead_source IS NOT NULL",
+    "confidence": 0.75,
+    "reason": "The system restricted to is_deleted = FALSE, which the question never asks for, so every lead and conversion count is lower than gold (124/57 vs 120/55) and the ranking shifts; the FLOAT cast additionally emits unrounded values such as 0.45829999446868896."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break among equal headcount changes",
+    "confidence": 0.6,
+    "reason": "All visible values are identical and the system's ORDER BY clause is the same as gold's; only tied rows (sales and engineering, both change = 2) sit in a different position, which an ordered comparator counts as a miss. Rows 6-8 are not shown, so I infer the remaining positional misses are also ties."
+  }
+]

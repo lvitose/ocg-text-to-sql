@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg24__baseline__iter3",
+ "qid": "marko.011",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie order between engineering and sales (both change = 2)",
+    "confidence": 0.8,
+    "reason": "All headcounts, changes, rates and projections match gold exactly; only the relative order of engineering and sales, which tie at change = 2, differs. Both queries use the same ORDER BY change DESC with no tie-break and the question specifies none, so there is no ordering error to attribute and the mismatch is an artefact of an underdetermined row order."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie order between engineering and sales (both change = 2)\", \"confidence\": 0.8, \"reason\": \"All headcounts, changes, rates and projections match gold exactly; only the relative order of engineering and sales, which tie at change = 2, differs. Both queries use the same ORDER BY change DESC with no tie-break and the question specifies none, so there is no ordering error to attribute and the mismatch is an artefact of an underdetermined row order.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary ordering of two rows tied on the sort key",
+    "confidence": 0.85,
+    "reason": "Every value matches gold; the only difference is that engineering and sales, both with change 2, appear in the opposite order. The system's ORDER BY is the same single-key clause as gold's and neither the question nor the gold defines a tie-break, so the row order among ties is arbitrary rather than wrong."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary ordering of two rows tied on the sort key\", \"confidence\": 0.85, \"reason\": \"Every value matches gold; the only difference is that engineering and sales, both with change 2, appear in the opposite order. The system's ORDER BY is the same single-key clause as gold's and neither the question nor the gold defines a tie-break, so the row order among ties is arbitrary rather than wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary order among rows tied on the change column",
+    "confidence": 0.8,
+    "reason": "All eight rows carry identical values; only engineering and sales, both with change +2, are swapped, and both queries order solely by the change descending with no tie-break (the question specifies none). The mismatch is an artefact of positional comparison over an unspecified tie order."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary order among rows tied on the change column\", \"confidence\": 0.8, \"reason\": \"All eight rows carry identical values; only engineering and sales, both with change +2, are swapped, and both queries order solely by the change descending with no tie-break (the question specifies none). The mismatch is an artefact of positional comparison over an unspecified tie order.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie order among equal change values",
+    "confidence": 0.75,
+    "reason": "All headcounts, rates and projections match gold; the only difference is the relative order of sales and engineering, which both tie at change = 2 under an ORDER BY that neither the question nor the gold gives a tie-break for. The system's ORDER BY is identical to gold's, so the mismatch is a non-deterministic tie artefact."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie order among equal change values\", \"confidence\": 0.75, \"reason\": \"All headcounts, rates and projections match gold; the only difference is the relative order of sales and engineering, which both tie at change = 2 under an ORDER BY that neither the question nor the gold gives a tie-break for. The system's ORDER BY is identical to gold's, so the mismatch is a non-deterministic tie artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie order between engineering and sales",
+    "confidence": 0.7,
+    "reason": "Every value matches gold; the only difference is that sales and engineering, both with change = 2, come out in the opposite order under an ORDER BY that neither the question nor gold tie-breaks. The conditional-SUM and FULL OUTER JOIN formulations are otherwise equivalent."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__baseline__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie order between engineering and sales\", \"confidence\": 0.7, \"reason\": \"Every value matches gold; the only difference is that sales and engineering, both with change = 2, come out in the opposite order under an ORDER BY that neither the question nor gold tie-breaks. The conditional-SUM and FULL OUTER JOIN formulations are otherwise equivalent.\"}",
+   "usage": null
+  }
+ ]
+}

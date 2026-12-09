@@ -1,0 +1,74 @@
+{
+ "key": "marko.011__ocg24__agent__iter1",
+ "qid": "marko.011",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break order among departments with equal headcount change",
+    "confidence": 0.8,
+    "reason": "All six computed columns agree with the gold on every visible row, and the iteration-2 run of the same question shows an INNER JOIN still yielding all 8 departments (so every department has a non-zero 2024 headcount and the system's zero-denominator guard is a no-op); the remaining mismatches can only be the order of departments tied on change, which the gold itself orders differently between its own runs."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break order among departments with equal headcount change\", \"confidence\": 0.8, \"reason\": \"All six computed columns agree with the gold on every visible row, and the iteration-2 run of the same question shows an INNER JOIN still yielding all 8 departments (so every department has a non-zero 2024 headcount and the system's zero-denominator guard is a no-op); the remaining mismatches can only be the order of departments tied on change, which the gold itself orders differently between its own runs.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among departments with equal change",
+    "confidence": 0.7,
+    "reason": "The query reproduces gold's headcount logic, growth rate and projection and every shown row matches exactly, with the same 8 departments; the 2 positional misses are tied change values (several departments share +2 / +1) whose order neither query pins down. The iter2 file of the same question shows gold itself listing sales and engineering in the opposite order, and its INNER-JOIN variant returning the same 8 rows confirms no department has hc_2024 = 0, so the FULL OUTER JOIN + COALESCE here is a no-op."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break row order among departments with equal change\", \"confidence\": 0.7, \"reason\": \"The query reproduces gold's headcount logic, growth rate and projection and every shown row matches exactly, with the same 8 departments; the 2 positional misses are tied change values (several departments share +2 / +1) whose order neither query pins down. The iter2 file of the same question shows gold itself listing sales and engineering in the opposite order, and its INNER-JOIN variant returning the same 8 rows confirms no department has hc_2024 = 0, so the FULL OUTER JOIN + COALESCE here is a no-op.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-order artefact in bottom rows",
+    "confidence": 0.75,
+    "reason": "Both results have the same 8 departments and identical values in every visible row; the 2 positional misses sit in the tied tail of ORDER BY change DESC, whose ordering the question leaves unspecified. The iter2 run of this same question shows gold itself flipping the tied engineering/sales pair between runs, and its INNER-JOIN variant still returns 8 rows (so no department has hc_2024 = 0), which rules out a NULL-vs-0 growth-rate difference."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-order artefact in bottom rows\", \"confidence\": 0.75, \"reason\": \"Both results have the same 8 departments and identical values in every visible row; the 2 positional misses sit in the tied tail of ORDER BY change DESC, whose ordering the question leaves unspecified. The iter2 run of this same question shows gold itself flipping the tied engineering/sales pair between runs, and its INNER-JOIN variant still returns 8 rows (so no department has hc_2024 = 0), which rules out a NULL-vs-0 growth-rate difference.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie_order among departments with equal headcount change",
+    "confidence": 0.8,
+    "reason": "All shown values match gold and the ORDER BY key is identical, so the two mismatching positions come from departments tied on absolute change being permuted. The FULL OUTER JOIN / CASE-WHEN-0 branches cannot explain it: the iter2 run of the same question returned all 8 departments through an INNER JOIN, proving every department has a non-zero 2024 headcount, so gold's NULLIF never fires."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie_order among departments with equal headcount change\", \"confidence\": 0.8, \"reason\": \"All shown values match gold and the ORDER BY key is identical, so the two mismatching positions come from departments tied on absolute change being permuted. The FULL OUTER JOIN / CASE-WHEN-0 branches cannot explain it: the iter2 run of the same question returned all 8 departments through an INNER JOIN, proving every department has a non-zero 2024 headcount, so gold's NULLIF never fires.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order on equal absolute change",
+    "confidence": 0.8,
+    "reason": "All visible values match gold and both results have 8 rows, with only 2 positions differing, which is the signature of a swap between departments tied on absolute change (ties at change = 2 and change = 1 are directly visible in the second iteration of this same question in this batch). The system's zero-denominator guard cannot be the cause: every department has a 2024 headcount row, so gold's NULLIF never fires and the two formulas are equivalent on this data."
+   },
+   "raw": "{\"key\": \"marko.011__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order on equal absolute change\", \"confidence\": 0.8, \"reason\": \"All visible values match gold and both results have 8 rows, with only 2 positions differing, which is the signature of a swap between departments tied on absolute change (ties at change = 2 and change = 1 are directly visible in the second iteration of this same question in this batch). The system's zero-denominator guard cannot be the cause: every department has a 2024 headcount row, so gold's NULLIF never fires and the two formulas are equivalent on this data.\"}",
+   "usage": null
+  }
+ ]
+}

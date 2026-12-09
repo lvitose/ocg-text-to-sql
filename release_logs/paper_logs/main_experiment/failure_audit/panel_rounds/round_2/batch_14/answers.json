@@ -1,0 +1,79 @@
+[
+  {
+    "key": "filip.016__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date window on attributions",
+    "confidence": 0.6,
+    "reason": "The revenue CTE adds an unrequested ca.touchpoint_date BETWEEN Q4 restriction (and further limits revenue to campaigns with CHF spend via an INNER JOIN), so google_ads attributed revenue is under-counted and ROAS drops from 0.11 to 0.08. Spend matches gold, so the numerator filter is the error."
+  },
+  {
+    "key": "luka.002__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between equal p90 values",
+    "confidence": 0.8,
+    "reason": "Both queries compute identical p50/p90 values for all five carriers; only Swiss Post and DPD (both -2.0/3.0) are swapped, and gold's ORDER BY p90 DESC has no tie-break, so the row order within the tie is arbitrary."
+  },
+  {
+    "key": "marko.008__ocg32__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "gap computed from pre-rounded averages instead of raw values",
+    "confidence": 0.6,
+    "reason": "The system rounds each supplier average to 2 decimals before subtracting, so its gap can differ from gold's ROUND(worst-best) by 0.01, which is enough to swap adjacent brands under ORDER BY gap DESC or move the top-10 cut (exactly 2 positional mismatches). Its suppliers join uses g_products.supplier_id rather than the purchase order's supplier_id, but that looks inert here since all ten averages and supplier names in the visible rows match gold exactly."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order among departments with equal change",
+    "confidence": 0.7,
+    "reason": "Headcounts, growth rates and projections agree for all visible rows; the mismatched positions are departments tied at change = 1 (finance vs marketing), and gold orders only by change DESC with no tie-break, leaving that block's order arbitrary."
+  },
+  {
+    "key": "marko.012__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 window applied to ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.65,
+    "reason": "The question scopes the margin to non-cancelled orders placed during 2025, but the system restricted on the attribution touchpoint year, so a different set of order/touchpoint pairs is summed and every audience's margin is off in both directions while spend matches exactly."
+  },
+  {
+    "key": "marko.015__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "NTILE tie assignment at the Q1/Q2 boundary",
+    "confidence": 0.65,
+    "reason": "Member counts and min/max points are identical in all four quartiles; only Q1 and Q2 average orders differ, because the quartile boundary falls inside a block of members tied at 0 lifetime points and NTILE assigns tied rows arbitrarily."
+  },
+  {
+    "key": "marko.019__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.65,
+    "reason": "Gold treats the whole data_subject_requests table as the GDPR request log, so the added legal_basis predicate drops 2 of the 56 requests submitted in 2025 (54 instead of 56); the COUNT and the year filter are otherwise correct."
+  },
+  {
+    "key": "marko.021__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.85,
+    "reason": "Customer counts, revenue and margin are identical for both populated buckets; the only difference is the label text ('30-50 years' vs '30-50'), a cosmetic formatting mismatch."
+  },
+  {
+    "key": "ratko.007__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' text",
+    "confidence": 0.85,
+    "reason": "Grouping, ordering, counts (2400/600) and averages (3.7104/3.6217) all match gold; only the first column is rendered as a text label instead of the raw boolean."
+  },
+  {
+    "key": "ratko.018__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency='CHF' restriction; unrequested FX conversion",
+    "confidence": 0.6,
+    "reason": "Instead of restricting spend to CHF-denominated daily records, the system converted every currency to CHF, which lets CMP-2025-006 clear the 5,000 threshold and take the top slot; it also applied an unrequested FX factor to the order totals, shifting every attributed-revenue figure."
+  },
+  {
+    "key": "ratko.020__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "campaign_attributions.utm_source used as the channel dimension",
+    "confidence": 0.85,
+    "reason": "The system grouped by ca.utm_source instead of marketing_campaigns.channel although the full schema was visible, producing channel labels such as 'google', 'facebook' and 'display_network' that do not align with gold's google_ads/meta_ads/display grain."
+  }
+]

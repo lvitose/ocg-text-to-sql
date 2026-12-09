@@ -1,0 +1,74 @@
+{
+ "key": "filip.012__ocg32__baseline__iter1",
+ "qid": "filip.012",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') integer truncation",
+    "confidence": 0.85,
+    "reason": "DATE_DIFF('hour', ...) counts whole hour boundaries instead of the fractional hours gold computes from the Julian-day difference, giving median 2.5 vs 2.6 and average 3.5 vs 3.4 on the same four incidents."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') integer truncation\", \"confidence\": 0.85, \"reason\": \"DATE_DIFF('hour', ...) counts whole hour boundaries instead of the fractional hours gold computes from the Julian-day difference, giving median 2.5 vs 2.6 and average 3.5 vs 3.4 on the same four incidents.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') integer truncation",
+    "confidence": 0.85,
+    "reason": "DATE_DIFF('hour', detected, resolved) returns whole-hour boundaries instead of the gold's fractional (JULIAN diff * 24) hours, so median 2.5 vs 2.6 and average 3.5 vs 3.4; the filters and the incident count (4) are correct."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') integer truncation\", \"confidence\": 0.85, \"reason\": \"DATE_DIFF('hour', detected, resolved) returns whole-hour boundaries instead of the gold's fractional (JULIAN diff * 24) hours, so median 2.5 vs 2.6 and average 3.5 vs 3.4; the filters and the incident count (4) are correct.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') integer truncation instead of fractional hours",
+    "confidence": 0.85,
+    "reason": "Gold computes (JULIAN(resolved_at) - JULIAN(detected_at)) * 24 as a continuous value, while the baseline used DATE_DIFF('hour', ...), which counts whole hour boundaries and so returns integer durations, yielding median 2.5 vs 2.6 and average 3.5 vs 3.4 on the same four incidents. The count agrees, so the filters were right and only the duration arithmetic (aggravated by the swapped column order) is wrong."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') integer truncation instead of fractional hours\", \"confidence\": 0.85, \"reason\": \"Gold computes (JULIAN(resolved_at) - JULIAN(detected_at)) * 24 as a continuous value, while the baseline used DATE_DIFF('hour', ...), which counts whole hour boundaries and so returns integer durations, yielding median 2.5 vs 2.6 and average 3.5 vs 3.4 on the same four incidents. The count agrees, so the filters were right and only the duration arithmetic (aggravated by the swapped column order) is wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.8,
+    "reason": "The row set and filters are right, but time-to-resolve was computed with integer-hour DATE_DIFF instead of a fractional day difference, so the median becomes 2.5 vs 2.6 and the average 3.5 vs 3.4; the swapped column order (median before count) compounds the comparator mismatch."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') truncates to whole hours\", \"confidence\": 0.8, \"reason\": \"The row set and filters are right, but time-to-resolve was computed with integer-hour DATE_DIFF instead of a fractional day difference, so the median becomes 2.5 vs 2.6 and the average 3.5 vs 3.4; the swapped column order (median before count) compounds the comparator mismatch.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour', ...) truncates to whole-hour boundaries",
+    "confidence": 0.88,
+    "reason": "Filters and incident count are identical (4), but the system measured resolution time with DATE_DIFF('hour', ...), which counts hour boundaries crossed instead of the fractional elapsed hours gold computes from JULIAN differences, shifting the median to 2.5 and the average to 3.5."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour', ...) truncates to whole-hour boundaries\", \"confidence\": 0.88, \"reason\": \"Filters and incident count are identical (4), but the system measured resolution time with DATE_DIFF('hour', ...), which counts hour boundaries crossed instead of the fractional elapsed hours gold computes from JULIAN differences, shifting the median to 2.5 and the average to 3.5.\"}",
+   "usage": null
+  }
+ ]
+}

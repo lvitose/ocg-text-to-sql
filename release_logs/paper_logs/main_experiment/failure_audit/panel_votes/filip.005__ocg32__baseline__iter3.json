@@ -1,0 +1,74 @@
+{
+ "key": "filip.005__ocg32__baseline__iter3",
+ "qid": "filip.005",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra attribution_weight = 1.0 predicate",
+    "confidence": 0.6,
+    "reason": "On top of gold's last_touch filter the system requires ca.attribution_weight = 1.0 and adds a go.customer_id = ca.customer_id join predicate that silently drops NULL-customer attributions, cutting counts (tiktok_ads 2 to 1, meta_ads 8 to 6). Secondary: its LEFT JOIN from channel spend returns 8 rows where gold's inner join returns 6."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra attribution_weight = 1.0 predicate\", \"confidence\": 0.6, \"reason\": \"On top of gold's last_touch filter the system requires ca.attribution_weight = 1.0 and adds a go.customer_id = ca.customer_id join predicate that silently drops NULL-customer attributions, cutting counts (tiktok_ads 2 to 1, meta_ads 8 to 6). Secondary: its LEFT JOIN from channel spend returns 8 rows where gold's inner join returns 6.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra attribution_weight=1.0 predicate and ca.customer_id=go.customer_id join condition; LEFT JOIN also emits 2 spend-only channels",
+    "confidence": 0.65,
+    "reason": "Spend is computed exactly as gold, but the new-customer counts are depressed by the extra attribution_weight=1.0 predicate and the added customer_id equality (tiktok_ads 1 vs 2, meta_ads 6 vs 8), which changes the CAC values and their order; the LEFT JOIN from spend also returns 8 rows instead of 6."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra attribution_weight=1.0 predicate and ca.customer_id=go.customer_id join condition; LEFT JOIN also emits 2 spend-only channels\", \"confidence\": 0.65, \"reason\": \"Spend is computed exactly as gold, but the new-customer counts are depressed by the extra attribution_weight=1.0 predicate and the added customer_id equality (tiktok_ads 1 vs 2, meta_ads 6 vs 8), which changes the CAC values and their order; the LEFT JOIN from spend also returns 8 rows instead of 6.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra attribution_weight=1.0 filter; LEFT JOIN keeps channels with no acquisitions",
+    "confidence": 0.65,
+    "reason": "Both queries restrict spend to CHF-booked rows as asked, but the system added ca.attribution_weight=1.0 on top of attribution_type='last_touch', cutting the new-customer counts (tiktok_ads 2->1, meta_ads 8->6) and breaking the CAC ordering from row 3 onward. Driving the final SELECT from ChannelSpend with a LEFT JOIN additionally returns 8 rows instead of 6."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra attribution_weight=1.0 filter; LEFT JOIN keeps channels with no acquisitions\", \"confidence\": 0.65, \"reason\": \"Both queries restrict spend to CHF-booked rows as asked, but the system added ca.attribution_weight=1.0 on top of attribution_type='last_touch', cutting the new-customer counts (tiktok_ads 2->1, meta_ads 8->6) and breaking the CAC ordering from row 3 onward. Driving the final SELECT from ChannelSpend with a LEFT JOIN additionally returns 8 rows instead of 6.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra attribution_weight=1.0 (and extra go.customer_id=ca.customer_id join predicate); LEFT JOIN also keeps channels with no acquisitions",
+    "confidence": 0.65,
+    "reason": "Beyond the gold's last_touch condition the system also required attribution_weight = 1.0 and matched customer_id on the order/attribution join, shrinking the acquired counts (tiktok_ads 1 vs 2, meta_ads 6 vs 8) and inflating those CACs. Driving the final SELECT off the spend side with a LEFT JOIN additionally returns 8 rows instead of the gold's 6, since channels with no attributed acquisitions are retained."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra attribution_weight=1.0 (and extra go.customer_id=ca.customer_id join predicate); LEFT JOIN also keeps channels with no acquisitions\", \"confidence\": 0.65, \"reason\": \"Beyond the gold's last_touch condition the system also required attribution_weight = 1.0 and matched customer_id on the order/attribution join, shrinking the acquired counts (tiktok_ads 1 vs 2, meta_ads 6 vs 8) and inflating those CACs. Driving the final SELECT off the spend side with a LEFT JOIN additionally returns 8 rows instead of the gold's 6, since channels with no attributed acquisitions are retained.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra attribution_weight=1.0 predicate",
+    "confidence": 0.65,
+    "reason": "Inside the new-customer CTE the system required attribution_weight=1.0 in addition to last_touch, undercounting acquisitions from row 3 on (tiktok_ads 2 -> 1, meta_ads 8 -> 6) and inflating their CAC. Downstream, LEFT JOINing spend to acquisitions also emits two extra NULL-CAC channels, giving 8 rows against the expected 6."
+   },
+   "raw": "{\"key\": \"filip.005__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra attribution_weight=1.0 predicate\", \"confidence\": 0.65, \"reason\": \"Inside the new-customer CTE the system required attribution_weight=1.0 in addition to last_touch, undercounting acquisitions from row 3 on (tiktok_ads 2 -> 1, meta_ads 8 -> 6) and inflating their CAC. Downstream, LEFT JOINing spend to acquisitions also emits two extra NULL-CAC channels, giving 8 rows against the expected 6.\"}",
+   "usage": null
+  }
+ ]
+}

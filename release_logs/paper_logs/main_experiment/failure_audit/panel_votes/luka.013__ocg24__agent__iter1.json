@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg24__agent__iter1",
+ "qid": "luka.013",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs; all three values identical",
+    "confidence": 0.9,
+    "reason": "The system returns exactly the gold's three values (219, 0.5479, 11.0) with identical filters, join and median definition, but places the rate before the count, following the question's own phrasing; the comparator's positional column matching is what produced 'Values differ: 1/3 matched'."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order differs; all three values identical\", \"confidence\": 0.9, \"reason\": \"The system returns exactly the gold's three values (219, 0.5479, 11.0) with identical filters, join and median definition, but places the rate before the count, following the question's own phrasing; the comparator's positional column matching is what produced 'Values differ: 1/3 matched'.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs from gold (rate, count, median)",
+    "confidence": 0.85,
+    "reason": "All three scalars are identical to gold (0.5479, 219, 11.0); the system merely emitted them in the order the question phrases them (rate, count, median) instead of gold's (count, rate, median), and the comparator's positional value matching scored that as 1/3."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs from gold (rate, count, median)\", \"confidence\": 0.85, \"reason\": \"All three scalars are identical to gold (0.5479, 219, 11.0); the system merely emitted them in the order the question phrases them (rate, count, median) instead of gold's (count, rate, median), and the comparator's positional value matching scored that as 1/3.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order vs gold",
+    "confidence": 0.9,
+    "reason": "All three values are exactly gold's (219, 0.5479, 11.0); the system emitted rate-then-count (the order the question phrases them) while gold emits count-then-rate, and the positional comparator scored 1/3. The SQL is functionally equivalent."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order vs gold\", \"confidence\": 0.9, \"reason\": \"All three values are exactly gold's (219, 0.5479, 11.0); the system emitted rate-then-count (the order the question phrases them) while gold emits count-then-rate, and the positional comparator scored 1/3. The SQL is functionally equivalent.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order only: rate/count swapped vs gold",
+    "confidence": 0.9,
+    "reason": "All three values are identical to gold (0.5479, 219, 11.0); the system merely emitted the rate before the count, which is in fact the order the question asks for, and the ordered/positional comparator scored it 1/3. No logic difference exists between the two queries."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order only: rate/count swapped vs gold\", \"confidence\": 0.9, \"reason\": \"All three values are identical to gold (0.5479, 219, 11.0); the system merely emitted the rate before the count, which is in fact the order the question asks for, and the ordered/positional comparator scored it 1/3. No logic difference exists between the two queries.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "same three values in a different column order",
+    "confidence": 0.85,
+    "reason": "The system returns exactly gold's numbers (219, 0.5479, 11.0) but orders the columns rate-count-median (following the question's own phrasing) while gold uses count-rate-median, so the positional comparator scores 1/3. The filters, join and formulas are equivalent, so the mismatch is a presentation artefact, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"same three values in a different column order\", \"confidence\": 0.85, \"reason\": \"The system returns exactly gold's numbers (219, 0.5479, 11.0) but orders the columns rate-count-median (following the question's own phrasing) while gold uses count-rate-median, so the positional comparator scores 1/3. The filters, join and formulas are equivalent, so the mismatch is a presentation artefact, not a different answer.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "ratko.020__ocg24__baseline__iter1",
+ "qid": "ratko.020",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "ca.utm_source used as channel instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The revenue amounts are computed correctly, but the system groups by campaign_attributions.utm_source rather than joining marketing_campaigns for the channel, producing labels such as 'google', 'facebook' and 'display_network' instead of 'google_ads', 'meta_ads' and 'display', with a different alphabetical ordering."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"ca.utm_source used as channel instead of marketing_campaigns.channel\", \"confidence\": 0.9, \"reason\": \"The revenue amounts are computed correctly, but the system groups by campaign_attributions.utm_source rather than joining marketing_campaigns for the channel, producing labels such as 'google', 'facebook' and 'display_network' instead of 'google_ads', 'meta_ads' and 'display', with a different alphabetical ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "ca.utm_source used as the channel instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The revenue figures are correct (affiliate and direct_mail match to the cent), but the system groups by campaign_attributions.utm_source rather than joining marketing_campaigns for channel, so labels come out as 'display_network', 'google' and 'facebook' instead of 'display', 'google_ads' and 'meta_ads' and the alphabetical order breaks."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"ca.utm_source used as the channel instead of marketing_campaigns.channel\", \"confidence\": 0.9, \"reason\": \"The revenue figures are correct (affiliate and direct_mail match to the cent), but the system groups by campaign_attributions.utm_source rather than joining marketing_campaigns for channel, so labels come out as 'display_network', 'google' and 'facebook' instead of 'display', 'google_ads' and 'meta_ads' and the alphabetical order breaks.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "ca.utm_source used instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The system never joins marketing_campaigns and groups by campaign_attributions.utm_source, so channels are labelled 'google', 'facebook' and 'display_network' instead of 'google_ads', 'meta_ads' and 'display', and the utm_source grouping does not partition revenue the same way (facebook 25011.64 first-touch has no gold counterpart). The correct column was fully visible in the baseline schema dump."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"ca.utm_source used instead of marketing_campaigns.channel\", \"confidence\": 0.9, \"reason\": \"The system never joins marketing_campaigns and groups by campaign_attributions.utm_source, so channels are labelled 'google', 'facebook' and 'display_network' instead of 'google_ads', 'meta_ads' and 'display', and the utm_source grouping does not partition revenue the same way (facebook 25011.64 first-touch has no gold counterpart). The correct column was fully visible in the baseline schema dump.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.88,
+    "reason": "The system never joins marketing_campaigns and groups on ca.utm_source, producing channel labels such as 'google', 'facebook' and 'display_network' instead of gold's 'google_ads', 'meta_ads' and 'display'; the revenue arithmetic is otherwise identical, and the mismatching rows are exactly those whose utm_source label differs from the channel."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel\", \"confidence\": 0.88, \"reason\": \"The system never joins marketing_campaigns and groups on ca.utm_source, producing channel labels such as 'google', 'facebook' and 'display_network' instead of gold's 'google_ads', 'meta_ads' and 'display'; the revenue arithmetic is otherwise identical, and the mismatching rows are exactly those whose utm_source label differs from the channel.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "ca.utm_source used as the channel instead of marketing_campaigns.channel",
+    "confidence": 0.85,
+    "reason": "The system never joined marketing_campaigns and grouped by the attribution's utm_source, producing 'google', 'facebook' and 'display_network' instead of gold's channel values and regrouping the revenue accordingly; the full-schema baseline had mc.channel available."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"ca.utm_source used as the channel instead of marketing_campaigns.channel\", \"confidence\": 0.85, \"reason\": \"The system never joined marketing_campaigns and grouped by the attribution's utm_source, producing 'google', 'facebook' and 'display_network' instead of gold's channel values and regrouping the revenue accordingly; the full-schema baseline had mc.channel available.\"}",
+   "usage": null
+  }
+ ]
+}

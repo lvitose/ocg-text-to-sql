@@ -1,0 +1,79 @@
+[
+  {
+    "key": "filip.016__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date window on attributions",
+    "confidence": 0.55,
+    "reason": "The system added an extra predicate ca.touchpoint_date BETWEEN 2025-10-01 AND 2025-12-31 that the question never asks for (it only scopes orders placed in Q4), shrinking the last-touch revenue numerator and dropping google_ads ROAS from 0.11 to 0.08. Compounding it, the CHF-spend requirement was applied per campaign via an INNER JOIN so revenue from channel campaigns without CHF spend is also lost, whereas the gold applies it at channel grain."
+  },
+  {
+    "key": "luka.002__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between equal p90 values",
+    "confidence": 0.85,
+    "reason": "Both queries compute identical percentile values for all five carriers; the only difference is the order of Swiss Post and DPD, which are tied at p90 = 3.0 and which neither the question nor the gold ORDER BY disambiguates. The mismatch is an artefact of ordered comparison over a non-deterministic tie, not a different answer."
+  },
+  {
+    "key": "marko.008__ocg32__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "gap computed from already-rounded averages",
+    "confidence": 0.5,
+    "reason": "The system computes gap as ROUND(ROUND(worst,2) - ROUND(best,2), 2) while the gold rounds the raw difference, which can shift a gap by 0.01; with the gaps clustered within ~0.15 of each other that is enough to swap two adjacent brands in the tail of the top 10, matching the clean 8/10 verdict. The join-key deviation (suppliers joined via p.supplier_id instead of spo.supplier_id) is present but appears inert on this data, since all ten numeric values and both supplier names in the top five rows agree exactly with the gold."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break among departments with equal change",
+    "confidence": 0.75,
+    "reason": "Both queries return the same eight departments with the same headcounts, rates and projections; the divergence starts at row 5 inside the group of departments that all have change_24_to_25 = 1 (finance, marketing, ...), which the gold's ORDER BY change DESC leaves unordered. The FULL OUTER JOIN formulation is equivalent to the gold's SUM(CASE ...) since no department has a zero headcount in either year."
+  },
+  {
+    "key": "marko.012__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window applied to ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.6,
+    "reason": "The question scopes the margin to non-cancelled orders during 2025, and the gold filters EXTRACT(YEAR FROM o.order_date) = 2025, but the system placed the year restriction on the attribution touchpoint_date, selecting a different set of attribution rows and shifting every audience's margin. Spend totals match the gold exactly, so this substituted date column is the sole cause of the 0/7 verdict."
+  },
+  {
+    "key": "marko.015__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "NTILE tie assignment at the lifetime_points = 0 boundary",
+    "confidence": 0.7,
+    "reason": "Member counts (90 each) and the min/max points per quartile are identical, so both queries partition the same 360 members the same way; only the average order counts in Q1 and Q2 differ (1.03/2.06 vs 1.0/2.09) because NTILE(4) ORDER BY lifetime_points_earned splits the large block of members tied at 0 points arbitrarily across the Q1/Q2 boundary. Neither the question nor the gold fixes that tie-break, so the discrepancy is a non-determinism artefact rather than a different computation."
+  },
+  {
+    "key": "marko.019__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.52,
+    "reason": "The system added a legal_basis LIKE 'gdpr_art_%' predicate that the gold does not have, excluding 2 of the 56 requests submitted in 2025. This is the closest case to ANNOTATION_NOISE in the batch, since the question does say 'GDPR' and the table evidently holds some non-GDPR legal bases, but the data_subject_requests register is the standard reading of the question and the gold's unfiltered count is the more defensible one."
+  },
+  {
+    "key": "marko.021__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.9,
+    "reason": "Both rows carry identical customer counts, revenue and margin; the only difference is the bucket label text ('30-50 years' vs '30-50'), which the question's own wording ('20-30, 30-50, 50-70, and 70+ years') makes a defensible rendering. The comparator's 0/2 is a string-formatting artefact, not a different answer."
+  },
+  {
+    "key": "ratko.007__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' labels",
+    "confidence": 0.9,
+    "reason": "The grouping, counts (2400/600), averages (3.7104/3.6217) and the verified-first ordering all match the gold exactly; the system merely presented verified_purchase as a text label instead of the raw boolean, which satisfies the question's 'whether the review was verified'. The mismatch is purely a value-formatting artefact of the comparison."
+  },
+  {
+    "key": "ratko.018__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "no spend_currency = 'CHF' restriction; FX-converted instead",
+    "confidence": 0.6,
+    "reason": "Instead of restricting to CHF-denominated daily spend records as the gold does, the system summed all currencies converted via currency_exchange_rates, which lifted CMP-2025-006 over the 5,000 threshold and put it at rank 1, breaking the ordering outright. It also multiplied the attributed revenue by an FX rate even though the question defines each touchpoint's contribution as weight times the order's gross total, lowering every revenue figure."
+  },
+  {
+    "key": "ratko.020__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The system never joined marketing_campaigns and grouped on ca.utm_source, so the channel dimension is the UTM source label ('display_network', 'google', 'facebook') rather than the gold's mc.channel ('display', 'google_ads', 'meta_ads'), which changes both the labels and the alphabetical ordering. The correct column was fully visible in the baseline's schema dump."
+  }
+]

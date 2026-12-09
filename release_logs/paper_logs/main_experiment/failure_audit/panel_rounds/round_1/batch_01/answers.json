@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.013__ocg14__agent__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error: return quantities stored negative, never negated",
+    "confidence": 0.85,
+    "reason": "g_order_items.product_quantity is negative on return lines, so the gold negates it (SUM(CASE WHEN is_return THEN -product_quantity)); the system summed it as-is, producing negative return rates and an inverted ranking (0/10 match). Right tables, right columns, right filters - only the numerator's sign convention is wrong."
+  },
+  {
+    "key": "filip.014__ocg14__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The question explicitly says each review is about one specific product and the gold joins r.sku = p.sku; the system joined on group_id against a DISTINCT (group_id, top_category_label) CTE, which changes the review population (NULL-sku reviews are kept, variant-level category is lost) and shifts every category average."
+  },
+  {
+    "key": "luka.002__ocg14__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie order between carriers with equal p90",
+    "confidence": 0.8,
+    "reason": "All five rows carry identical p50/p90 values; only UPS and FedEx (both p90 = 0.0) are swapped, and the system's ORDER BY p90 DESC is textually identical to the gold's, which defines no tie-break. The gold's own row order for that tied pair differs between iter1 and iter2 of this same question, confirming a non-deterministic comparison artefact rather than a different answer."
+  },
+  {
+    "key": "luka.005__ocg14__agent__iter1",
+    "category": "LOGIC_OTHER",
+    "subtype": "non-executable SQL: binder error, LEFT-joined column missing from GROUP BY",
+    "confidence": 0.65,
+    "reason": "The query failed to run at all (Binder Error: units_sold_2025 must appear in the GROUP BY clause) after repeated post_check retry rounds, so no rows were produced; SQL was emitted, so this is not AGENT_CRASH. LOGIC_AGGREGATION is the alternative reading since it is a GROUP BY omission, but the query never executed, so there is no grain error to assess."
+  },
+  {
+    "key": "luka.011__ocg14__agent__iter1",
+    "category": "VALUE_LITERAL",
+    "subtype": "'Smarttech' vs stored 'SmartTech'",
+    "confidence": 0.95,
+    "reason": "Right column (g_products.brand) and right logic, but the literal case was wrong: the agent fixed 'Digitaledge' to 'DigitalEdge' after a 0-row post_check and left 'Smarttech' as typed in the question, so the SmartTech row is missing entirely while the DigitalEdge row matches the gold exactly."
+  },
+  {
+    "key": "luka.013__ocg14__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "same three values, different output column order",
+    "confidence": 0.93,
+    "reason": "The system returned exactly the gold's values (219, 0.5479, 11.0) but ordered them rate/count/median instead of count/rate/median - in fact the order the question states - so the positional comparator scored 1/3. The SQL is functionally equivalent; the mismatch is a column-position artefact of the comparison."
+  },
+  {
+    "key": "filip.013__ocg14__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error: return quantities stored negative, never negated",
+    "confidence": 0.85,
+    "reason": "Same defect as iter1: the returned-units numerator sums product_quantity on is_return rows without negating it, so every return rate comes out negative and the top-10 ranking is inverted (0/10 match). This seed did not surface the 'negative for returns' note on product_quantity; the extra is_cancelled = FALSE filter is a secondary deviation from the gold."
+  },
+  {
+    "key": "filip.014__ocg14__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku, with variant fan-out",
+    "confidence": 0.88,
+    "reason": "The gold joins r.sku = p.sku as the question's 'that specific product' demands; the system inner-joined product_reviews.group_id to raw g_products, so each review fans out across every variant in the group and is weighted by variant count, changing all seven category averages."
+  },
+  {
+    "key": "luka.002__ocg14__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie order between carriers with equal p90",
+    "confidence": 0.8,
+    "reason": "Every carrier's p50 and p90 match the gold; only the DPD/Swiss Post pair (both p90 = 3.0) is ordered differently, and the system's ORDER BY is identical to the gold's, which specifies no tie-break. The gold itself lists that tied pair in the opposite order in iter1, so this is an ordering artefact, not a wrong answer."
+  },
+  {
+    "key": "luka.011__ocg14__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_return = FALSE filter on the revenue_net sum",
+    "confidence": 0.72,
+    "reason": "Units, return counts, return rates and customer counts all match the gold exactly; only net revenue is too high (175153.46 vs 154532.32) because the system wrapped revenue_net in CASE WHEN is_return = FALSE, dropping the negative return lines that 'total net revenue from non-cancelled orders' includes. Right column, extra filter - ANNOTATION_NOISE is the weaker alternative, since the KG defines net revenue as after returns."
+  },
+  {
+    "key": "luka.013__ocg14__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "same three values, different output column order",
+    "confidence": 0.93,
+    "reason": "Identical values to the gold (0.5479, 219, 11.0) with the rate and the count in the order the question names them rather than the gold's order, so the positional comparator reported 1/3. Functionally equivalent SQL; the mismatch is a column-position artefact."
+  },
+  {
+    "key": "marko.008__ocg14__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rounded per-supplier averages before ranking and gap computation",
+    "confidence": 0.65,
+    "reason": "The system rounds AVG(shipping_days) to 2 decimals inside cte_avg_shipping and then derives the gap from the already-rounded values, while the gold ranks and subtracts at full precision and rounds last; both queries order deterministically by (gap DESC, brand ASC), so the two tail positions that differ must come from gap values shifted by that premature rounding. The first five rows and the whole join/window structure match the gold."
+  },
+  {
+    "key": "filip.014__ocg14__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku, with variant fan-out",
+    "confidence": 0.88,
+    "reason": "product_reviews.sku was in the seed at 0.997 and the question insists on 'that specific product', but the system joined on group_id to g_products, fanning each review out over all variants of the group and reweighting every top-category average (1/7 positional matches)."
+  },
+  {
+    "key": "filip.025__ocg14__agent__iter3",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name absent from seed and never fetched; returned supplier_id",
+    "confidence": 0.85,
+    "reason": "The seed contained no suppliers column at all (only supplier_purchase_orders.supplier_id) and the agent's single schema tool call was get_table_columns on supplier_purchase_orders, so suppliers.supplier_name was never surfaced and the system never joined suppliers - it returned SUP-002, SUP-003, ... instead of supplier names. The OTIF values and the ranking are right; the REAL-cast float noise (63.08000183...) is a secondary defect."
+  },
+  {
+    "key": "luka.011__ocg14__agent__iter3",
+    "category": "VALUE_LITERAL",
+    "subtype": "'Smarttech' vs stored 'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The DigitalEdge row matches the gold on all five measures, but the brand filter kept the question's spelling 'Smarttech' against the stored 'SmartTech', so the second required row is missing. Right column, right logic, wrong literal."
+  }
+]

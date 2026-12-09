@@ -1,0 +1,74 @@
+{
+ "key": "filip.014__ocg14__baseline__iter3",
+ "qid": "filip.014",
+ "tier": 14,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.87,
+    "reason": "The question states each review is about one specific product and gold joins product_reviews.sku to g_products.sku; joining on group_id fans each review out across every SKU variant in the group, re-weighting every category average (Electronics 3.77 to 3.72) and reshuffling the ranking."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku\", \"confidence\": 0.87, \"reason\": \"The question states each review is about one specific product and gold joins product_reviews.sku to g_products.sku; joining on group_id fans each review out across every SKU variant in the group, re-weighting every category average (Electronics 3.77 to 3.72) and reshuffling the ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined reviews to products on group_id instead of sku (fan-out)",
+    "confidence": 0.85,
+    "reason": "The question states each review is about one specific product, so gold joins product_reviews.sku to g_products.sku; joining on group_id fans each review out over all variants of the group and re-weights every category average (e.g. Electronics 3.72 vs 3.77)."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined reviews to products on group_id instead of sku (fan-out)\", \"confidence\": 0.85, \"reason\": \"The question states each review is about one specific product, so gold joins product_reviews.sku to g_products.sku; joining on group_id fans each review out over all variants of the group and re-weights every category average (e.g. Electronics 3.72 vs 3.77).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The question states each review is about one specific product, but the system joined on group_id, fanning each review out across every SKU variant in the product group and reweighting the averages (3.72/3.71/3.68 vs 3.77/3.73/3.73)."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"The question states each review is about one specific product, but the system joined on group_id, fanning each review out across every SKU variant in the product group and reweighting the averages (3.72/3.71/3.68 vs 3.77/3.73/3.73).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id = g_products.group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The question states each review is about one specific product and gold joins product_reviews.sku = g_products.sku; the system joined on group_id, which fans each review out across every variant in the product group and reweights the per-category averages (Electronics 3.72 vs 3.77, whole ranking shifted). The wrong join key/grain is the first error in the chain."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews.group_id = g_products.group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"The question states each review is about one specific product and gold joins product_reviews.sku = g_products.sku; the system joined on group_id, which fans each review out across every variant in the product group and reweights the per-category averages (Electronics 3.72 vs 3.77, whole ranking shifted). The wrong join key/grain is the first error in the chain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The question explicitly pins each review to one specific product, and the gold joins product_reviews.sku = g_products.sku; joining on group_id fans each review out across every SKU variant in the group, re-weighting every category average (Electronics 3.72 vs 3.77) and changing the ranking."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"The question explicitly pins each review to one specific product, and the gold joins product_reviews.sku = g_products.sku; joining on group_id fans each review out across every SKU variant in the group, re-weighting every category average (Electronics 3.72 vs 3.77) and changing the ranking.\"}",
+   "usage": null
+  }
+ ]
+}

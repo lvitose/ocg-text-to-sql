@@ -1,0 +1,74 @@
+{
+ "key": "filip.027__ocg24__agent__iter1",
+ "qid": "filip.027",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.65,
+    "reason": "The gold restricts the conversion-rate denominator to sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)), while the system divides by COUNT(session_id) over all 2025 sessions, which deflates every device category (mobile 13.71 vs 16.96). Right table and columns, missing filter on the denominator population."
+   },
+   "raw": "{\"key\": \"filip.027__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to sessions with a view_item\", \"confidence\": 0.65, \"reason\": \"The gold restricts the conversion-rate denominator to sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)), while the system divides by COUNT(session_id) over all 2025 sessions, which deflates every device category (mobile 13.71 vs 16.96). Right table and columns, missing filter on the denominator population.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.6,
+    "reason": "Gold divides converted sessions by SUM(had_view) (sessions that had a view_item), while the system divides by COUNT of all 2025 sessions, i.e. it omits the had_view = 1 restriction on the denominator. Every rate is therefore uniformly too low (13.71 vs 16.96 etc.) with the ordering preserved."
+   },
+   "raw": "{\"key\": \"filip.027__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to sessions with a view_item\", \"confidence\": 0.6, \"reason\": \"Gold divides converted sessions by SUM(had_view) (sessions that had a view_item), while the system divides by COUNT of all 2025 sessions, i.e. it omits the had_view = 1 restriction on the denominator. Every rate is therefore uniformly too low (13.71 vs 16.96 etc.) with the ordering preserved.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to view_item sessions",
+    "confidence": 0.7,
+    "reason": "Gold divides by sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)); the system divided by COUNT of all 2025 sessions, so every rate is uniformly depressed (16.96 -> 13.71 etc.). Missing filter on the right computed column, not a different metric."
+   },
+   "raw": "{\"key\": \"filip.027__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to view_item sessions\", \"confidence\": 0.7, \"reason\": \"Gold divides by sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)); the system divided by COUNT of all 2025 sessions, so every rate is uniformly depressed (16.96 -> 13.71 etc.). Missing filter on the right computed column, not a different metric.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.65,
+    "reason": "The system divided converted sessions by COUNT of all 2025 sessions instead of by sessions that had at least one view_item (gold's WHERE had_view = 1 / SUM(had_view)), so every rate is deflated (mobile 13.71 vs 16.96). Competing reading is LOGIC_ARITHMETIC since the defect sits in the ratio denominator, but the missing had_view restriction is the actual omission."
+   },
+   "raw": "{\"key\": \"filip.027__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to sessions with a view_item\", \"confidence\": 0.65, \"reason\": \"The system divided converted sessions by COUNT of all 2025 sessions instead of by sessions that had at least one view_item (gold's WHERE had_view = 1 / SUM(had_view)), so every rate is deflated (mobile 13.71 vs 16.96). Competing reading is LOGIC_ARITHMETIC since the defect sits in the ratio denominator, but the missing had_view restriction is the actual omission.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.7,
+    "reason": "Gold divides converted sessions by sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)), while the system divides by COUNT(session_id) over all 2025 sessions, so every rate comes out uniformly lower (13.71 vs 16.96 etc.). The missing had_view restriction on the base population is the only structural difference."
+   },
+   "raw": "{\"key\": \"filip.027__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to sessions with a view_item\", \"confidence\": 0.7, \"reason\": \"Gold divides converted sessions by sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)), while the system divides by COUNT(session_id) over all 2025 sessions, so every rate comes out uniformly lower (13.71 vs 16.96 etc.). The missing had_view restriction on the base population is the only structural difference.\"}",
+   "usage": null
+  }
+ ]
+}

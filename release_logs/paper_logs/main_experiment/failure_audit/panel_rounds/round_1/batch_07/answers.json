@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.016__ocg24__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.68,
+    "reason": "The revenue leg is scoped by ca.touchpoint_date BETWEEN 2025-10-01 and 2025-12-31 rather than by go.order_date, so a different set of orders feeds the numerator (organic_social 0.06 -> 0.11, meta_ads 0.06 -> 0.07); the spend leg is identical to gold. Some reviewers would call this LOGIC_FILTER, but the predicate is right and the column is not, so it is scored as a wrong-column pick."
+  },
+  {
+    "key": "luka.002__ocg24__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF argument order inverts the sign of the delay",
+    "confidence": 0.93,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the required actual minus estimated, so the median flips from -2.0 to 2.0 and P90 picks the opposite tail (0-3 vs 5-6 days). Filters, grouping and HAVING are otherwise identical to gold."
+  },
+  {
+    "key": "luka.013__ocg24__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "same three values, count column emitted second instead of first",
+    "confidence": 0.92,
+    "reason": "Every value matches gold (219, 0.5479, 11.0); the system merely returns on_time_rate before the row count, and the positional comparator scores that as 1/3 matched. The SQL is functionally equivalent, so the mismatch is a column-order artefact of the comparison."
+  },
+  {
+    "key": "luka.027__ocg24__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date; plus unrequested FX conversion of spend via currency_exchange_rates",
+    "confidence": 0.55,
+    "reason": "Revenue for 2025 is scoped by ca.touchpoint_date instead of o.order_date, shifting attributed revenue (117078.64 -> 115843.31 and 161773.17 -> 166553.30). A second deviation, converting non-CHF spend to CHF when the gold sums spend_amount at face value, also moves the spend figures slightly, but the date-column pick is the larger and less defensible of the two."
+  },
+  {
+    "key": "marko.008__ocg24__baseline__iter3",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold fans out POs over matching line items; system counts each PO once per brand",
+    "confidence": 0.72,
+    "reason": "The only structural difference is that gold averages DATE_DIFF over the spo-item-product join, so a PO containing several items of the same brand is weighted multiple times, while the system takes DISTINCT (purchase_order_id, brand) first. The question asks for the average 'across all of that supplier's delivered purchase orders that contain at least one product of the given brand', which is the system's per-PO grain, so the gold is the debatable side here."
+  },
+  {
+    "key": "marko.011__ocg24__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie order between engineering and sales (both change = 2)",
+    "confidence": 0.8,
+    "reason": "All headcounts, changes, rates and projections match gold exactly; only the relative order of engineering and sales, which tie at change = 2, differs. Both queries use the same ORDER BY change DESC with no tie-break and the question specifies none, so there is no ordering error to attribute and the mismatch is an artefact of an underdetermined row order."
+  },
+  {
+    "key": "marko.012__ocg24__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.85,
+    "reason": "The margin leg filters EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 instead of o.order_date, so every attributed margin figure shifts (e.g. geo_ch 10847.06 -> 12056.27) while the spend leg, which uses spend_date, matches gold to the cent. The question ties the period to the non-cancelled orders, not to the touchpoints."
+  },
+  {
+    "key": "marko.019__ocg24__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.7,
+    "reason": "The table, date filter and aggregation are right, but the system adds a legal_basis LIKE 'gdpr_art_%' restriction that drops 2 of the 56 requests (54 returned). The question simply asks how many data subject requests were received in 2025, so the extra filter is unwarranted."
+  },
+  {
+    "key": "marko.021__ocg24__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels carry a ' years' suffix ('30-50 years' vs '30-50')",
+    "confidence": 0.82,
+    "reason": "Bucket boundaries, customer counts, revenue and margin all match gold row for row; only the label text differs because the system appended ' years' to each bucket name. That is a formatting difference in the grouping key, not a different answer."
+  },
+  {
+    "key": "ratko.018__ocg24__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "dropped spend_currency = 'CHF' restriction and converted EUR spend; also converted order revenue to CHF",
+    "confidence": 0.6,
+    "reason": "Instead of restricting spend to CHF-denominated daily records, the system converted EUR spend through currency_exchange_rates, which changes the >= 5000 qualifying set and injects CMP-2025-006 (5701.00 CHF-equivalent) at rank 1, shifting every position. A second deviation, converting order total_amount by currency when the question says each touchpoint contributes its weight times the order's gross total, also perturbs the revenue column."
+  },
+  {
+    "key": "ratko.020__ocg24__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The system never joined marketing_campaigns and grouped on ca.utm_source, so the channel labels are platform sources ('google', 'facebook', 'display_network') rather than the requested channels ('google_ads', 'meta_ads', 'display'), breaking the alphabetical alignment. The revenue arithmetic and the first/last-touch CASE split are otherwise correct."
+  },
+  {
+    "key": "filip.001__ocg32__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' predicate on g_order_items",
+    "confidence": 0.72,
+    "reason": "The agent retrieved g_order_items in full (get_table_columns compact=false) and used revenue_net correctly, but added item_type = 'product' after inspecting the distinct values, excluding voucher and shipping line items the question did not exclude ('non-cancelled, non-returned line items only'), so every warehouse revenue figure comes out low (684805.22 -> 650844.20). A secondary factor is that gold can fan out an order across multiple delivered shipments while the system de-duplicates order_id first; the shift columns match exactly."
+  },
+  {
+    "key": "filip.003__ocg32__agent__iter1",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return absent from seed and never surfaced (get_table_columns called with only_keys=true)",
+    "confidence": 0.55,
+    "reason": "The item-level net-revenue columns were not in the seed and the agent's only probe of g_order_items requested keys only, so it fell back to the seeded metric revenue_net = SUM(g_orders.total_amount_net) with has_return = FALSE, excluding whole orders that contained any return and dropping LM-000221 out of the top 10 entirely. A defensible alternative label is ANNOTATION_NOISE, since the question says 'non-returned orders' (order grain) while the gold excludes returned line items, but the retrieval mis-steer to order grain is the first link in the chain."
+  },
+  {
+    "key": "filip.005__ocg32__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from spend to new customers instead of INNER, yielding 8 rows instead of 6",
+    "confidence": 0.75,
+    "reason": "All six gold rows are reproduced exactly (6/6 positional matches); the failure is purely that the LEFT JOIN retains two channels with CHF spend but no 2025 first-order acquisitions, emitting rows with a zero count and a NULL CAC that the gold's INNER JOIN drops. CAC is undefined for those channels, so the extra rows are spurious rather than an alternative reading."
+  },
+  {
+    "key": "filip.006__ocg32__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN on cohort spend/margin instead of INNER, yielding 12 cohort months instead of 11",
+    "confidence": 0.7,
+    "reason": "The first five cohort rows match gold exactly, then a twelfth cohort month that gold's INNER JOIN to cohort_spend/cohort_margin drops is retained by the system's LEFT JOINs, shifting every later row out of position (5/11 matches). The cohort sizing, CHF-only spend filter and margin cutoff are otherwise identical to gold."
+  }
+]

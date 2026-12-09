@@ -1,0 +1,172 @@
+{
+  "name": "paper_rerun_agent",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "3193475cf3bfe922dfebf9e63f5a2f2d4740b271",
+  "started": "2026-09-14T10:13:31.281584",
+  "iters": 3,
+  "workers": 3,
+  "runs": [
+    {
+      "label": "p1a_agent_ocg14_iter1",
+      "part": "1a",
+      "system": "agent",
+      "tier": 14,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_102317_p1a_agent_ocg14_iter1.json",
+      "finished": "2026-09-14T10:23:21.735798"
+    },
+    {
+      "label": "p1a_agent_ocg24_iter1",
+      "part": "1a",
+      "system": "agent",
+      "tier": 24,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 2,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_111701_p1a_agent_ocg24_iter1.json",
+      "finished": "2026-09-14T11:17:09.866461"
+    },
+    {
+      "label": "p1a_agent_ocg32_iter1",
+      "status": "skipped-existing",
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260913_141120_p1a_agent_ocg32_iter1.json"
+    },
+    {
+      "label": "p1c_agent_ocg24_sch14_iter1",
+      "part": "1c",
+      "system": "agent",
+      "tier": 24,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_113142_p1c_agent_ocg24_sch14_iter1.json",
+      "finished": "2026-09-14T11:31:57.696949"
+    },
+    {
+      "label": "p1c_agent_ocg32_sch14_iter1",
+      "part": "1c",
+      "system": "agent",
+      "tier": 32,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_114509_p1c_agent_ocg32_sch14_iter1.json",
+      "finished": "2026-09-14T11:45:17.790546"
+    },
+    {
+      "label": "p1a_agent_ocg14_iter2",
+      "part": "1a",
+      "system": "agent",
+      "tier": 14,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_120026_p1a_agent_ocg14_iter2.json",
+      "finished": "2026-09-14T12:00:33.190999"
+    },
+    {
+      "label": "p1a_agent_ocg24_iter2",
+      "part": "1a",
+      "system": "agent",
+      "tier": 24,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_122137_p1a_agent_ocg24_iter2.json",
+      "finished": "2026-09-14T12:21:42.878505"
+    },
+    {
+      "label": "p1a_agent_ocg32_iter2",
+      "part": "1a",
+      "system": "agent",
+      "tier": 32,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 3,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_134133_p1a_agent_ocg32_iter2.json",
+      "finished": "2026-09-14T13:41:38.577009"
+    },
+    {
+      "label": "p1c_agent_ocg24_sch14_iter2",
+      "part": "1c",
+      "system": "agent",
+      "tier": 24,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_135119_p1c_agent_ocg24_sch14_iter2.json",
+      "finished": "2026-09-14T13:51:23.888746"
+    },
+    {
+      "label": "p1c_agent_ocg32_sch14_iter2",
+      "part": "1c",
+      "system": "agent",
+      "tier": 32,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_140232_p1c_agent_ocg32_sch14_iter2.json",
+      "finished": "2026-09-14T14:02:47.236951"
+    },
+    {
+      "label": "p1a_agent_ocg14_iter3",
+      "part": "1a",
+      "system": "agent",
+      "tier": 14,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_143011_p1a_agent_ocg14_iter3.json",
+      "finished": "2026-09-14T14:30:23.511625"
+    },
+    {
+      "label": "p1a_agent_ocg24_iter3",
+      "part": "1a",
+      "system": "agent",
+      "tier": 24,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_144526_p1a_agent_ocg24_iter3.json",
+      "finished": "2026-09-14T14:45:30.691533"
+    },
+    {
+      "label": "p1a_agent_ocg32_iter3",
+      "part": "1a",
+      "system": "agent",
+      "tier": 32,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_150752_p1a_agent_ocg32_iter3.json",
+      "finished": "2026-09-14T15:07:57.497259"
+    },
+    {
+      "label": "p1c_agent_ocg24_sch14_iter3",
+      "part": "1c",
+      "system": "agent",
+      "tier": 24,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_151643_p1c_agent_ocg24_sch14_iter3.json",
+      "finished": "2026-09-14T15:16:48.042061"
+    },
+    {
+      "label": "p1c_agent_ocg32_sch14_iter3",
+      "part": "1c",
+      "system": "agent",
+      "tier": 32,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_152549_p1c_agent_ocg32_sch14_iter3.json",
+      "finished": "2026-09-14T15:25:54.735819"
+    }
+  ],
+  "resumed": "2026-09-14T13:42:11.238473",
+  "code_commit_launch": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+  "code_commit_note": "committed after the campaign; working tree at launch was this commit's content"
+}

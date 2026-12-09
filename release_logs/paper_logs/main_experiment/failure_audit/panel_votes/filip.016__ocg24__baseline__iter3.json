@@ -1,0 +1,74 @@
+{
+ "key": "filip.016__ocg24__baseline__iter3",
+ "qid": "filip.016",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.68,
+    "reason": "The revenue leg is scoped by ca.touchpoint_date BETWEEN 2025-10-01 and 2025-12-31 rather than by go.order_date, so a different set of orders feeds the numerator (organic_social 0.06 -> 0.11, meta_ads 0.06 -> 0.07); the spend leg is identical to gold. Some reviewers would call this LOGIC_FILTER, but the predicate is right and the column is not, so it is scored as a wrong-column pick."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.68, \"reason\": \"The revenue leg is scoped by ca.touchpoint_date BETWEEN 2025-10-01 and 2025-12-31 rather than by go.order_date, so a different set of orders feeds the numerator (organic_social 0.06 -> 0.11, meta_ads 0.06 -> 0.07); the spend leg is identical to gold. Some reviewers would call this LOGIC_FILTER, but the predicate is right and the column is not, so it is scored as a wrong-column pick.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "revenue window anchored on touchpoint_date instead of order_date",
+    "confidence": 0.65,
+    "reason": "The question scopes revenue to orders placed in Q4 2025, but the system filtered the attribution CTE on ca.touchpoint_date instead of go.order_date, so a different set of attributed orders was summed. Spend, join and ordering logic are otherwise identical to gold, and only the revenue-driven ROAS values (organic_social 0.11 vs 0.06, meta_ads 0.07 vs 0.06) diverge."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"revenue window anchored on touchpoint_date instead of order_date\", \"confidence\": 0.65, \"reason\": \"The question scopes revenue to orders placed in Q4 2025, but the system filtered the attribution CTE on ca.touchpoint_date instead of go.order_date, so a different set of attributed orders was summed. Spend, join and ordering logic are otherwise identical to gold, and only the revenue-driven ROAS values (organic_social 0.11 vs 0.06, meta_ads 0.07 vs 0.06) diverge.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "revenue windowed on touchpoint_date instead of order_date",
+    "confidence": 0.8,
+    "reason": "The question restricts revenue to orders placed in Q4-2025, but the system dated the attributed-revenue CTE by ca.touchpoint_date rather than go.order_date, which changes the revenue for meta_ads and organic_social and flips the ordering. Spend, currency filter and rounding are otherwise identical to gold."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"revenue windowed on touchpoint_date instead of order_date\", \"confidence\": 0.8, \"reason\": \"The question restricts revenue to orders placed in Q4-2025, but the system dated the attributed-revenue CTE by ca.touchpoint_date rather than go.order_date, which changes the revenue for meta_ads and organic_social and flips the ordering. Spend, currency filter and rounding are otherwise identical to gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "Q4 window anchored to ca.touchpoint_date instead of go.order_date",
+    "confidence": 0.75,
+    "reason": "The question scopes revenue to orders placed in Q4-2025, but the system applied the quarter window to the attribution touchpoint date rather than the order date, so per-channel attributed revenue (and hence the ROAS ranking) shifted; spend logic and the CHF restriction were otherwise correct."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"Q4 window anchored to ca.touchpoint_date instead of go.order_date\", \"confidence\": 0.75, \"reason\": \"The question scopes revenue to orders placed in Q4-2025, but the system applied the quarter window to the attribution touchpoint date rather than the order date, so per-channel attributed revenue (and hence the ROAS ranking) shifted; spend logic and the CHF restriction were otherwise correct.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "quarter filter anchored on ca.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.65,
+    "reason": "Spend and channel set match gold exactly, but the revenue CTE restricts the quarter with ca.touchpoint_date while the question asks for orders placed in Q4 (go.order_date), so attributed revenue and hence ROAS differ for meta_ads and organic_social. The right date column was fully visible in the baseline dump."
+   },
+   "raw": "{\"key\": \"filip.016__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"quarter filter anchored on ca.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.65, \"reason\": \"Spend and channel set match gold exactly, but the revenue CTE restricts the quarter with ca.touchpoint_date while the question asks for orders placed in Q4 (go.order_date), so attributed revenue and hence ROAS differ for meta_ads and organic_social. The right date column was fully visible in the baseline dump.\"}",
+   "usage": null
+  }
+ ]
+}

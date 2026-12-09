@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.025__ocg24__agent__iter1",
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "suppliers.supplier_name never retrieved; grouped on supplier_id",
+    "confidence": 0.85,
+    "reason": "The OTIF percentages are computed correctly and match the gold values row for row, but the agent keyed the output on supplier_id instead of supplier_name; suppliers.supplier_name was absent from the seed (no suppliers columns in the Exact Column Names block) and no tool call surfaced it, so the required identifier column was never available."
+  },
+  {
+    "key": "filip.027__ocg24__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.65,
+    "reason": "The gold restricts the conversion-rate denominator to sessions that had a view_item (WHERE had_view = 1 / SUM(had_view)), while the system divides by COUNT(session_id) over all 2025 sessions, which deflates every device category (mobile 13.71 vs 16.96). Right table and columns, missing filter on the denominator population."
+  },
+  {
+    "key": "luka.002__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break order among equal p90 values",
+    "confidence": 0.85,
+    "reason": "MEDIAN/QUANTILE_CONT is equivalent to the gold's PERCENTILE_CONT and every carrier's p50 and p90 value is identical; only the order of the tied pairs (DPD/Swiss Post at 3.0, FedEx/UPS at 0.0) differs. The gold specifies no tie-break and its own row order for this question differs between iteration files, so the mismatch is a comparison artefact."
+  },
+  {
+    "key": "luka.003__ocg24__agent__iter1",
+    "category": "AGENT_CRASH",
+    "subtype": "no SQL and no tool calls produced",
+    "confidence": 0.97,
+    "reason": "The system emitted no SQL at all and made zero tool calls, and the comparator reports 'Empty or invalid SQL', which is the definition of an upstream runtime/API failure rather than a reasoning error."
+  },
+  {
+    "key": "luka.011__ocg24__agent__iter1",
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literals 'Digitaledge'/'Smarttech' instead of 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing rather than the stored values, so the query returned zero rows; the seed's Value Matches block even showed 'DigitalEdge' as the stored brand spelling. Right column, wrong literal."
+  },
+  {
+    "key": "luka.013__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs; all three values identical",
+    "confidence": 0.9,
+    "reason": "The system returns exactly the gold's three values (219, 0.5479, 11.0) with identical filters, join and median definition, but places the rate before the count, following the question's own phrasing; the comparator's positional column matching is what produced 'Values differ: 1/3 matched'."
+  },
+  {
+    "key": "marko.011__ocg24__agent__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break order among departments with equal headcount change",
+    "confidence": 0.8,
+    "reason": "All six computed columns agree with the gold on every visible row, and the iteration-2 run of the same question shows an INNER JOIN still yielding all 8 departments (so every department has a non-zero 2024 headcount and the system's zero-denominator guard is a no-op); the remaining mismatches can only be the order of departments tied on change, which the gold itself orders differently between its own runs."
+  },
+  {
+    "key": "filip.001__ocg24__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' restriction on the revenue line items",
+    "confidence": 0.5,
+    "reason": "Shift counts, worker counts and items-per-shift match exactly; only revenue is low for all three warehouses, and the system's added goi.item_type = 'product' predicate drops shipping and voucher lines that the gold's 'non-cancelled, non-returned line items' includes. The gold's un-deduplicated shipments-to-orders-to-items join (an order split across shipments is counted twice) plausibly inflates the gold side as well, so the split between the two causes is uncertain."
+  },
+  {
+    "key": "filip.006__ocg24__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN + COALESCE keeps a cohort month the gold's INNER JOIN drops",
+    "confidence": 0.7,
+    "reason": "The gold inner-joins cohort size, margin and CHF spend, so a 2024 month with no CHF-booked spend disappears, whereas the system LEFT JOINs and COALESCEs spend to 0, yielding 12 rows against the gold's 11; the extra row shifts every later row by one position, which is why only the first five rows match despite identical arithmetic."
+  },
+  {
+    "key": "filip.013__ocg24__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "sku-level fan-out between order lines and return lines; returns also not sign-flipped",
+    "confidence": 0.5,
+    "reason": "Joining g_products to the ordered-lines CTE and then to the returns CTE on sku alone produces one row per (order line x return line) pair, so both the ordered and returned unit sums are multiplied per SKU and the >=100 threshold is corrupted. The system additionally summed the raw return quantities, which the seed documents as negative, so every rate comes out negative and the DESC ranking selects the least-returned brands."
+  },
+  {
+    "key": "filip.014__ocg24__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "reviews joined to products on group_id instead of the review's sku",
+    "confidence": 0.7,
+    "reason": "The question states each review is about one specific product and asks for that product's top category, which the gold reads through product_reviews.sku = g_products.sku; the system joined on group_id, pulling in group-level reviews with no sku and duplicating ratings across variants, so every category average shifts (Electronics 3.73 vs 3.77). Both keys were visible in the seed as FKs."
+  },
+  {
+    "key": "luka.002__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break order among equal p90 values",
+    "confidence": 0.9,
+    "reason": "Every carrier's median and P90 value matches the gold exactly; only DPD and Swiss Post, both at p90 = 3.0, are swapped. The question and gold specify no tie-break, and the gold's own row order for these two carriers differs between its iteration-1 and iteration-2 files, so this is a comparison artefact."
+  },
+  {
+    "key": "luka.004__ocg24__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 drops zero-net SKUs from the SKU count",
+    "confidence": 0.75,
+    "reason": "Brand totals and top-SKU shares are identical, but the SKU counts are short by one for InnovateTech (11 vs 12) and ElectroMax (11 vs 12) because the system requires each SKU's net revenue to exceed zero, excluding SKUs whose 2025 sales netted to zero after returns; the question's 'including returns' wording supports the gold's reading that such a SKU still generated sales."
+  },
+  {
+    "key": "luka.013__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs; all three values identical",
+    "confidence": 0.9,
+    "reason": "Same filters, same join to suppliers on country 'DE', same on-time and median-lead-time definitions, and the same three values (219, 0.5479, 11.0); the system merely emits the rate before the count as the question phrases it, and the comparator matches columns positionally."
+  },
+  {
+    "key": "marko.011__ocg24__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break order among departments with equal headcount change",
+    "confidence": 0.85,
+    "reason": "All six columns agree wherever departments line up (operations, customer_service, engineering, sales all identical) and both sides return 8 rows, so the INNER JOIN dropped nothing; the mismatches are departments tied at change = 1 (hr vs finance) ordered differently, and the gold's own tie order differs between its two runs of this question."
+  }
+]

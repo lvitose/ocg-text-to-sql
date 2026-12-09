@@ -1,0 +1,90 @@
+# Runtime configuration reference.
+#
+# This file documents every tunable in one place. Values shown are the
+# CURRENT DEFAULTS hard-coded in the source. Override at run time with
+# environment variables (the right column) — they always win over defaults.
+#
+# This file itself is documentation, NOT loaded by the code. The single
+# source of truth is the env-var lookups inside each module; the names
+# here mirror those exactly so you can grep both sides.
+
+# ---------------------------------------------------------------------------
+# Seed context (rag/seed_v3.py)
+# ---------------------------------------------------------------------------
+seed:
+  version: v3              # CLI: --seed {v1,v2,v3} | env: SEED_VERSION
+  v3:
+    min_score: 0.45        # env: SEED_V3_MIN_SCORE      — schema search cutoff
+    values_per_hit: 2      # env: SEED_V3_VALUES_PER_HIT — popular values per col
+    value_match_min_len: 3 # env: SEED_V3_VALUE_MIN_LEN
+    value_match_alpha_only: true  # env: SEED_V3_VALUE_ALPHA
+    hit_columns_only: false       # env: SEED_V3_HIT_COLUMNS_ONLY
+    overview: true                # env: SEED_V3_OVERVIEW          — DB overview block
+    exact_cols_section: true      # env: SEED_V3_EXACT_COLS_SECTION — bottom section
+    cutoff_mode: fixed            # env: SEED_V3_CUTOFF_MODE       — fixed | gap
+    gap_threshold: 0.15           # env: SEED_V3_GAP_THRESHOLD
+    gap_min_keep: 3               # env: SEED_V3_GAP_MIN_KEEP
+    gap_max_keep: 25              # env: SEED_V3_GAP_MAX_KEEP
+
+# ---------------------------------------------------------------------------
+# Cross-encoder reranker (rag/embeddings.py) — DEFAULT ON
+# ---------------------------------------------------------------------------
+reranker:
+  enabled: true            # CLI: --no-reranker | env: RERANKER_ENABLED
+  norm: sigmoid            # env: RERANKER_NORM    — sigmoid (default) | minmax
+  top_n: 50                # bi-encoder retrieves this many before re-ranking
+  model: cross-encoder/ms-marco-MiniLM-L-6-v2
+
+# ---------------------------------------------------------------------------
+# Question decomposer (rag/decomposer.py)
+# ---------------------------------------------------------------------------
+decomposer:
+  version: v1              # env: DECOMPOSER_VERSION — v1 (legacy) | v2 (column-style)
+  model: gemini-2.5-flash  # MODEL_NAME in rag/decomposer.py
+
+# ---------------------------------------------------------------------------
+# Value index (rag/value_index.py)
+# ---------------------------------------------------------------------------
+value_index:
+  mode: exact              # env: VALUE_INDEX_MODE — exact | fuzzy | lsh | off
+  query_min_token_len: 5   # env: VALUE_QUERY_MIN_TOKEN_LEN
+  fuzzy:
+    threshold: 1           # env: VALUE_FUZZY_THRESHOLD — Levenshtein limit
+    min_len: 7             # env: VALUE_FUZZY_MIN_LEN
+  lsh:
+    shingle_size: 3        # env: LSH_SHINGLE_SIZE
+    num_perm: 128          # env: LSH_NUM_PERM
+    threshold: 0.4         # env: LSH_THRESHOLD       — bucket membership
+    min_jaccard: 0.5       # env: LSH_MIN_JACCARD     — reject spurious matches
+    short_query_len: 6     # env: LSH_SHORT_QUERY_LEN
+    short_min_jaccard: 0.65 # env: LSH_SHORT_MIN_JACCARD
+
+# ---------------------------------------------------------------------------
+# Schema-trap annotations (rag/annotations.py) — DEFAULT OFF
+# ---------------------------------------------------------------------------
+annotations:
+  enabled: false           # CLI: --annotations | env: ANNOTATIONS_MODE = on/off
+
+# ---------------------------------------------------------------------------
+# Embeddings backend (rag/embeddings.py)
+# ---------------------------------------------------------------------------
+embeddings:
+  backend: minilm          # CLI: --embedding {minilm,openai}
+  models:
+    minilm: all-MiniLM-L6-v2
+    openai: text-embedding-3-small
+
+# ---------------------------------------------------------------------------
+# Agent (agent.py)
+# ---------------------------------------------------------------------------
+agent:
+  model: gemini-2.5-flash  # env: AGENT_MODEL | CLI: --model
+  max_retries: 2           # MAX_RETRIES in agent.py
+  tips_version: tips       # env: TIPS_VERSION — tips | tips_test
+
+# ---------------------------------------------------------------------------
+# API keys (NEVER commit values — set via .env or shell export)
+# ---------------------------------------------------------------------------
+api_keys:
+  gemini: env GEMINI_API_KEY    # required for agent + decomposer
+  openai: env OPENAI_API_KEY    # only if --embedding openai

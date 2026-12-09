@@ -1,0 +1,23 @@
+{
+  "name": "xval2_claude_1a14",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "3193475cf3bfe922dfebf9e63f5a2f2d4740b271",
+  "started": "2026-09-29T09:40:43.318584",
+  "iters": 1,
+  "workers": 4,
+  "family": "claude",
+  "model": "claude-sonnet-5-5",
+  "runs": [
+    {
+      "label": "xval2_claude_p1a_agent_ocg14_iter1",
+      "part": "1a",
+      "system": "agent",
+      "tier": 14,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260929_094925_xval2_claude_p1a_agent_ocg14_iter1.json",
+      "finished": "2026-09-29T09:49:31.976036"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "p1a_ocg32_v7_1iter",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+  "started": "2026-09-14T09:16:02.912814",
+  "iters": 1,
+  "workers": 4,
+  "runs": [
+    {
+      "label": "p1a_agentv4_ocg32_iter1",
+      "part": "1a",
+      "system": "agentv4",
+      "tier": 32,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_093029_p1a_agentv4_ocg32_iter1.json",
+      "finished": "2026-09-14T09:30:33.869972"
+    }
+  ]
+}

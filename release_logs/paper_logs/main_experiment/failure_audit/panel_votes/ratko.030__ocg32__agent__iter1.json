@@ -1,0 +1,74 @@
+{
+ "key": "ratko.030__ocg32__agent__iter1",
+ "qid": "ratko.030",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out from multi-touchpoint attributions inflates summed revenue",
+    "confidence": 0.85,
+    "reason": "The LEFT JOIN to campaign_attributions duplicates each attributed customer once per touchpoint, so the subsequent join to g_orders multiplies that customer's window revenue; the attributed cohort's totals are inflated ~1.63x (38008.14 vs 23366.40) while the non-attributed cohort, which has exactly one row per customer, matches gold exactly."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out from multi-touchpoint attributions inflates summed revenue\", \"confidence\": 0.85, \"reason\": \"The LEFT JOIN to campaign_attributions duplicates each attributed customer once per touchpoint, so the subsequent join to g_orders multiplies that customer's window revenue; the attributed cohort's totals are inflated ~1.63x (38008.14 vs 23366.40) while the non-attributed cohort, which has exactly one row per customer, matches gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "attribution fan-out inflates the attributed cohort's revenue",
+    "confidence": 0.85,
+    "reason": "cohort_assignment holds one row per attribution touchpoint, so each attributed customer's window revenue is summed once per touchpoint (38008.14 vs 23366.4) while the non_attributed cohort, which has no duplicates, matches gold exactly."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"attribution fan-out inflates the attributed cohort's revenue\", \"confidence\": 0.85, \"reason\": \"cohort_assignment holds one row per attribution touchpoint, so each attributed customer's window revenue is summed once per touchpoint (38008.14 vs 23366.4) while the non_attributed cohort, which has no duplicates, matches gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: multi-touchpoint attribution rows duplicate each order's revenue",
+    "confidence": 0.85,
+    "reason": "The LEFT JOIN to campaign_attributions was left undeduplicated, so attributed customers carry one cohort row per touchpoint and their 366-day orders are summed once per touchpoint (avg 974.57 vs 599.14); the non_attributed cohort, which has exactly one row per customer, matches gold exactly."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out: multi-touchpoint attribution rows duplicate each order's revenue\", \"confidence\": 0.85, \"reason\": \"The LEFT JOIN to campaign_attributions was left undeduplicated, so attributed customers carry one cohort row per touchpoint and their 366-day orders are summed once per touchpoint (avg 974.57 vs 599.14); the non_attributed cohort, which has exactly one row per customer, matches gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out from attribution touchpoints inflates cohort revenue",
+    "confidence": 0.85,
+    "reason": "cohort_assignment emits one row per attribution touchpoint (no DISTINCT), and the downstream SUM over the 366-day window therefore multiplies each attributed customer's revenue by their touchpoint count: attributed avg 974.57 vs 599.14 and total 38008.14 vs 23366.4, while the non-attributed cohort, which has exactly one row per customer, matches to the cent."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out from attribution touchpoints inflates cohort revenue\", \"confidence\": 0.85, \"reason\": \"cohort_assignment emits one row per attribution touchpoint (no DISTINCT), and the downstream SUM over the 366-day window therefore multiplies each attributed customer's revenue by their touchpoint count: attributed avg 974.57 vs 599.14 and total 38008.14 vs 23366.4, while the non-attributed cohort, which has exactly one row per customer, matches to the cent.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: duplicated attribution rows multiplied the window revenue",
+    "confidence": 0.85,
+    "reason": "campaign_attributions was LEFT JOINed without de-duplicating to one row per order, so each attributed customer appears once per touchpoint in cohort_assignment and their 366-day orders are summed that many times \u2014 the attributed cohort's average and total revenue inflate (974.57/38008.14 vs 599.14/23366.40) while the cohort sizes (39/61) and the whole non_attributed row match gold exactly."
+   },
+   "raw": "{\"key\": \"ratko.030__ocg32__agent__iter1\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out: duplicated attribution rows multiplied the window revenue\", \"confidence\": 0.85, \"reason\": \"campaign_attributions was LEFT JOINed without de-duplicating to one row per order, so each attributed customer appears once per touchpoint in cohort_assignment and their 366-day orders are summed that many times \\u2014 the attributed cohort's average and total revenue inflate (974.57/38008.14 vs 599.14/23366.40) while the cohort sizes (39/61) and the whole non_attributed row match gold exactly.\"}",
+   "usage": null
+  }
+ ]
+}

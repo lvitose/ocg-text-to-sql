@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg32__agent__iter2",
+ "qid": "filip.001",
+ "tier": 32,
+ "system": "agent",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net never surfaced; post_check steered to revenue_gross",
+    "confidence": 0.7,
+    "reason": "revenue_net was absent from the seed and never surfaced (the agent's only g_order_items lookup used only_keys=true), and the forced post_check told it to use revenue_gross instead of its guessed name, so it summed gross revenue; shift, worker and items-picked figures all match gold and only the revenue column is wrong (734254.53 vs 684805.22, the VAT gap)."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter2\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net never surfaced; post_check steered to revenue_gross\", \"confidence\": 0.7, \"reason\": \"revenue_net was absent from the seed and never surfaced (the agent's only g_order_items lookup used only_keys=true), and the forced post_check told it to use revenue_gross instead of its guessed name, so it summed gross revenue; shift, worker and items-picked figures all match gold and only the revenue column is wrong (734254.53 vs 684805.22, the VAT gap).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net never surfaced; post_check steered to revenue_gross",
+    "confidence": 0.72,
+    "reason": "revenue_net is absent from the seed and was never surfaced (get_table_columns on g_order_items was called with only_keys=true); the agent's invented net column was rejected by post_check with a hint to use revenue_gross, so all three warehouse revenues are gross while every shift-side figure matches gold."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter2\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net never surfaced; post_check steered to revenue_gross\", \"confidence\": 0.72, \"reason\": \"revenue_net is absent from the seed and was never surfaced (get_table_columns on g_order_items was called with only_keys=true); the agent's invented net column was rejected by post_check with a hint to use revenue_gross, so all three warehouse revenues are gross while every shift-side figure matches gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net never surfaced; used revenue_gross",
+    "confidence": 0.6,
+    "reason": "revenue_net is listed among the gold columns absent from the seed and the agent's only g_order_items dump used only_keys=true, so it guessed 'net_revenue_gross', and the harness hint redirected it to revenue_gross \u2014 inflating every warehouse's revenue (734254.53 vs 684805.22)."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter2\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net never surfaced; used revenue_gross\", \"confidence\": 0.6, \"reason\": \"revenue_net is listed among the gold columns absent from the seed and the agent's only g_order_items dump used only_keys=true, so it guessed 'net_revenue_gross', and the harness hint redirected it to revenue_gross \\u2014 inflating every warehouse's revenue (734254.53 vs 684805.22).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "revenue_net never surfaced; fell back to revenue_gross",
+    "confidence": 0.62,
+    "reason": "The seed carried column lists only for shipments and warehouse_shifts, g_order_items.revenue_net is listed as absent from the seed, and the agent's only probe was get_table_columns(only_keys=true), so it guessed the non-existent 'net_revenue_gross' and the post_check nudged it to revenue_gross. Shifts, workers and items picked are exactly right; only the revenue column is gross instead of net (734254.53 vs 684805.22)."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter2\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"revenue_net never surfaced; fell back to revenue_gross\", \"confidence\": 0.62, \"reason\": \"The seed carried column lists only for shipments and warehouse_shifts, g_order_items.revenue_net is listed as absent from the seed, and the agent's only probe was get_table_columns(only_keys=true), so it guessed the non-existent 'net_revenue_gross' and the post_check nudged it to revenue_gross. Shifts, workers and items picked are exactly right; only the revenue column is gross instead of net (734254.53 vs 684805.22).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net never surfaced; agent fell back to revenue_gross",
+    "confidence": 0.75,
+    "reason": "The seed contains no g_order_items columns at all and the agent's only listing call used only_keys = true, so revenue_net was never exposed; after its guess 'net_revenue_gross' failed, the post_check hint steered it to revenue_gross, inflating every warehouse's revenue (734254.53 vs 684805.22). Shift count, worker count and average items picked all match gold exactly, isolating the missing column as the sole cause."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__agent__iter2\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net never surfaced; agent fell back to revenue_gross\", \"confidence\": 0.75, \"reason\": \"The seed contains no g_order_items columns at all and the agent's only listing call used only_keys = true, so revenue_net was never exposed; after its guess 'net_revenue_gross' failed, the post_check hint steered it to revenue_gross, inflating every warehouse's revenue (734254.53 vs 684805.22). Shift count, worker count and average items picked all match gold exactly, isolating the missing column as the sole cause.\"}",
+   "usage": null
+  }
+ ]
+}

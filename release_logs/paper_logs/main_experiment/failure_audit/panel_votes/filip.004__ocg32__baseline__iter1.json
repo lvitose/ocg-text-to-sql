@@ -1,0 +1,74 @@
+{
+ "key": "filip.004__ocg32__baseline__iter1",
+ "qid": "filip.004",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled=FALSE on first orders",
+    "confidence": 0.5,
+    "reason": "The system added an unrequested go.is_cancelled=FALSE filter on the nth_order=1 orders, which lowers every acquired-customer count (6->4, 4->2, 7->5) and hence the CAC and the ranking; it additionally converted spend through currency_exchange_rates, which the question never asked for."
+   },
+   "raw": "{\"key\": \"filip.004__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled=FALSE on first orders\", \"confidence\": 0.5, \"reason\": \"The system added an unrequested go.is_cancelled=FALSE filter on the nth_order=1 orders, which lowers every acquired-customer count (6->4, 4->2, 7->5) and hence the CAC and the ranking; it additionally converted spend through currency_exchange_rates, which the question never asked for.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled=FALSE on first orders (plus unrequested FX conversion of spend)",
+    "confidence": 0.55,
+    "reason": "The system added go.is_cancelled = FALSE when counting newly acquired customers, which the gold does not apply, cutting the counts (6/4/7/7 to 4/2/6/5) and reordering the CAC ranking; it also converted spend through currency_exchange_rates although the question asked for plain 2025 spend, a second and smaller divergence."
+   },
+   "raw": "{\"key\": \"filip.004__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled=FALSE on first orders (plus unrequested FX conversion of spend)\", \"confidence\": 0.55, \"reason\": \"The system added go.is_cancelled = FALSE when counting newly acquired customers, which the gold does not apply, cutting the counts (6/4/7/7 to 4/2/6/5) and reordering the CAC ranking; it also converted spend through currency_exchange_rates although the question asked for plain 2025 spend, a second and smaller divergence.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on acquisition orders (plus unrequested FX conversion of spend)",
+    "confidence": 0.55,
+    "reason": "Gold counts every nth_order = 1 order placed in 2025 with a campaign attribution, but the baseline added go.is_cancelled = FALSE, which lowered the acquired-customer count in every row (6->4, 7->6, 4->2, 7->5) and reordered the top 5 by CAC. A secondary deviation, converting spend through currency_exchange_rates when the question asked only for total 2025 spend, also perturbed two spend values."
+   },
+   "raw": "{\"key\": \"filip.004__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE on acquisition orders (plus unrequested FX conversion of spend)\", \"confidence\": 0.55, \"reason\": \"Gold counts every nth_order = 1 order placed in 2025 with a campaign attribution, but the baseline added go.is_cancelled = FALSE, which lowered the acquired-customer count in every row (6->4, 7->6, 4->2, 7->5) and reordered the top 5 by CAC. A secondary deviation, converting spend through currency_exchange_rates when the question asked only for total 2025 spend, also perturbed two spend values.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on acquisition orders (plus FX-converted spend)",
+    "confidence": 0.55,
+    "reason": "The system added go.is_cancelled = FALSE when counting newly acquired customers, which lowers the count in every row (6 to 4, 4 to 2, 7 to 5) even where spend is identical, changing CAC and the ranking; a secondary deviation is converting spend to CHF via exchange rates where gold sums spend_amount as booked."
+   },
+   "raw": "{\"key\": \"filip.004__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE on acquisition orders (plus FX-converted spend)\", \"confidence\": 0.55, \"reason\": \"The system added go.is_cancelled = FALSE when counting newly acquired customers, which lowers the count in every row (6 to 4, 4 to 2, 7 to 5) even where spend is identical, changing CAC and the ranking; a secondary deviation is converting spend to CHF via exchange rates where gold sums spend_amount as booked.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on first orders; secondary unrequested FX conversion of spend",
+    "confidence": 0.6,
+    "reason": "The system added go.is_cancelled = FALSE to the new-customer count, which gold does not apply, cutting the acquired counts in four of five campaigns (6 to 4, 7 to 6, 4 to 2, 7 to 5) and reordering the CAC ranking. A secondary, unrequested currency conversion of campaign_daily_spend also shifts two spend figures."
+   },
+   "raw": "{\"key\": \"filip.004__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE on first orders; secondary unrequested FX conversion of spend\", \"confidence\": 0.6, \"reason\": \"The system added go.is_cancelled = FALSE to the new-customer count, which gold does not apply, cutting the acquired counts in four of five campaigns (6 to 4, 7 to 6, 4 to 2, 7 to 5) and reordering the CAC ranking. A secondary, unrequested currency conversion of campaign_daily_spend also shifts two spend figures.\"}",
+   "usage": null
+  }
+ ]
+}

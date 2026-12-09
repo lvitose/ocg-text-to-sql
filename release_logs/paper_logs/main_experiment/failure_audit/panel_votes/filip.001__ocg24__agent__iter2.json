@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg24__agent__iter2",
+ "qid": "filip.001",
+ "tier": 24,
+ "system": "agent",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' restriction on the revenue line items",
+    "confidence": 0.5,
+    "reason": "Shift counts, worker counts and items-per-shift match exactly; only revenue is low for all three warehouses, and the system's added goi.item_type = 'product' predicate drops shipping and voucher lines that the gold's 'non-cancelled, non-returned line items' includes. The gold's un-deduplicated shipments-to-orders-to-items join (an order split across shipments is counted twice) plausibly inflates the gold side as well, so the split between the two causes is uncertain."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' restriction on the revenue line items\", \"confidence\": 0.5, \"reason\": \"Shift counts, worker counts and items-per-shift match exactly; only revenue is low for all three warehouses, and the system's added goi.item_type = 'product' predicate drops shipping and voucher lines that the gold's 'non-cancelled, non-returned line items' includes. The gold's un-deduplicated shipments-to-orders-to-items join (an order split across shipments is counted twice) plausibly inflates the gold side as well, so the split between the two causes is uncertain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter on the revenue line items",
+    "confidence": 0.55,
+    "reason": "The question asks only for non-cancelled, non-returned line items, but the system additionally restricted to item_type = 'product', dropping shipping and voucher lines and lowering every warehouse's revenue (650844.20 vs 684805.22). A second divergence points the other way: the system pre-aggregates revenue per order and joins DISTINCT (warehouse, order_id), avoiding the fan-out gold incurs for orders split across several delivered shipments, so part of the ~5 % gap may be gold double-counting."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' filter on the revenue line items\", \"confidence\": 0.55, \"reason\": \"The question asks only for non-cancelled, non-returned line items, but the system additionally restricted to item_type = 'product', dropping shipping and voucher lines and lowering every warehouse's revenue (650844.20 vs 684805.22). A second divergence points the other way: the system pre-aggregates revenue per order and joins DISTINCT (warehouse, order_id), avoiding the fan-out gold incurs for orders split across several delivered shipments, so part of the ~5 % gap may be gold double-counting.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' restriction on revenue lines",
+    "confidence": 0.45,
+    "reason": "Shift count, worker count and items-per-shift match gold exactly; only revenue is short (2-5% per warehouse) because the system added item_type = 'product', dropping the shipping/voucher lines that gold's is_return = FALSE / is_cancelled = FALSE scope keeps. Its DISTINCT (warehouse, order_id) also suppresses gold's same-warehouse multi-shipment fan-out, and the two effects cannot be separated from the file, but the extra filter is the only system-authored deviation."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' restriction on revenue lines\", \"confidence\": 0.45, \"reason\": \"Shift count, worker count and items-per-shift match gold exactly; only revenue is short (2-5% per warehouse) because the system added item_type = 'product', dropping the shipping/voucher lines that gold's is_return = FALSE / is_cancelled = FALSE scope keeps. Its DISTINCT (warehouse, order_id) also suppresses gold's same-warehouse multi-shipment fan-out, and the two effects cannot be separated from the file, but the extra filter is the only system-authored deviation.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter (plus dedup of gold's shipment fan-out)",
+    "confidence": 0.4,
+    "reason": "Shift count, worker count and items-per-shift match gold exactly; only revenue is off, and it is lower in all three warehouses, consistent with the unrequested item_type = 'product' filter dropping voucher and shipping line items that gold counts ('non-cancelled, non-returned line items only'). A second contributor pushing the same direction is the DISTINCT (warehouse, order_id) dedup, which removes the revenue fan-out gold gets from orders split across several shipments, so LOGIC_JOIN is a defensible alternative."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' filter (plus dedup of gold's shipment fan-out)\", \"confidence\": 0.4, \"reason\": \"Shift count, worker count and items-per-shift match gold exactly; only revenue is off, and it is lower in all three warehouses, consistent with the unrequested item_type = 'product' filter dropping voucher and shipping line items that gold counts ('non-cancelled, non-returned line items only'). A second contributor pushing the same direction is the DISTINCT (warehouse, order_id) dedup, which removes the revenue fan-out gold gets from orders split across several shipments, so LOGIC_JOIN is a defensible alternative.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter drops voucher/shipping lines",
+    "confidence": 0.55,
+    "reason": "Shift count, worker count and average items picked are exact; only revenue is 2-5 % below gold per warehouse, and the one restriction the system added beyond the question's 'non-cancelled, non-returned line items' is goi.item_type = 'product', which removes the voucher and shipping line items gold sums. A secondary candidate is that the system's DISTINCT (warehouse, order_id) avoids the order-item fan-out gold gets from orders split across several delivered shipments, which would also make gold larger."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__agent__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' filter drops voucher/shipping lines\", \"confidence\": 0.55, \"reason\": \"Shift count, worker count and average items picked are exact; only revenue is 2-5 % below gold per warehouse, and the one restriction the system added beyond the question's 'non-cancelled, non-returned line items' is goi.item_type = 'product', which removes the voucher and shipping line items gold sums. A secondary candidate is that the system's DISTINCT (warehouse, order_id) avoids the order-item fan-out gold gets from orders split across several delivered shipments, which would also make gold larger.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "luka.027__ocg24__baseline__iter1",
+ "qid": "luka.027",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.55,
+    "reason": "The system restricts attributed revenue by the attribution touchpoint year rather than the order year the question specifies ('attributed revenue from non-cancelled orders' in 2025), changing both channels' revenue; it also converts non-CHF spend through currency_exchange_rates although the question asks only for total ad spend, shifting the spend figures slightly."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 window on ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.55, \"reason\": \"The system restricts attributed revenue by the attribution touchpoint year rather than the order year the question specifies ('attributed revenue from non-cancelled orders' in 2025), changing both channels' revenue; it also converts non-CHF spend through currency_exchange_rates although the question asks only for total ad spend, shifting the spend figures slightly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "year filter on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.55,
+    "reason": "The revenue CTE anchors 2025 on the attribution touchpoint date rather than the order date, so a different set of orders is credited (meta_ads 166553.30 vs 161773.17); secondarily the system converts non-CHF spend via currency_exchange_rates, which the gold sums at face value (316013.61 vs 317172.41)."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"year filter on ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.55, \"reason\": \"The revenue CTE anchors 2025 on the attribution touchpoint date rather than the order date, so a different set of orders is credited (meta_ads 166553.30 vs 161773.17); secondarily the system converts non-CHF spend via currency_exchange_rates, which the gold sums at face value (316013.61 vs 317172.41).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 window applied to touchpoint_date instead of order_date",
+    "confidence": 0.55,
+    "reason": "The revenue CTE filters EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 whereas the question and gold scope the year to the non-cancelled orders (o.order_date), changing attributed revenue for both channels (meta 166553.30 vs 161773.17). Secondarily it FX-converts non-CHF spend that gold sums at face value, so spend is off as well."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 window applied to touchpoint_date instead of order_date\", \"confidence\": 0.55, \"reason\": \"The revenue CTE filters EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 whereas the question and gold scope the year to the non-cancelled orders (o.order_date), changing attributed revenue for both channels (meta 166553.30 vs 161773.17). Secondarily it FX-converts non-CHF spend that gold sums at face value, so spend is off as well.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter on ca.touchpoint_date instead of order_date; spend converted across currencies",
+    "confidence": 0.6,
+    "reason": "Attributed revenue is restricted by EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 whereas the question and gold scope it to orders placed in 2025 (o.order_date), which shifts revenue for both channels (meta 166553.30 vs 161773.17); the system additionally converts non-CHF spend via exchange rates instead of summing spend_amount at face value."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filter on ca.touchpoint_date instead of order_date; spend converted across currencies\", \"confidence\": 0.6, \"reason\": \"Attributed revenue is restricted by EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 whereas the question and gold scope it to orders placed in 2025 (o.order_date), which shifts revenue for both channels (meta 166553.30 vs 161773.17); the system additionally converts non-CHF spend via exchange rates instead of summing spend_amount at face value.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "revenue windowed on touchpoint_date instead of order_date; spend FX-converted",
+    "confidence": 0.55,
+    "reason": "Attributed revenue was restricted by EXTRACT(YEAR FROM ca.touchpoint_date) rather than the order year the question specifies, and spend was additionally converted to CHF via currency_exchange_rates instead of summed at face value, so both monetary columns and the ROAS differ from gold."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"revenue windowed on touchpoint_date instead of order_date; spend FX-converted\", \"confidence\": 0.55, \"reason\": \"Attributed revenue was restricted by EXTRACT(YEAR FROM ca.touchpoint_date) rather than the order year the question specifies, and spend was additionally converted to CHF via currency_exchange_rates instead of summed at face value, so both monetary columns and the ROAS differ from gold.\"}",
+   "usage": null
+  }
+ ]
+}

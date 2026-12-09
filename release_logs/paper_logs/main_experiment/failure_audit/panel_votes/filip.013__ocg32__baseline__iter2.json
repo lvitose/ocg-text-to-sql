@@ -1,0 +1,74 @@
+{
+ "key": "filip.013__ocg32__baseline__iter2",
+ "qid": "filip.013",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled = FALSE join/filter on orders",
+    "confidence": 0.8,
+    "reason": "The system joined g_orders solely to add is_cancelled = FALSE, which the question does not ask for; that changes both ordered and returned units per brand, altering every rate (GardenPro 25.32 vs 25.63) and the top-10 membership and order. Its ABS(product_quantity) for returns is equivalent to the gold's negation given returns are stored negative."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled = FALSE join/filter on orders\", \"confidence\": 0.8, \"reason\": \"The system joined g_orders solely to add is_cancelled = FALSE, which the question does not ask for; that changes both ordered and returned units per brand, altering every rate (GardenPro 25.32 vs 25.63) and the top-10 membership and order. Its ABS(product_quantity) for returns is equivalent to the gold's negation given returns are stored negative.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra join to g_orders with is_cancelled=FALSE",
+    "confidence": 0.78,
+    "reason": "The numerator/denominator construction matches gold (ABS() and -quantity are equivalent for negative return lines), but the system excluded items belonging to cancelled orders, which changes every brand's return rate and the top-10 membership and ordering."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra join to g_orders with is_cancelled=FALSE\", \"confidence\": 0.78, \"reason\": \"The numerator/denominator construction matches gold (ABS() and -quantity are equivalent for negative return lines), but the system excluded items belonging to cancelled orders, which changes every brand's return rate and the top-10 membership and ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE join predicate",
+    "confidence": 0.75,
+    "reason": "The rate formula is equivalent (ABS of a negative return quantity equals gold's negation), but the system joined g_orders to exclude cancelled orders from both numerator and denominator, moving every brand's rate and reshuffling the top 10."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled=FALSE join predicate\", \"confidence\": 0.75, \"reason\": \"The rate formula is equivalent (ABS of a negative return quantity equals gold's negation), but the system joined g_orders to exclude cancelled orders from both numerator and denominator, moving every brand's rate and reshuffling the top 10.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE join/filter on order items",
+    "confidence": 0.75,
+    "reason": "The system joined g_orders solely to add is_cancelled=FALSE, a restriction the question and gold do not impose, which shifts every brand's ordered/returned unit counts and changes both the rates and the top-10 membership; its ABS(product_quantity) for returns is equivalent to gold's negation."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled=FALSE join/filter on order items\", \"confidence\": 0.75, \"reason\": \"The system joined g_orders solely to add is_cancelled=FALSE, a restriction the question and gold do not impose, which shifts every brand's ordered/returned unit counts and changes both the rates and the top-10 membership; its ABS(product_quantity) for returns is equivalent to gold's negation.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE join/filter on order items",
+    "confidence": 0.8,
+    "reason": "The system joined g_orders solely to add is_cancelled = FALSE, which the question never asks for; that changes both ordered and returned unit counts per brand, altering the rates and the top-10 ranking (GadgetHub/BookWorld out, HealthPlus/FitGear in)."
+   },
+   "raw": "{\"key\": \"filip.013__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra o.is_cancelled=FALSE join/filter on order items\", \"confidence\": 0.8, \"reason\": \"The system joined g_orders solely to add is_cancelled = FALSE, which the question never asks for; that changes both ordered and returned unit counts per brand, altering the rates and the top-10 ranking (GadgetHub/BookWorld out, HealthPlus/FitGear in).\"}",
+   "usage": null
+  }
+ ]
+}

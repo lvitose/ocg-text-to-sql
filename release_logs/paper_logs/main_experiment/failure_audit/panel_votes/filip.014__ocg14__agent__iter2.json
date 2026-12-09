@@ -1,0 +1,74 @@
+{
+ "key": "filip.014__ocg14__agent__iter2",
+ "qid": "filip.014",
+ "tier": 14,
+ "system": "agent",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku, with variant fan-out",
+    "confidence": 0.88,
+    "reason": "The gold joins r.sku = p.sku as the question's 'that specific product' demands; the system inner-joined product_reviews.group_id to raw g_products, so each review fans out across every variant in the group and is weighted by variant count, changing all seven category averages."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku, with variant fan-out\", \"confidence\": 0.88, \"reason\": \"The gold joins r.sku = p.sku as the question's 'that specific product' demands; the system inner-joined product_reviews.group_id to raw g_products, so each review fans out across every variant in the group and is weighted by variant count, changing all seven category averages.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.7,
+    "reason": "The gold maps each review to its specific product via sku; the system joined product_reviews to g_products on group_id, which admits reviews the sku join drops and changes the rating population per category, so every average and the resulting order differ."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku\", \"confidence\": 0.7, \"reason\": \"The gold maps each review to its specific product via sku; the system joined product_reviews to g_products on group_id, which admits reviews the sku join drops and changes the rating population per category, so every average and the resulting order differ.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The system joined pr.group_id = gp.group_id, fanning each review out over every SKU in the product group, so each review is counted once per variant and the per-category averages drift from the gold's sku-level join. The sku FK was in the seed with an explicit FK annotation. The seed describes product_reviews as being at the product group level and marks sku nullable, but the question's explicit 'one specific product' overrides that reading, so this is a join-key error rather than annotation noise."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"The system joined pr.group_id = gp.group_id, fanning each review out over every SKU in the product group, so each review is counted once per variant and the per-category averages drift from the gold's sku-level join. The sku FK was in the seed with an explicit FK annotation. The seed describes product_reviews as being at the product group level and marks sku nullable, but the question's explicit 'one specific product' overrides that reading, so this is a join-key error rather than annotation noise.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku, fan-out over variants",
+    "confidence": 0.8,
+    "reason": "The question pins the category to the one specific reviewed product (product_reviews.sku, present in the seed), but the system joined product_reviews directly to g_products on group_id, duplicating each review once per sku variant in the group and pulling in NULL-sku reviews. Every category average shifts and the ordering changes accordingly."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews on group_id instead of sku, fan-out over variants\", \"confidence\": 0.8, \"reason\": \"The question pins the category to the one specific reviewed product (product_reviews.sku, present in the seed), but the system joined product_reviews directly to g_products on group_id, duplicating each review once per sku variant in the group and pulling in NULL-sku reviews. Every category average shifts and the ordering changes accordingly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews to g_products on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "Gold joins the review to its specific SKU (r.sku = p.sku); the system joined on group_id, so each review is duplicated across every variant row of its group and mis-weighted across categories. The category averages shift (Electronics 3.72 vs 3.77) and the ordering collapses to 1/7 positional matches."
+   },
+   "raw": "{\"key\": \"filip.014__ocg14__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"joined product_reviews to g_products on group_id instead of sku\", \"confidence\": 0.85, \"reason\": \"Gold joins the review to its specific SKU (r.sku = p.sku); the system joined on group_id, so each review is duplicated across every variant row of its group and mis-weighted across categories. The category averages shift (Electronics 3.72 vs 3.77) and the ordering collapses to 1/7 positional matches.\"}",
+   "usage": null
+  }
+ ]
+}

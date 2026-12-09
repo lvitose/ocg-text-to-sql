@@ -1,0 +1,107 @@
+[
+  {
+    "key": "marko.012__ocg32__baseline__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 filter on touchpoint_date instead of order_date",
+    "confidence": 0.6,
+    "reason": "Spend column matches gold exactly; only the attributed margin differs because the system scoped 2025 by ca.touchpoint_date while the question (and gold) scope it by the order's order_date. The right date column was visible in the full-schema dump, so the system picked the wrong one."
+  },
+  {
+    "key": "marko.015__ocg32__baseline__iter1",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "NTILE tie-break at quartile boundary is unspecified",
+    "confidence": 0.6,
+    "reason": "Both queries compute the same thing with the same NTILE(4) ORDER BY lifetime_points_earned, but the Q1/Q2 boundary sits on a tie (Q1 max = Q2 min = 0), so members with equal points fall on either side arbitrarily; gold itself has no deterministic answer and only the Q1/Q2 averages differ (0.99/2.10 vs 1.03/2.06)."
+  },
+  {
+    "key": "marko.019__ocg32__baseline__iter1",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "'GDPR requests' read as legal_basis filter vs whole DSR table",
+    "confidence": 0.55,
+    "reason": "The 56 vs 54 delta shows the table holds two requests whose legal_basis is not GDPR-based, so the system's literal reading of 'GDPR data subject requests' (SUBSTR(legal_basis,1,4)='gdpr') is defensible while gold counts every data-subject request regardless of legal basis."
+  },
+  {
+    "key": "marko.021__ocg32__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "bucket labels suffixed with ' years'",
+    "confidence": 0.9,
+    "reason": "All numeric values, row count and row order are identical to gold; the only difference is the age-group label text ('30-50 years' vs '30-50'), a cosmetic labelling artefact of the string comparison."
+  },
+  {
+    "key": "ratko.018__ocg32__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency='CHF' restriction; converted other currencies instead",
+    "confidence": 0.55,
+    "reason": "Gold restricts the 2025 spend to records already booked in CHF, while the system summed all records converting non-CHF ones via currency_exchange_rates; this lifted CMP-2025-006 to 5701 CHF over the >=5000 threshold and pushed gold's fifth row out of the top 5 (the other four spends match exactly). The question's 'total CHF spend ... summed across all daily-billed records' does not explicitly forbid conversion, so the wording is somewhat ambiguous."
+  },
+  {
+    "key": "filip.001__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' restriction on line items",
+    "confidence": 0.55,
+    "reason": "Shift metrics match gold exactly and only revenue is ~5% lower in every warehouse; the system added goi.item_type='product' although the question asks for all non-cancelled, non-returned line items. A secondary contributor is its DISTINCT order/warehouse step, which removes the per-shipment fan-out gold keeps."
+  },
+  {
+    "key": "filip.003__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "order-level has_return=FALSE instead of item-level is_return=FALSE",
+    "confidence": 0.55,
+    "reason": "The system dropped whole orders that contained any return (go.has_return=FALSE) and took order-grain go.total_amount_net rather than summing non-returned g_order_items.revenue_net, which lowers every member's 2025 revenue and drops LM-000221 out of the top 10. The question's phrase 'non-returned orders' makes the order-level reading arguable, but gold's line-item reading is the plainer one for a revenue sum."
+  },
+  {
+    "key": "filip.004__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled=FALSE on acquisitions; unrequested currency conversion of spend",
+    "confidence": 0.6,
+    "reason": "The acquired-customer counts fall across the board (6->4, 7->6, 4->2, 7->5) because the system added o.is_cancelled=FALSE, which gold does not apply, and that reshuffles the CAC ranking; spend also drifts (1055.59 -> 1026.49) because the system converted spend via currency_exchange_rates although the question names no currency treatment."
+  },
+  {
+    "key": "filip.005__ocg32__baseline__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "FULL OUTER JOIN instead of INNER JOIN between spend and new customers",
+    "confidence": 0.85,
+    "reason": "All six gold rows match positionally; the system returned two extra channels that had CHF spend but no last-touch-attributed new customers, which gold's INNER JOIN between the spend and new-customer CTEs excludes."
+  },
+  {
+    "key": "filip.006__ocg32__baseline__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN keeps a cohort month gold's INNER JOIN drops",
+    "confidence": 0.6,
+    "reason": "The first five rows match exactly and the system simply returns one extra cohort month (12 vs 11), which shifts every later row out of position; gold INNER JOINs cohort size to CHF spend and margin, so a 2024 month without matching CHF spend disappears, whereas the system's LEFT JOINs retain it."
+  },
+  {
+    "key": "filip.009__ocg32__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order: total revenue before AOV",
+    "confidence": 0.85,
+    "reason": "Every segment, count and monetary value is identical and the rows are in the same AOV-descending order; the system only emitted total_revenue before average_order_value, so the positional tuple comparison fails on column order alone."
+  },
+  {
+    "key": "filip.011__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra tier_upgrade_date <= 2025-12-31 condition on top-tier members",
+    "confidence": 0.6,
+    "reason": "Cohort size, member count and member rate match exactly; only the top-tier count differs (75 vs 53) because the system additionally required tier_upgrade_date IS NULL OR <= 2025-12-31, while gold just checks tier IN ('gold','platinum') with enrollment before the cutoff. The phrase 'had reached' gives the extra temporal check some support, but the date qualifier in the question attaches to enrollment."
+  },
+  {
+    "key": "filip.013__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE join/filter on order items",
+    "confidence": 0.75,
+    "reason": "The system joined g_orders solely to add is_cancelled=FALSE, a restriction the question and gold do not impose, which shifts every brand's ordered/returned unit counts and changes both the rates and the top-10 membership; its ABS(product_quantity) for returns is equivalent to gold's negation."
+  },
+  {
+    "key": "luka.002__ocg32__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tied P90 rows in different order",
+    "confidence": 0.8,
+    "reason": "Both queries compute identical medians and P90s for all five carriers; only Swiss Post and DPD, which tie at p90 = 3.0, are swapped, and the question specifies no tie-break, so the mismatch is an artefact of the ordered comparison."
+  },
+  {
+    "key": "luka.013__ocg32__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order: rate before count",
+    "confidence": 0.9,
+    "reason": "All three values (0.5479, 219, 11.0) are identical to gold; the system returned the on-time rate before the order count, matching the order in which the question mentions them, so only positional column alignment fails."
+  }
+]

@@ -1,0 +1,74 @@
+{
+ "key": "ratko.021__ocg32__agent__iter3",
+ "qid": "ratko.021",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter applied inside the first-order ranking window",
+    "confidence": 0.7,
+    "reason": "The system ranked orders with ROW_NUMBER over 2025 orders only, so it took each customer's first 2025 order instead of their first-ever order; g_orders.nth_order was in the seed (0.844) and unused, inflating the cohort from 162 to 419."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filter applied inside the first-order ranking window\", \"confidence\": 0.7, \"reason\": \"The system ranked orders with ROW_NUMBER over 2025 orders only, so it took each customer's first 2025 order instead of their first-ever order; g_orders.nth_order was in the seed (0.844) and unused, inflating the cohort from 162 to 419.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order scoped to 2025 instead of lifetime",
+    "confidence": 0.78,
+    "reason": "The agent ranked orders with ROW_NUMBER inside the 2025/non-cancelled subset, so any customer whose lifetime first order predates 2025 was counted as newly acquired (419 vs 162). g_orders.nth_order was in the seed at 0.844, so this is a filter/scoping error, not a schema-linking miss."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order scoped to 2025 instead of lifetime\", \"confidence\": 0.78, \"reason\": \"The agent ranked orders with ROW_NUMBER inside the 2025/non-cancelled subset, so any customer whose lifetime first order predates 2025 was counted as newly acquired (419 vs 162). g_orders.nth_order was in the seed at 0.844, so this is a filter/scoping error, not a schema-linking miss.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first-ever order rank computed after the 2025/non-cancelled filter",
+    "confidence": 0.7,
+    "reason": "Gold identifies the customer's first-ever order with g_orders.nth_order = 1 (nth_order was in the seed at 0.844), while the agent ranked orders with ROW_NUMBER inside a CTE already filtered to 2025 and non-cancelled, so any customer whose earliest 2025 purchase was not their first-ever order entered the cohort (419 vs 162 customers). The wrong population, not a missing column, is the first error in the chain."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first-ever order rank computed after the 2025/non-cancelled filter\", \"confidence\": 0.7, \"reason\": \"Gold identifies the customer's first-ever order with g_orders.nth_order = 1 (nth_order was in the seed at 0.844), while the agent ranked orders with ROW_NUMBER inside a CTE already filtered to 2025 and non-cancelled, so any customer whose earliest 2025 purchase was not their first-ever order entered the cohort (419 vs 162 customers). The wrong population, not a missing column, is the first error in the chain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "year filter applied before first-order determination",
+    "confidence": 0.75,
+    "reason": "The agent ranked orders with ROW_NUMBER inside a set already filtered to 2025, so it took each customer's earliest 2025 order instead of customers whose lifetime first order (g_orders.nth_order = 1, which was in the seed) fell in 2025. That inflates the cohort from 162 to 419 and shifts all four metrics."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"year filter applied before first-order determination\", \"confidence\": 0.75, \"reason\": \"The agent ranked orders with ROW_NUMBER inside a set already filtered to 2025, so it took each customer's earliest 2025 order instead of customers whose lifetime first order (g_orders.nth_order = 1, which was in the seed) fell in 2025. That inflates the cohort from 162 to 419 and shifts all four metrics.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order within 2025 instead of first-ever order (nth_order = 1)",
+    "confidence": 0.75,
+    "reason": "The agent ranked orders with ROW_NUMBER over a set already filtered to 2025, so it captured each customer's earliest 2025 order rather than customers whose very first ever order fell in 2025; the gold's nth_order = 1 filter (present in the seed) was never applied, inflating the cohort from 162 to 419."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order within 2025 instead of first-ever order (nth_order = 1)\", \"confidence\": 0.75, \"reason\": \"The agent ranked orders with ROW_NUMBER over a set already filtered to 2025, so it captured each customer's earliest 2025 order rather than customers whose very first ever order fell in 2025; the gold's nth_order = 1 filter (present in the seed) was never applied, inflating the cohort from 162 to 419.\"}",
+   "usage": null
+  }
+ ]
+}

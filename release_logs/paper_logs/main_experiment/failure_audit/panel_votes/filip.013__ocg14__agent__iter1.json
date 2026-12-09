@@ -1,0 +1,74 @@
+{
+ "key": "filip.013__ocg14__agent__iter1",
+ "qid": "filip.013",
+ "tier": 14,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error: return quantities stored negative, never negated",
+    "confidence": 0.85,
+    "reason": "g_order_items.product_quantity is negative on return lines, so the gold negates it (SUM(CASE WHEN is_return THEN -product_quantity)); the system summed it as-is, producing negative return rates and an inverted ranking (0/10 match). Right tables, right columns, right filters - only the numerator's sign convention is wrong."
+   },
+   "raw": "{\"key\": \"filip.013__ocg14__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"sign error: return quantities stored negative, never negated\", \"confidence\": 0.85, \"reason\": \"g_order_items.product_quantity is negative on return lines, so the gold negates it (SUM(CASE WHEN is_return THEN -product_quantity)); the system summed it as-is, producing negative return rates and an inverted ranking (0/10 match). Right tables, right columns, right filters - only the numerator's sign convention is wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "return quantity sign not negated",
+    "confidence": 0.88,
+    "reason": "Return line items carry negative product_quantity, so the gold negates them; the system summed them as-is, producing negative return rates and a completely inverted top-10. The column was in the seed, but its sign convention was never surfaced, so this is a formula/sign error rather than a retrieval miss."
+   },
+   "raw": "{\"key\": \"filip.013__ocg14__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"return quantity sign not negated\", \"confidence\": 0.88, \"reason\": \"Return line items carry negative product_quantity, so the gold negates them; the system summed them as-is, producing negative return rates and a completely inverted top-10. The column was in the seed, but its sign convention was never surfaced, so this is a formula/sign error rather than a retrieval miss.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "missing sign flip on negative return quantities",
+    "confidence": 0.88,
+    "reason": "Return lines store product_quantity as negative (gold negates them with -product_quantity), but the system summed them as-is, so every return rate came out negative and the ranking is inverted. Right tables, right columns, wrong ratio formula."
+   },
+   "raw": "{\"key\": \"filip.013__ocg14__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"missing sign flip on negative return quantities\", \"confidence\": 0.88, \"reason\": \"Return lines store product_quantity as negative (gold negates them with -product_quantity), but the system summed them as-is, so every return rate came out negative and the ranking is inverted. Right tables, right columns, wrong ratio formula.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign of return quantities not negated",
+    "confidence": 0.85,
+    "reason": "Return lines store product_quantity as a negative number, so SUM(product_quantity) over is_return=TRUE lines yields a negative total that the system fed straight into the ratio, producing negative return rates and an inverted ranking. The gold negates it (-product_quantity); the formula, not the columns or filters, is what broke."
+   },
+   "raw": "{\"key\": \"filip.013__ocg14__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"sign of return quantities not negated\", \"confidence\": 0.85, \"reason\": \"Return lines store product_quantity as a negative number, so SUM(product_quantity) over is_return=TRUE lines yields a negative total that the system fed straight into the ratio, producing negative return rates and an inverted ranking. The gold negates it (-product_quantity); the formula, not the columns or filters, is what broke.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_01/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "sign error: negative return quantities not negated",
+    "confidence": 0.85,
+    "reason": "Return lines store product_quantity as a negative number, so SUM(product_quantity) over is_return = TRUE yields a negative numerator and every return rate comes out negative, inverting the top-10 ranking versus gold's SUM(-product_quantity). This seed listed product_quantity only in the bare column list without the 'negative for returns' description, so the sign convention was never made explicit."
+   },
+   "raw": "{\"key\": \"filip.013__ocg14__agent__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"sign error: negative return quantities not negated\", \"confidence\": 0.85, \"reason\": \"Return lines store product_quantity as a negative number, so SUM(product_quantity) over is_return = TRUE yields a negative numerator and every return rate comes out negative, inverting the top-10 ranking versus gold's SUM(-product_quantity). This seed listed product_quantity only in the bare column list without the 'negative for returns' description, so the sign convention was never made explicit.\"}",
+   "usage": null
+  }
+ ]
+}

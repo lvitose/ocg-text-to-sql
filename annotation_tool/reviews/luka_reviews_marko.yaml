@@ -1,0 +1,399 @@
+- question_id: marko.001
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.002
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.003
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.004
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.005
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.006
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.007
+  reviewer: luka
+  author: marko
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    "Average stock level across all their products" can be read two different ways: (a) take the per-SKU stock from each snapshot, average it within a supplier, or (b) sum stock across the supplier's SKUs in each snapshot, then average those totals across snapshots. The two readings produce very different numbers (one is roughly 20× the other).
+  alternative_sql: null
+  comment: |
+    Spell out the aggregation level — for example, "the average of each supplier's total stock summed across their SKUs on each daily snapshot in 2025".
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.008
+  reviewer: luka
+  author: marko
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    Picks the best/worst supplier per brand by average shipping time. When two suppliers tie on the average there is no rule for which one to pick, and the brand-level row order also has no tie-break — both can flip between equally valid answers.
+  alternative_sql: null
+  comment: |
+    Add explicit tie-breaks: when two suppliers tie on average shipping days, pick the alphabetically earlier supplier name; when two brands tie on the resulting headline metric, order by brand name ascending.
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.009
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.010
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.011
+  reviewer: luka
+  author: marko
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    "Largest absolute change" is ambiguous: it can mean "largest signed change" (negatives sort to the bottom) or "largest by magnitude" (the absolute value). The projected-2026 figure compounds tiny differences, so two readers who interpret the sorting differently arrive at very different top rows.
+  alternative_sql: null
+  comment: |
+    Pin the sort: "order by the magnitude of the year-over-year change descending — i.e. by the absolute value of the change, so a −300 swing ranks above a +200 swing — breaking ties by department name alphabetically ascending".
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.012
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.013
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.014
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.015
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: false
+  result_reasonable: false
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: null
+  alternative_sql: |
+    The expected SQL should compute the average from the per-member count of distinct non-cancelled orders out of g_orders, not from the pre-aggregated g_customer_analytics.lifetime_orders_regular field. The two columns measure different things — "regular" excludes some subscription/repeat-order patterns — so the reference answer drifts on the lower quartiles.
+  comment: |
+    The question is clear. The expected SQL is the issue: it should join g_orders with the loyalty-tier-quartile cohort, count DISTINCT order_id per member where is_cancelled = FALSE, and average those per-member counts within each quartile (members with no orders count as zero). Update the reference SQL to match.
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.016
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.017
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.018
+  reviewer: luka
+  author: marko
+  unambiguous: false
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Revise
+  ambiguity_note: |
+    "Fully returned orders" can mean two different things: orders flagged with return_type = 'full' on the order table, or orders where quantity_initially_ordered equals quantity_returned across line items. The two definitions diverge for orders that started as partial returns and were later completed — they give noticeably different counts.
+  alternative_sql: null
+  comment: |
+    Pick one definition and put it in the question text in plain English — e.g. "orders whose return_type is 'full'" (i.e. the order-level flag), or "orders where every initially ordered unit was eventually returned". Then make sure the expected SQL uses that same definition.
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.019
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.020
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.021
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.022
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.023
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.024
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.025
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.026
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.027
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.028
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.029
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'
+
+- question_id: marko.030
+  reviewer: luka
+  author: marko
+  unambiguous: true
+  sql_runs: true
+  result_reasonable: true
+  difficulty_fair: true
+  recommendation: Accept
+  ambiguity_note: null
+  alternative_sql: null
+  comment: null
+  reviewed_at: '2026-05-19T13:00:00'

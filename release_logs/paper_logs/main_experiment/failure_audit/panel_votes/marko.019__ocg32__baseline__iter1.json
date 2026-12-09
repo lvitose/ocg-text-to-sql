@@ -1,0 +1,74 @@
+{
+ "key": "marko.019__ocg32__baseline__iter1",
+ "qid": "marko.019",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "GDPR-only vs all data subject requests",
+    "confidence": 0.55,
+    "reason": "The 54-vs-56 gap proves that some 2025 rows in data_subject_requests carry a non-'gdpr' legal_basis, so the column distinguishes legal regimes and restricting to GDPR is a defensible reading of 'GDPR data subject requests'; the gold simply counts every request in the table. Plain LOGIC_FILTER would be the alternative if those two rows turn out to be NULL/malformed rather than another regime."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"GDPR-only vs all data subject requests\", \"confidence\": 0.55, \"reason\": \"The 54-vs-56 gap proves that some 2025 rows in data_subject_requests carry a non-'gdpr' legal_basis, so the column distinguishes legal regimes and restricting to GDPR is a defensible reading of 'GDPR data subject requests'; the gold simply counts every request in the table. Plain LOGIC_FILTER would be the alternative if those two rows turn out to be NULL/malformed rather than another regime.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra SUBSTR(legal_basis,1,4)='gdpr' predicate",
+    "confidence": 0.6,
+    "reason": "Right table and right date filter, but the system added an unrequested legal_basis prefix filter that drops 2 of the 56 data subject requests (54 vs 56); arguably a defensible literal reading of 'GDPR requests', hence not full confidence."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra SUBSTR(legal_basis,1,4)='gdpr' predicate\", \"confidence\": 0.6, \"reason\": \"Right table and right date filter, but the system added an unrequested legal_basis prefix filter that drops 2 of the 56 data subject requests (54 vs 56); arguably a defensible literal reading of 'GDPR requests', hence not full confidence.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis prefix predicate",
+    "confidence": 0.8,
+    "reason": "Table, column and year filter are right, but the system added SUBSTR(legal_basis,1,4)='gdpr', dropping 2 of the 56 requests the question asks for."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis prefix predicate\", \"confidence\": 0.8, \"reason\": \"Table, column and year filter are right, but the system added SUBSTR(legal_basis,1,4)='gdpr', dropping 2 of the 56 requests the question asks for.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "'GDPR requests' read as legal_basis filter vs whole DSR table",
+    "confidence": 0.55,
+    "reason": "The 56 vs 54 delta shows the table holds two requests whose legal_basis is not GDPR-based, so the system's literal reading of 'GDPR data subject requests' (SUBSTR(legal_basis,1,4)='gdpr') is defensible while gold counts every data-subject request regardless of legal basis."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"'GDPR requests' read as legal_basis filter vs whole DSR table\", \"confidence\": 0.55, \"reason\": \"The 56 vs 54 delta shows the table holds two requests whose legal_basis is not GDPR-based, so the system's literal reading of 'GDPR data subject requests' (SUBSTR(legal_basis,1,4)='gdpr') is defensible while gold counts every data-subject request regardless of legal basis.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "spurious extra SUBSTR(legal_basis,1,4)='gdpr' predicate",
+    "confidence": 0.85,
+    "reason": "The system used the right table and the right 2025 predicate on submitted_at but added an unrequested legal_basis filter, dropping 2 of the 56 data subject requests."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"spurious extra SUBSTR(legal_basis,1,4)='gdpr' predicate\", \"confidence\": 0.85, \"reason\": \"The system used the right table and the right 2025 predicate on submitted_at but added an unrequested legal_basis filter, dropping 2 of the 56 data subject requests.\"}",
+   "usage": null
+  }
+ ]
+}

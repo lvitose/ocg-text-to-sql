@@ -1,0 +1,74 @@
+{
+ "key": "marko.019__ocg32__baseline__iter3",
+ "qid": "marko.019",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_14/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "restricted to legal_basis LIKE 'gdpr_art_%' where gold counts every data subject request",
+    "confidence": 0.5,
+    "reason": "The question asks for GDPR data subject requests and the table carries a legal_basis column with gdpr_art_* values, so excluding the 2 rows on a non-GDPR basis (plausible in this Swiss dataset, e.g. FADP) is a defensible reading that gold's unfiltered COUNT(*) ignores. If those 2 rows instead have a NULL legal_basis, the LIKE wrongly drops genuine GDPR requests and this becomes LOGIC_FILTER."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter3\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"restricted to legal_basis LIKE 'gdpr_art_%' where gold counts every data subject request\", \"confidence\": 0.5, \"reason\": \"The question asks for GDPR data subject requests and the table carries a legal_basis column with gdpr_art_* values, so excluding the 2 rows on a non-GDPR basis (plausible in this Swiss dataset, e.g. FADP) is a defensible reading that gold's unfiltered COUNT(*) ignores. If those 2 rows instead have a NULL legal_basis, the LIKE wrongly drops genuine GDPR requests and this becomes LOGIC_FILTER.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.65,
+    "reason": "Gold treats the whole data_subject_requests table as the GDPR request log, so the added legal_basis predicate drops 2 of the 56 requests submitted in 2025 (54 instead of 56); the COUNT and the year filter are otherwise correct."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' restriction\", \"confidence\": 0.65, \"reason\": \"Gold treats the whole data_subject_requests table as the GDPR request log, so the added legal_basis predicate drops 2 of the 56 requests submitted in 2025 (54 instead of 56); the COUNT and the year filter are otherwise correct.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.52,
+    "reason": "The system added a legal_basis LIKE 'gdpr_art_%' predicate that the gold does not have, excluding 2 of the 56 requests submitted in 2025. This is the closest case to ANNOTATION_NOISE in the batch, since the question does say 'GDPR' and the table evidently holds some non-GDPR legal bases, but the data_subject_requests register is the standard reading of the question and the gold's unfiltered count is the more defensible one."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' restriction\", \"confidence\": 0.52, \"reason\": \"The system added a legal_basis LIKE 'gdpr_art_%' predicate that the gold does not have, excluding 2 of the 56 requests submitted in 2025. This is the closest case to ANNOTATION_NOISE in the batch, since the question does say 'GDPR' and the table evidently holds some non-GDPR legal bases, but the data_subject_requests register is the standard reading of the question and the gold's unfiltered count is the more defensible one.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.55,
+    "reason": "The system added a legal_basis LIKE 'gdpr_art_%' predicate on top of the correct 2025 submitted_at filter, dropping 2 of 56 rows of the data_subject_requests table that the gold counts in full. Reading 'GDPR' as a qualifier on legal_basis rather than as a description of the table is a borderline-defensible alternative, hence the low confidence."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' restriction\", \"confidence\": 0.55, \"reason\": \"The system added a legal_basis LIKE 'gdpr_art_%' predicate on top of the correct 2025 submitted_at filter, dropping 2 of 56 rows of the data_subject_requests table that the gold counts in full. Reading 'GDPR' as a qualifier on legal_basis rather than as a description of the table is a borderline-defensible alternative, hence the low confidence.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_14/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "is 'GDPR' a qualifier or just the name of the request register?",
+    "confidence": 0.5,
+    "reason": "The question says 'GDPR data subject requests' and the table carries a legal_basis column that discriminates gdpr_art_% values from other bases, so restricting to them (54 of 56) is a defensible reading, while the gold ignores the stated qualifier and counts the whole table. Reasonable annotators could go either way; if the two excluded rows merely have a missing basis the system would instead be over-filtering."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter3\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"is 'GDPR' a qualifier or just the name of the request register?\", \"confidence\": 0.5, \"reason\": \"The question says 'GDPR data subject requests' and the table carries a legal_basis column that discriminates gdpr_art_% values from other bases, so restricting to them (54 of 56) is a defensible reading, while the gold ignores the stated qualifier and counts the whole table. Reasonable annotators could go either way; if the two excluded rows merely have a missing basis the system would instead be over-filtering.\"}",
+   "usage": null
+  }
+ ]
+}

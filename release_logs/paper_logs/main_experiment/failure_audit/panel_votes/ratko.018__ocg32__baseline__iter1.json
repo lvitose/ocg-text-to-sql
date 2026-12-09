@@ -1,0 +1,74 @@
+{
+ "key": "ratko.018__ocg32__baseline__iter1",
+ "qid": "ratko.018",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency = 'CHF' restriction; FX-converted instead",
+    "confidence": 0.65,
+    "reason": "The gold sums only records already booked in CHF, while the system summed every currency converted at the daily rate, so CMP-2025-006 crossed the 5,000 threshold (5701.00) and displaced the gold's fifth row; all four shared campaigns have identical spend, confirming the threshold set is the only thing that changed. Sibling questions in this benchmark say 'do not convert currencies', which makes the CHF-only reading the intended one."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing spend_currency = 'CHF' restriction; FX-converted instead\", \"confidence\": 0.65, \"reason\": \"The gold sums only records already booked in CHF, while the system summed every currency converted at the daily rate, so CMP-2025-006 crossed the 5,000 threshold (5701.00) and displaced the gold's fifth row; all four shared campaigns have identical spend, confirming the threshold set is the only thing that changed. Sibling questions in this benchmark say 'do not convert currencies', which makes the CHF-only reading the intended one.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency='CHF' filter (FX-converted all spend instead)",
+    "confidence": 0.55,
+    "reason": "Gold sums only records already booked in CHF, whereas the system joined currency_exchange_rates and converted every currency, which lifted CMP-2025-006 above the 5000 threshold and pushed the true top-5 down one position; all other rows are identical, so the currency predicate is the sole cause (the wording 'total CHF spend' is somewhat ambiguous)."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing spend_currency='CHF' filter (FX-converted all spend instead)\", \"confidence\": 0.55, \"reason\": \"Gold sums only records already booked in CHF, whereas the system joined currency_exchange_rates and converted every currency, which lifted CMP-2025-006 above the 5000 threshold and pushed the true top-5 down one position; all other rows are identical, so the currency predicate is the sole cause (the wording 'total CHF spend' is somewhat ambiguous).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_12/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "'total CHF spend' read as FX-converted rather than CHF-booked records only",
+    "confidence": 0.55,
+    "reason": "Every campaign gold returns is reproduced with identical spend, revenue and ROAS; the answer differs only by one extra campaign that clears the 5,000 threshold once non-CHF records are converted to CHF. The question says 'summed across all daily-billed records' and omits the 'do not convert currencies' instruction used in sibling questions, so gold's spend_currency='CHF' restriction is debatable."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"'total CHF spend' read as FX-converted rather than CHF-booked records only\", \"confidence\": 0.55, \"reason\": \"Every campaign gold returns is reproduced with identical spend, revenue and ROAS; the answer differs only by one extra campaign that clears the 5,000 threshold once non-CHF records are converted to CHF. The question says 'summed across all daily-billed records' and omits the 'do not convert currencies' instruction used in sibling questions, so gold's spend_currency='CHF' restriction is debatable.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_12/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency='CHF' restriction; converted other currencies instead",
+    "confidence": 0.55,
+    "reason": "Gold restricts the 2025 spend to records already booked in CHF, while the system summed all records converting non-CHF ones via currency_exchange_rates; this lifted CMP-2025-006 to 5701 CHF over the >=5000 threshold and pushed gold's fifth row out of the top 5 (the other four spends match exactly). The question's 'total CHF spend ... summed across all daily-billed records' does not explicitly forbid conversion, so the wording is somewhat ambiguous."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing spend_currency='CHF' restriction; converted other currencies instead\", \"confidence\": 0.55, \"reason\": \"Gold restricts the 2025 spend to records already booked in CHF, while the system summed all records converting non-CHF ones via currency_exchange_rates; this lifted CMP-2025-006 to 5701 CHF over the >=5000 threshold and pushed gold's fifth row out of the top 5 (the other four spends match exactly). The question's 'total CHF spend ... summed across all daily-billed records' does not explicitly forbid conversion, so the wording is somewhat ambiguous.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_12/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "'total CHF spend' read as converted-to-CHF rather than CHF-booked records",
+    "confidence": 0.55,
+    "reason": "All four campaigns gold returns appear with identical spend, revenue and ROAS; the system merely adds CMP-2025-006, which clears the 5,000 threshold only after converting non-CHF daily spend, and 'total CHF spend summed across all daily-billed records' is a defensible reading of the question, which (unlike marko.012) never says not to convert currencies."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"'total CHF spend' read as converted-to-CHF rather than CHF-booked records\", \"confidence\": 0.55, \"reason\": \"All four campaigns gold returns appear with identical spend, revenue and ROAS; the system merely adds CMP-2025-006, which clears the 5,000 threshold only after converting non-CHF daily spend, and 'total CHF spend summed across all daily-billed records' is a defensible reading of the question, which (unlike marko.012) never says not to convert currencies.\"}",
+   "usage": null
+  }
+ ]
+}

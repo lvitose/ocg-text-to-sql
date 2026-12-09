@@ -1,0 +1,74 @@
+{
+ "key": "luka.022__ocg32__baseline__iter1",
+ "qid": "luka.022",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "unspecified currency handling; system converted to CHF",
+    "confidence": 0.6,
+    "reason": "The question asks for total 2025 spend by channel without saying how mixed currencies should be treated, and converting non-CHF rows via currency_exchange_rates is at least as defensible as gold's raw SUM(spend_amount); sibling questions in the same suite explicitly say 'do not convert', showing the annotators knew of the ambiguity and left it open here."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"unspecified currency handling; system converted to CHF\", \"confidence\": 0.6, \"reason\": \"The question asks for total 2025 spend by channel without saying how mixed currencies should be treated, and converting non-CHF rows via currency_exchange_rates is at least as defensible as gold's raw SUM(spend_amount); sibling questions in the same suite explicitly say 'do not convert', showing the annotators knew of the ambiguity and left it open here.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested FX conversion of spend to CHF",
+    "confidence": 0.55,
+    "reason": "The question asks only for total 2025 spend per channel and the gold sums spend_amount as recorded, but the system multiplied non-CHF rows by currency_exchange_rates.rate, shifting three channels (google_ads 316013.61 vs 317172.41) while pure-CHF channels match exactly; arguably ANNOTATION_NOISE since the gold sums mixed currencies, but nothing in the question licenses the conversion."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested FX conversion of spend to CHF\", \"confidence\": 0.55, \"reason\": \"The question asks only for total 2025 spend per channel and the gold sums spend_amount as recorded, but the system multiplied non-CHF rows by currency_exchange_rates.rate, shifting three channels (google_ads 316013.61 vs 317172.41) while pure-CHF channels match exactly; arguably ANNOTATION_NOISE since the gold sums mixed currencies, but nothing in the question licenses the conversion.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested FX conversion to CHF (NULL rate drops spend)",
+    "confidence": 0.6,
+    "reason": "The question asks plainly for total 2025 ad spend per channel and gold sums spend_amount as booked, but the baseline multiplied non-CHF rows by a same-date currency_exchange_rates lookup, changing google_ads, meta_ads and organic_social totals (rows with no matching rate collapse to NULL and vanish from the SUM). The filters, join and grouping are otherwise identical."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested FX conversion to CHF (NULL rate drops spend)\", \"confidence\": 0.6, \"reason\": \"The question asks plainly for total 2025 ad spend per channel and gold sums spend_amount as booked, but the baseline multiplied non-CHF rows by a same-date currency_exchange_rates lookup, changing google_ads, meta_ads and organic_social totals (rows with no matching rate collapse to NULL and vanish from the SUM). The filters, join and grouping are otherwise identical.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "FX conversion to CHF vs gold's raw sum of mixed currencies",
+    "confidence": 0.6,
+    "reason": "Seven of eight channels match; the three that differ are those with non-CHF spend records, which the system converted to CHF via currency_exchange_rates. The question gives no currency instruction, so gold's naive sum across mixed currencies is itself debatable and the conversion is a defensible reading."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"FX conversion to CHF vs gold's raw sum of mixed currencies\", \"confidence\": 0.6, \"reason\": \"Seven of eight channels match; the three that differ are those with non-CHF spend records, which the system converted to CHF via currency_exchange_rates. The question gives no currency instruction, so gold's naive sum across mixed currencies is itself debatable and the conversion is a defensible reading.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested currency conversion of spend to CHF",
+    "confidence": 0.55,
+    "reason": "The only deviation is that the system multiplied non-CHF spend by a daily exchange rate before summing, while gold sums spend_amount as booked; three channels shift slightly and the rest match exactly. Summing mixed currencies is arguably debatable, but raw summation is this suite's convention (luka.027 gold does the same and the system matched it there)."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested currency conversion of spend to CHF\", \"confidence\": 0.55, \"reason\": \"The only deviation is that the system multiplied non-CHF spend by a daily exchange rate before summing, while gold sums spend_amount as booked; three channels shift slightly and the rest match exactly. Summing mixed currencies is arguably debatable, but raw summation is this suite's convention (luka.027 gold does the same and the system matched it there).\"}",
+   "usage": null
+  }
+ ]
+}

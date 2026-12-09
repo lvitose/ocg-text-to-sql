@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use the benchmark, the code or the run logs, please cite both the paper and this record."
+title: "OCG-120 benchmark, agentic graph-RAG Text-to-SQL pipeline and run logs"
+type: dataset
+version: 1.0.0
+date-released: "2026-09-15"
+license: MIT
+repository-code: "https://github.com/lvitose/ocg-text-to-sql"
+authors:
+  - family-names: "Vitošević"
+    given-names: "Luka"
+    affiliation: "Faculty of Organizational Sciences, University of Belgrade"
+  - family-names: "Milošević"
+    given-names: "Pavle"
+    affiliation: "Faculty of Organizational Sciences, University of Belgrade"
+  - family-names: "Vukićević"
+    given-names: "Arso"
+    affiliation: "Faculty of Engineering, University of Kragujevac"
+  - family-names: "Nikolić"
+    given-names: "Ratko"
+keywords:
+  - Text-to-SQL
+  - schema linking
+  - graph-RAG
+  - knowledge graph
+  - large language model agents
+  - benchmark
+preferred-citation:
+  type: article
+  title: "Agentic Schema Linking with Graph-RAG: A Cost-Efficient Approach to Text-to-SQL"
+  journal: "Journal of Big Data"
+  year: 2026
+  status: submitted
+  doi: "10.21203/rs.3.rs-11888405/v1"
+  url: "https://doi.org/10.21203/rs.3.rs-11888405/v1"
+  authors:
+    - family-names: "Vitošević"
+      given-names: "Luka"
+    - family-names: "Milošević"
+      given-names: "Pavle"
+    - family-names: "Vukićević"
+      given-names: "Arso"
+    - family-names: "Nikolić"
+      given-names: "Ratko"
+    - family-names: "Ćulibrk"
+      given-names: "Dubravko"

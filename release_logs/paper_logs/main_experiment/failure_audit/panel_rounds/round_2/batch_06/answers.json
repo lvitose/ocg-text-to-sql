@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.012__ocg24__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column permutation + count rendered as 4.00",
+    "confidence": 0.85,
+    "reason": "All three computed values are identical to gold (4 incidents, median 2.6 h, avg 3.4 h); the query only emits them in a different column order (median, count, avg) and casts the count to NUMERIC so it prints 4.00. The mismatch is a comparison/formatting artefact, not a different answer."
+  },
+  {
+    "key": "filip.013__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra go.is_cancelled = FALSE restriction",
+    "confidence": 0.75,
+    "reason": "The system joins g_orders purely to add an is_cancelled = FALSE condition that gold does not apply, so ordered and returned unit counts shrink and every brand's rate shifts (GardenPro 25.32 vs 25.63), reordering the top 10. Its other deviations (order_date year instead of order_year, item_type test moved into the CASE) are semantically neutral."
+  },
+  {
+    "key": "luka.002__ocg24__baseline__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF argument order reversed (sign flip)",
+    "confidence": 0.9,
+    "reason": "Delay is defined as actual minus estimated, but the system computes DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), which in DuckDB is estimated minus actual, negating every value (median -2.0 becomes 2.0). The sign flip also turns the P90 into the mirrored percentile, so both metrics and the ordering are wrong."
+  },
+  {
+    "key": "luka.013__ocg24__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order follows the question wording",
+    "confidence": 0.85,
+    "reason": "Rate 0.5479, count 219 and median lead time 11.0 all match gold exactly; only the column order differs (rate first, as the question phrases it, instead of count first). Nothing about the computation diverges."
+  },
+  {
+    "key": "luka.027__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "revenue year window on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.5,
+    "reason": "Gold restricts attributed revenue to orders placed in 2025, while the system restricts on the touchpoint date, changing which attributions are summed (meta_ads 166553.30 vs 161773.17). A secondary contributor is the unrequested FX conversion of spend via currency_exchange_rates, which also shifts the spend column by ~0.4%."
+  },
+  {
+    "key": "marko.011__ocg24__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order under an ordered comparator",
+    "confidence": 0.65,
+    "reason": "Headcounts, changes, rates and projections agree with gold (the comparator still matched 4 rows despite the float32 noise from the ::FLOAT cast, e.g. 22.219999 vs 22.22), and the only structural difference is the order of departments tied on the same change value (sales/engineering at +2, finance/marketing at +1), which neither gold nor the question breaks. The single-precision cast is a cosmetic secondary artefact."
+  },
+  {
+    "key": "marko.012__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra ca.touchpoint_date BETWEEN 2025 restriction",
+    "confidence": 0.8,
+    "reason": "Spend matches gold exactly for every audience, and the margin column is uniformly lower because the system adds a touchpoint-date-in-2025 condition that drops 2024 touchpoints attached to 2025 orders (geo_de 57550.17 vs 59339.68). That single extra filter changes the margins, the profits and hence the ranking."
+  },
+  {
+    "key": "marko.019__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "unnecessary legal_basis whitelist, incompletely enumerated",
+    "confidence": 0.6,
+    "reason": "Gold counts every row in data_subject_requests submitted in 2025, while the system adds an IN list of six gdpr_art_* values and loses 2 of the 56 requests. The hand-enumerated whitelist is both unrequested and incomplete (GDPR data-subject rights extend beyond the six articles listed)."
+  },
+  {
+    "key": "ratko.021__ocg24__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "first order redefined as MIN(non-cancelled order_date) instead of nth_order = 1",
+    "confidence": 0.65,
+    "reason": "The question asks for customers whose very first ever order was in 2025 and was not cancelled, which gold encodes as nth_order = 1 AND is_cancelled = FALSE; the system instead takes each customer's earliest non-cancelled order, so customers whose true first order was cancelled are admitted (164 vs 162) and the non-attributed average drops to 690.97. The attributed count and average, which are unaffected by those extra customers, still match."
+  },
+  {
+    "key": "filip.001__ocg24__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "invented pro-rata revenue allocation by items_count / distinct SKUs",
+    "confidence": 0.7,
+    "reason": "Instead of summing revenue_net over the line items of orders with 2025 delivered shipments, the system scales each order's revenue by shipment items_count divided by the order's distinct SKU count, an allocation formula that has no basis in the question and skews every warehouse (WH-ZURICH 730573.94 vs 684805.22). The shift columns are correct apart from cosmetic float32 noise."
+  },
+  {
+    "key": "filip.004__ocg24__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra go.is_cancelled = FALSE on the acquired-customer count",
+    "confidence": 0.5,
+    "reason": "The system adds an is_cancelled = FALSE condition that gold does not apply to the newly-acquired customer counts, cutting them sharply (6 to 4, 7 to 6, 4 to 2) and thereby inflating and reordering CAC. A secondary contributor is the unrequested FX conversion of spend, which moves the spend column a few percent (1026.49 vs 1055.59)."
+  },
+  {
+    "key": "filip.005__ocg24__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT instead of INNER join keeps channels with zero acquisitions",
+    "confidence": 0.75,
+    "reason": "All six gold rows are reproduced exactly, but the system drives off channel spend and LEFT JOINs the acquisition counts, so two channels with CHF spend but no last-touch-acquired customers survive with count 0 and NULL CAC, giving 8 rows instead of 6. The arithmetic and ordering are otherwise identical to gold."
+  },
+  {
+    "key": "filip.006__ocg24__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT instead of INNER join adds a cohort month with no spend/margin",
+    "confidence": 0.7,
+    "reason": "Gold inner-joins cohort size, margin and CHF spend, so a 2024 cohort month lacking a matching spend or margin row is dropped; the system LEFT JOINs both and returns 12 rows instead of 11. The extra row shifts every later row by one position, which is why only the first five positions match despite identical values."
+  },
+  {
+    "key": "filip.013__ocg24__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled = FALSE restriction",
+    "confidence": 0.8,
+    "reason": "The only substantive deviation from gold is the join to g_orders with is_cancelled = FALSE, which removes cancelled-order units from both numerator and denominator and changes every brand's return rate (GardenPro 25.32 vs 25.63), reshuffling the top 10. Using ABS(product_quantity) for returns is equivalent to gold's negation."
+  },
+  {
+    "key": "filip.014__ocg24__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "extra group_id fallback join duplicates review rows",
+    "confidence": 0.7,
+    "reason": "The question states each review is about one specific product, yet the system adds a second LEFT JOIN on group_id to a DISTINCT (group_id, top_category_label) mapping; groups spanning more than one top category duplicate review rows, so the averages become duplication-weighted and drop across the board (Electronics 3.69 vs 3.77), changing the ranking."
+  }
+]

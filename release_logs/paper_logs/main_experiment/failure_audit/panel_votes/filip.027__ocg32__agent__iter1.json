@@ -1,0 +1,74 @@
+{
+ "key": "filip.027__ocg32__agent__iter1",
+ "qid": "filip.027",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to view sessions",
+    "confidence": 0.75,
+    "reason": "Gold divides converted sessions by sessions that had a view_item event; the system divided by ALL 2025 sessions per device, so every rate is systematically too low."
+   },
+   "raw": "{\"key\": \"filip.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to view sessions\", \"confidence\": 0.75, \"reason\": \"Gold divides converted sessions by sessions that had a view_item event; the system divided by ALL 2025 sessions per device, so every rate is systematically too low.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator = all sessions instead of sessions with a view_item",
+    "confidence": 0.8,
+    "reason": "Gold divides converted sessions by sessions that had a view_item event; the system divided by every 2025 session of that device, so all three rates are understated."
+   },
+   "raw": "{\"key\": \"filip.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator = all sessions instead of sessions with a view_item\", \"confidence\": 0.8, \"reason\": \"Gold divides converted sessions by sessions that had a view_item event; the system divided by every 2025 session of that device, so all three rates are understated.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.72,
+    "reason": "Numerator (sessions with both view_item and purchase) matches gold, but the system divided by all 2025 sessions per device instead of only sessions that had a view_item, so every rate is systematically too low."
+   },
+   "raw": "{\"key\": \"filip.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to sessions with a view_item\", \"confidence\": 0.72, \"reason\": \"Numerator (sessions with both view_item and purchase) matches gold, but the system divided by all 2025 sessions per device instead of only sessions that had a view_item, so every rate is systematically too low.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.74,
+    "reason": "The gold divides converted sessions by sessions that had at least one view_item, while the system divided by all 2025 sessions per device, which deflates every rate (mobile 13.71 vs 16.96). The numerator is right; the denominator population is missing the had_view restriction."
+   },
+   "raw": "{\"key\": \"filip.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to sessions with a view_item\", \"confidence\": 0.74, \"reason\": \"The gold divides converted sessions by sessions that had at least one view_item, while the system divided by all 2025 sessions per device, which deflates every rate (mobile 13.71 vs 16.96). The numerator is right; the denominator population is missing the had_view restriction.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "denominator not restricted to sessions with a view_item",
+    "confidence": 0.75,
+    "reason": "Gold divides converted sessions by sessions that had had_view = 1, while the system's all_sessions CTE counts every 2025 session regardless of whether it contained a view_item, inflating the denominator and depressing every rate (13.71 vs 16.96 etc.). The numerator and grouping are otherwise identical."
+   },
+   "raw": "{\"key\": \"filip.027__ocg32__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"denominator not restricted to sessions with a view_item\", \"confidence\": 0.75, \"reason\": \"Gold divides converted sessions by sessions that had had_view = 1, while the system's all_sessions CTE counts every 2025 session regardless of whether it contained a view_item, inflating the denominator and depressing every rate (13.71 vs 16.96 etc.). The numerator and grouping are otherwise identical.\"}",
+   "usage": null
+  }
+ ]
+}

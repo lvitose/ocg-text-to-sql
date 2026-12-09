@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg14__agent__iter3",
+ "qid": "luka.013",
+ "tier": 14,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + float32 rounding artefact",
+    "confidence": 0.9,
+    "reason": "Filters, join, count and median are identical to gold and all three values agree (219, 0.5479, 11.0); the comparator scored 1/3 only because the system emitted the rate before the count and because CAST(... AS REAL) makes the rounded 0.5479 print as 0.5479000210762024. Both are artefacts of the comparison, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + float32 rounding artefact\", \"confidence\": 0.9, \"reason\": \"Filters, join, count and median are identical to gold and all three values agree (219, 0.5479, 11.0); the comparator scored 1/3 only because the system emitted the rate before the count and because CAST(... AS REAL) makes the rounded 0.5479 print as 0.5479000210762024. Both are artefacts of the comparison, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + float32 rounding artefact",
+    "confidence": 0.93,
+    "reason": "All three quantities are identical to gold (219, 0.5479, 11.0); the only differences are the column order (rate first instead of count first) and a REAL cast printing 0.5479000210762024, so the positional comparator flagged an equivalent query."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + float32 rounding artefact\", \"confidence\": 0.93, \"reason\": \"All three quantities are identical to gold (219, 0.5479, 11.0); the only differences are the column order (rate first instead of count first) and a REAL cast printing 0.5479000210762024, so the positional comparator flagged an equivalent query.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs; REAL cast float32 artefact",
+    "confidence": 0.88,
+    "reason": "All three values are identical to gold (219, 0.5479, 11.0); the comparison fails only because the columns are emitted in the question's order (rate, count, median) instead of the gold's, with a CAST-to-REAL widening artefact making 0.5479 print as 0.5479000210762024."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs; REAL cast float32 artefact\", \"confidence\": 0.88, \"reason\": \"All three values are identical to gold (219, 0.5479, 11.0); the comparison fails only because the columns are emitted in the question's order (rate, count, median) instead of the gold's, with a CAST-to-REAL widening artefact making 0.5479 print as 0.5479000210762024.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + float32 rounding",
+    "confidence": 0.88,
+    "reason": "All three values are the same as gold (219 POs, 0.5479 on-time, 11.0 median); the only differences are that the count and the rate are emitted in the opposite column order and the rate carries CAST(... AS REAL) noise (0.5479000210762024). The comparator's 1/3 match is a positional/precision artefact, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + float32 rounding\", \"confidence\": 0.88, \"reason\": \"All three values are the same as gold (219 POs, 0.5479 on-time, 11.0 median); the only differences are that the count and the rate are emitted in the opposite column order and the rate carries CAST(... AS REAL) noise (0.5479000210762024). The comparator's 1/3 match is a positional/precision artefact, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order + float32 representation",
+    "confidence": 0.9,
+    "reason": "All three requested values are identical to gold (219, 0.5479, 11.0); the comparator fails only because the system emitted the rate before the count and because CAST(... AS REAL) makes the already-rounded 0.5479 print as 0.5479000210762024. The SQL is functionally equivalent to the gold."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order + float32 representation\", \"confidence\": 0.9, \"reason\": \"All three requested values are identical to gold (219, 0.5479, 11.0); the comparator fails only because the system emitted the rate before the count and because CAST(... AS REAL) makes the already-rounded 0.5479 print as 0.5479000210762024. The SQL is functionally equivalent to the gold.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "luka.002__ocg32__agent__iter1",
+ "qid": "luka.002",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among equal P90",
+    "confidence": 0.8,
+    "reason": "MEDIAN/PERCENTILE_CONT and DATE_DIFF vs JULIAN difference give identical values for all five carriers; only FedEx and UPS (both p50=-2.0, p90=0.0) swap positions, an undetermined tie in an ORDER BY the system copied from gold."
+   },
+   "raw": "{\"key\": \"luka.002__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"arbitrary tie order among equal P90\", \"confidence\": 0.8, \"reason\": \"MEDIAN/PERCENTILE_CONT and DATE_DIFF vs JULIAN difference give identical values for all five carriers; only FedEx and UPS (both p50=-2.0, p90=0.0) swap positions, an undetermined tie in an ORDER BY the system copied from gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_08/answers.json",
+   "parsed": {
+    "category": "LOGIC_ORDERING",
+    "subtype": "tie-break on p90; gold also specifies no tie-break",
+    "confidence": 0.65,
+    "reason": "MEDIAN/PERCENTILE_CONT and DATE_DIFF over dates reproduce the gold values exactly for all five carriers; only FedEx and UPS, which tie at p90 = 0.0, are swapped, and neither query defines a tie-break."
+   },
+   "raw": "{\"key\": \"luka.002__ocg32__agent__iter1\", \"category\": \"LOGIC_ORDERING\", \"subtype\": \"tie-break on p90; gold also specifies no tie-break\", \"confidence\": 0.65, \"reason\": \"MEDIAN/PERCENTILE_CONT and DATE_DIFF over dates reproduce the gold values exactly for all five carriers; only FedEx and UPS, which tie at p90 = 0.0, are swapped, and neither query defines a tie-break.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal p90 values",
+    "confidence": 0.82,
+    "reason": "MEDIAN/DATE_DIFF produce exactly the gold values for all five carriers; the only difference is that FedEx and UPS (both p90 = 0.0, median = -2.0) come back in the opposite order, and neither gold nor system defines a tie-breaker."
+   },
+   "raw": "{\"key\": \"luka.002__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break row order among equal p90 values\", \"confidence\": 0.82, \"reason\": \"MEDIAN/DATE_DIFF produce exactly the gold values for all five carriers; the only difference is that FedEx and UPS (both p90 = 0.0, median = -2.0) come back in the opposite order, and neither gold nor system defines a tie-breaker.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break ordering artefact",
+    "confidence": 0.8,
+    "reason": "MEDIAN/PERCENTILE_CONT and DATE_DIFF('day') reproduce the gold values exactly for every carrier; only FedEx and UPS, which are tied at p90 = 0.0, come back in the opposite order, and neither query specifies a tie-break. The mismatch is an artefact of positional comparison, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.002__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break ordering artefact\", \"confidence\": 0.8, \"reason\": \"MEDIAN/PERCENTILE_CONT and DATE_DIFF('day') reproduce the gold values exactly for every carrier; only FedEx and UPS, which are tied at p90 = 0.0, come back in the opposite order, and neither query specifies a tie-break. The mismatch is an artefact of positional comparison, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_08/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-break row order among equal p90 values",
+    "confidence": 0.7,
+    "reason": "MEDIAN/DATE_DIFF vs PERCENTILE_CONT/JULIAN produce exactly the same five carriers with identical p50 and p90 values; the only difference is that FedEx and UPS (both p90 = 0.0, p50 = -2.0) come back in the opposite order, which neither query's ORDER BY determines. The mismatch is an artefact of positional comparison over tied rows, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.002__ocg32__agent__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-break row order among equal p90 values\", \"confidence\": 0.7, \"reason\": \"MEDIAN/DATE_DIFF vs PERCENTILE_CONT/JULIAN produce exactly the same five carriers with identical p50 and p90 values; the only difference is that FedEx and UPS (both p90 = 0.0, p50 = -2.0) come back in the opposite order, which neither query's ORDER BY determines. The mismatch is an artefact of positional comparison over tied rows, not a different answer.\"}",
+   "usage": null
+  }
+ ]
+}

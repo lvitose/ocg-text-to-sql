@@ -1,0 +1,74 @@
+{
+ "key": "ratko.020__ocg24__baseline__iter3",
+ "qid": "ratko.020",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The system never joined marketing_campaigns and grouped on ca.utm_source, so the channel labels are platform sources ('google', 'facebook', 'display_network') rather than the requested channels ('google_ads', 'meta_ads', 'display'), breaking the alphabetical alignment. The revenue arithmetic and the first/last-touch CASE split are otherwise correct."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel\", \"confidence\": 0.9, \"reason\": \"The system never joined marketing_campaigns and grouped on ca.utm_source, so the channel labels are platform sources ('google', 'facebook', 'display_network') rather than the requested channels ('google_ads', 'meta_ads', 'display'), breaking the alphabetical alignment. The revenue arithmetic and the first/last-touch CASE split are otherwise correct.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The question asks per marketing channel, which is marketing_campaigns.channel and was fully visible to the baseline; the system skipped the campaign join and grouped by ca.utm_source, producing tracking-source labels such as 'facebook', 'google' and 'display_network' instead of 'meta_ads', 'google_ads' and 'display'. The revenue arithmetic is otherwise correct, and rows only match where the utm_source string happens to equal the channel name."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel\", \"confidence\": 0.9, \"reason\": \"The question asks per marketing channel, which is marketing_campaigns.channel and was fully visible to the baseline; the system skipped the campaign join and grouped by ca.utm_source, producing tracking-source labels such as 'facebook', 'google' and 'display_network' instead of 'meta_ads', 'google_ads' and 'display'. The revenue arithmetic is otherwise correct, and rows only match where the utm_source string happens to equal the channel name.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.85,
+    "reason": "The question asks per marketing channel; the system skipped the marketing_campaigns join and grouped by utm_source, producing 'google'/'facebook'/'display_network' instead of 'google_ads'/'meta_ads'/'display'. Being the full-schema baseline it had mc.channel available, and the revenue arithmetic is otherwise correct."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel\", \"confidence\": 0.85, \"reason\": \"The question asks per marketing channel; the system skipped the marketing_campaigns join and grouped by utm_source, producing 'google'/'facebook'/'display_network' instead of 'google_ads'/'meta_ads'/'display'. Being the full-schema baseline it had mc.channel available, and the revenue arithmetic is otherwise correct.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The system never joined marketing_campaigns and grouped on the UTM source, so channel labels come out as 'google'/'facebook'/'display_network' instead of the channel values, and the groupings do not line up with gold. The first-touch/last-touch conditional sums themselves are correct."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel\", \"confidence\": 0.9, \"reason\": \"The system never joined marketing_campaigns and grouped on the UTM source, so channel labels come out as 'google'/'facebook'/'display_network' instead of the channel values, and the groupings do not line up with gold. The first-touch/last-touch conditional sums themselves are correct.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "campaign_attributions.utm_source used as the channel",
+    "confidence": 0.9,
+    "reason": "The question asks for the marketing channel, i.e. marketing_campaigns.channel, but the system grouped by ca.utm_source and skipped the marketing_campaigns join, so the labels come out as 'google'/'facebook'/'display_network' instead of 'google_ads'/'meta_ads'/'display' and the rows no longer line up."
+   },
+   "raw": "{\"key\": \"ratko.020__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"campaign_attributions.utm_source used as the channel\", \"confidence\": 0.9, \"reason\": \"The question asks for the marketing channel, i.e. marketing_campaigns.channel, but the system grouped by ca.utm_source and skipped the marketing_campaigns join, so the labels come out as 'google'/'facebook'/'display_network' instead of 'google_ads'/'meta_ads'/'display' and the rows no longer line up.\"}",
+   "usage": null
+  }
+ ]
+}

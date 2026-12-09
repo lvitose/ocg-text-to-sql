@@ -1,0 +1,74 @@
+{
+ "key": "filip.004__ocg24__baseline__iter1",
+ "qid": "filip.004",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "converted non-CHF spend via currency_exchange_rates where the gold sums spend_amount at face value",
+    "confidence": 0.6,
+    "reason": "The question asks only for the total 2025 ad spend and never says whether to convert currencies, so converting EUR spend to CHF is at least as defensible as the gold's face-value sum across mixed currencies; the campaigns whose spend is CHF-only match exactly and only the mixed-currency campaigns diverge. The one-cent CAC gap on Mothers Day 2025 (729.54 vs 729.55) is a separate half-way rounding artefact on identical spend."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"converted non-CHF spend via currency_exchange_rates where the gold sums spend_amount at face value\", \"confidence\": 0.6, \"reason\": \"The question asks only for the total 2025 ad spend and never says whether to convert currencies, so converting EUR spend to CHF is at least as defensible as the gold's face-value sum across mixed currencies; the campaigns whose spend is CHF-only match exactly and only the mixed-currency campaigns diverge. The one-cent CAC gap on Mothers Day 2025 (729.54 vs 729.55) is a separate half-way rounding artefact on identical spend.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "FX conversion of non-CHF spend on an underspecified question",
+    "confidence": 0.65,
+    "reason": "The only divergence is that the baseline converted non-CHF daily spend to CHF via currency_exchange_rates while gold sums spend_amount at face value; this question, unlike the other currency-sensitive items in the same batch (filip.005, filip.006, filip.016, marko.012), never says whether to convert, so summing mixed currencies is itself debatable and converting is a defensible reading (three of five rows still matched, the rest differ only by the FX delta)."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"FX conversion of non-CHF spend on an underspecified question\", \"confidence\": 0.65, \"reason\": \"The only divergence is that the baseline converted non-CHF daily spend to CHF via currency_exchange_rates while gold sums spend_amount at face value; this question, unlike the other currency-sensitive items in the same batch (filip.005, filip.006, filip.016, marko.012), never says whether to convert, so summing mixed currencies is itself debatable and converting is a defensible reading (three of five rows still matched, the rest differ only by the FX delta).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "unrequested FX conversion of mixed-currency spend to CHF",
+    "confidence": 0.6,
+    "reason": "The question asks only for 'the total 2025 ad spend' and never says how to treat spend_amount's mixed CHF/EUR rows, so the gold's face-value sum across currencies is itself debatable while converting through currency_exchange_rates to a single currency is a defensible reading; that conversion alone moves the two campaigns with non-CHF spend (1026.49 vs 1055.59, 1835.80 vs 1889.67). The remaining 729.54/729.55 cent difference was tolerated by the comparator, so the currency choice is the decisive cause."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"unrequested FX conversion of mixed-currency spend to CHF\", \"confidence\": 0.6, \"reason\": \"The question asks only for 'the total 2025 ad spend' and never says how to treat spend_amount's mixed CHF/EUR rows, so the gold's face-value sum across currencies is itself debatable while converting through currency_exchange_rates to a single currency is a defensible reading; that conversion alone moves the two campaigns with non-CHF spend (1026.49 vs 1055.59, 1835.80 vs 1889.67). The remaining 729.54/729.55 cent difference was tolerated by the comparator, so the currency choice is the decisive cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "FX conversion of non-CHF spend on a question that is silent about currency",
+    "confidence": 0.6,
+    "reason": "The same five campaigns come back in the same order; the system converted EUR spend to CHF via currency_exchange_rates while gold sums spend_amount at face value across currencies, and since this question (unlike its siblings) never says not to convert, converting mixed-currency spend is a defensible reading of an arguably debatable gold. The Mothers Day CAC (729.545) additionally differs only by a rounding tie."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"FX conversion of non-CHF spend on a question that is silent about currency\", \"confidence\": 0.6, \"reason\": \"The same five campaigns come back in the same order; the system converted EUR spend to CHF via currency_exchange_rates while gold sums spend_amount at face value across currencies, and since this question (unlike its siblings) never says not to convert, converting mixed-currency spend is a defensible reading of an arguably debatable gold. The Mothers Day CAC (729.545) additionally differs only by a rounding tie.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "FX-converted spend to CHF where gold sums mixed currencies at face value",
+    "confidence": 0.6,
+    "reason": "Three of five rows match and the two that differ are exactly the campaigns with non-CHF spend, which the baseline converted via currency_exchange_rates (~0.97 ratio) while gold sums spend_amount at face value; the question never states a currency treatment, whereas the same author's other questions explicitly say 'do not convert', so summing mixed currencies untouched is the debatable reading here."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__baseline__iter1\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"FX-converted spend to CHF where gold sums mixed currencies at face value\", \"confidence\": 0.6, \"reason\": \"Three of five rows match and the two that differ are exactly the campaigns with non-CHF spend, which the baseline converted via currency_exchange_rates (~0.97 ratio) while gold sums spend_amount at face value; the question never states a currency treatment, whereas the same author's other questions explicitly say 'do not convert', so summing mixed currencies untouched is the debatable reading here.\"}",
+   "usage": null
+  }
+ ]
+}

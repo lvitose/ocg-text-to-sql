@@ -1,0 +1,200 @@
+# =============================================================================
+# Business Metrics Definitions for Text-to-SQL Benchmark
+# =============================================================================
+# Defines how key business metrics are calculated from the underlying tables.
+# Each metric includes a description, the SQL calculation logic, any required
+# filters, and the tables/columns involved.
+#
+# Structure:
+#   <metric_name>:
+#     description: "What this metric measures in business terms"
+#     calculation: "SQL expression or formula"
+#     filters: "Required WHERE conditions (if any)"
+#     tables: [list of tables needed]
+#     columns: [list of columns used in the calculation]
+#     notes: "Important caveats, edge cases, or disambiguation"
+# =============================================================================
+
+revenue_gross:
+  description: "Total gross revenue including tax from product sales, after accounting for returns and voucher discounts. This is the top-line revenue figure."
+  calculation: "SUM(g_orders.total_amount)"
+  filters: "Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE"
+  tables: ["g_orders"]
+  columns: ["g_orders.total_amount", "g_orders.is_cancelled"]
+  notes: "total_amount already includes voucher deductions and return adjustments. Do NOT subtract vouchers separately — they are already factored in. For product-only revenue without shipping and vouchers, use SUM(g_orders.products_revenue_gross) instead."
+
+revenue_net:
+  description: "Total net revenue excluding tax from product sales, after accounting for returns and voucher discounts."
+  calculation: "SUM(g_orders.total_amount_net)"
+  filters: "Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE"
+  tables: ["g_orders"]
+  columns: ["g_orders.total_amount_net", "g_orders.is_cancelled"]
+  notes: "Net revenue removes the Swiss VAT (7.7%) from the gross amount. Use this for margin calculations and profitability analysis."
+
+margin_gross:
+  description: "Total gross profit margin — the difference between revenue and cost of goods sold, including tax."
+  calculation: "SUM(g_orders.total_margin_gross)"
+  filters: "Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE"
+  tables: ["g_orders"]
+  columns: ["g_orders.total_margin_gross", "g_orders.is_cancelled"]
+  notes: "Margin is pre-calculated at the order level. For product-level margin analysis, use g_order_items.margin_gross filtered to item_type = 'product'."
+
+demand_value:
+  description: "Total gross revenue from original order line items before any returns are processed. Includes products, vouchers, and shipping — everything except return lines. Represents the original order value as placed by the customer."
+  calculation: "SUM(g_order_items.revenue_gross)"
+  filters: "WHERE g_order_items.is_return = FALSE"
+  tables: ["g_order_items"]
+  columns: ["g_order_items.revenue_gross", "g_order_items.is_return"]
+  notes: "Includes all original line item types (products, vouchers, shipping) — only excludes return lines. The difference between demand_value and revenue_gross (from g_orders) equals the return_value. Voucher lines have negative revenue_gross, so they naturally reduce the demand total."
+
+return_value:
+  description: "Total gross revenue impact of product returns. This is a negative number representing the monetary value of goods returned by customers."
+  calculation: "SUM(g_order_items.revenue_gross)"
+  filters: "WHERE g_order_items.is_return = TRUE"
+  tables: ["g_order_items"]
+  columns: ["g_order_items.revenue_gross", "g_order_items.is_return"]
+  notes: "Return line items have negative revenue_gross values, so the result of this SUM is negative. To get the absolute return value, use ABS(). Includes all return types (product returns only — vouchers and shipping are not returned). Combine with demand_value to understand net revenue: demand_value + return_value ≈ products_revenue_gross."
+
+order_count:
+  description: "Total number of orders placed by customers. Each order is counted once regardless of how many items or shipments it contains."
+  calculation: "COUNT(DISTINCT g_orders.order_id)"
+  filters: "Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE"
+  tables: ["g_orders"]
+  columns: ["g_orders.order_id", "g_orders.is_cancelled"]
+  notes: "Always use COUNT(DISTINCT order_id) rather than COUNT(*) when joining with other tables to avoid double-counting from one-to-many joins."
+
+average_order_value:
+  description: "Average gross revenue per order (AOV). A key e-commerce metric indicating how much customers spend per transaction."
+  calculation: "SUM(g_orders.total_amount) / COUNT(DISTINCT g_orders.order_id)"
+  filters: "Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE"
+  tables: ["g_orders"]
+  columns: ["g_orders.total_amount", "g_orders.order_id", "g_orders.is_cancelled"]
+  notes: "This is revenue-weighted AOV. For customer-level AOV, use g_customer_analytics.avg_order_value_gross which is pre-calculated per customer."
+
+return_rate:
+  description: "Percentage of ordered product units that were returned. Measures the proportion of demand that resulted in a return."
+  calculation: "SUM(g_orders.quantity_returned) / NULLIF(SUM(g_orders.quantity_initially_ordered), 0)"
+  filters: "Exclude cancelled orders: WHERE g_orders.is_cancelled = FALSE"
+  tables: ["g_orders"]
+  columns: ["g_orders.quantity_returned", "g_orders.quantity_initially_ordered", "g_orders.is_cancelled"]
+  notes: "Result is a decimal between 0 and 1 (multiply by 100 for percentage). Use NULLIF to avoid division by zero. For product-level return rates, g_products.return_rate is pre-calculated. For customer-level, use g_customer_analytics.return_rate_percent (already in 0-100 scale)."
+
+shipping_margin:
+  description: "Profit margin on shipping — the difference between what customers pay for shipping and what the company pays to the carrier."
+  calculation: "SUM(shipments.shipping_cost - shipments.carrier_cost)"
+  filters: "None"
+  tables: ["shipments"]
+  columns: ["shipments.shipping_cost", "shipments.carrier_cost"]
+  notes: "shipping_cost is what the customer pays, carrier_cost is the actual logistics expense. A positive value means shipping is profitable. For per-carrier analysis, GROUP BY shipments.carrier."
+
+supplier_rejection_rate:
+  description: "Percentage of ordered units that were rejected or partially rejected during quality inspection. Measures supplier quality weighted by quantity — one line item of 100 rejected units counts more than a line item of 1 rejected unit."
+  calculation: "100.0 * SUM(CASE WHEN supplier_purchase_order_items.quality_status IN ('rejected', 'partial_reject') THEN supplier_purchase_order_items.quantity_ordered ELSE 0 END) / NULLIF(SUM(supplier_purchase_order_items.quantity_ordered), 0)"
+  filters: "Only delivered POs: JOIN supplier_purchase_orders WHERE status = 'delivered'"
+  tables: ["supplier_purchase_order_items", "supplier_purchase_orders"]
+  columns: ["supplier_purchase_order_items.quality_status", "supplier_purchase_order_items.quantity_ordered", "supplier_purchase_orders.status"]
+  notes: "This is the quantity-weighted rejection rate (percentage of units, not line items). Use NULLIF to avoid division by zero when a supplier has no delivered items."
+
+payment_processing_fees:
+  description: "Total fees charged by payment processors (Stripe, PayPal, Datatrans, Adyen, Klarna) for handling customer payments. This is a direct operational cost of the business."
+  calculation: "SUM(payment_transactions.processor_fee)"
+  filters: "Typically filter by settlement_status = 'settled' or 'reconciled'; exclude refunds and chargebacks if measuring acquiring cost only"
+  tables: ["payment_transactions"]
+  columns: ["payment_transactions.processor_fee", "payment_transactions.settlement_status", "payment_transactions.transaction_type"]
+  notes: "Fees are in transaction currency — convert using currency_exchange_rates for CHF-consolidated reporting. Fee structure varies: Stripe ~2.9% + 0.30 CHF, PayPal ~3.4% + 0.55 CHF, Datatrans ~1.5% + 0.35 CHF."
+
+return_on_ad_spend:
+  description: "Return on Advertising Spend (ROAS) — the ratio of attributed revenue to ad spend. Industry standard for measuring marketing efficiency. A ROAS of 3.0 means each CHF spent generates 3 CHF in attributed revenue."
+  calculation: "SUM(g_orders.total_amount * campaign_attributions.attribution_weight) / NULLIF(SUM(campaign_daily_spend.spend_amount), 0)"
+  filters: "Match attribution and spend windows to the same campaign_id"
+  tables: ["g_orders", "campaign_attributions", "campaign_daily_spend"]
+  columns: ["g_orders.total_amount", "campaign_attributions.attribution_weight", "campaign_attributions.order_id", "campaign_daily_spend.spend_amount"]
+  notes: "Use attribution_weight to allocate fractional credit for multi-touch journeys. ROAS is computed per-campaign then aggregated, not as a single global ratio, to avoid Simpson's paradox. Convert spend to same currency as revenue via currency_exchange_rates before dividing."
+
+customer_acquisition_cost:
+  description: "Customer Acquisition Cost (CAC) — the average cost to acquire one new customer via marketing. Computed as total marketing spend divided by the number of first-order customers attributed to marketing during a period."
+  calculation: "SUM(campaign_daily_spend.spend_amount) / NULLIF(COUNT(DISTINCT CASE WHEN g_orders.nth_order = 1 THEN campaign_attributions.customer_id END), 0)"
+  filters: "Match spend window to first-order window; consider only attributed orders (campaign_attributions.order_id IS NOT NULL)"
+  tables: ["campaign_daily_spend", "campaign_attributions", "g_orders"]
+  columns: ["campaign_daily_spend.spend_amount", "campaign_attributions.customer_id", "g_orders.nth_order"]
+  notes: "Only count NEW customers (nth_order = 1). For cohort-specific CAC, group by first_order_date month."
+
+warehouse_productivity:
+  description: "Throughput per worker hour for warehouse operations — number of items handled (picked, packed, or loaded) per hour of paid work. Key operational KPI."
+  calculation: "SUM(warehouse_shifts.items_picked + warehouse_shifts.items_packed + warehouse_shifts.items_loaded) / NULLIF(SUM(warehouse_shifts.hours_worked), 0)"
+  filters: "Filter by warehouse_shifts.warehouse_location for per-warehouse analysis; filter by shift_date range for period analysis"
+  tables: ["warehouse_shifts"]
+  columns: ["warehouse_shifts.items_picked", "warehouse_shifts.items_packed", "warehouse_shifts.items_loaded", "warehouse_shifts.hours_worked", "warehouse_shifts.warehouse_location"]
+  notes: "Different role types contribute different items columns — pickers fill items_picked, packers fill items_packed. Per-employee productivity adjusts for role: use items_picked only for pickers (WHERE role = 'warehouse_picker')."
+
+incident_revenue_impact:
+  description: "Total estimated revenue lost due to production incidents, computed from post-mortem estimates stored on each incident record. Used for SRE reporting and infrastructure investment justification."
+  calculation: "SUM(application_incidents.revenue_impact_chf)"
+  filters: "Filter by resolved_at or started_at range; filter by severity for sev1/sev2 only if measuring critical impact"
+  tables: ["application_incidents"]
+  columns: ["application_incidents.revenue_impact_chf", "application_incidents.severity", "application_incidents.started_at"]
+  notes: "Already expressed in CHF — no FX conversion needed. Zero for incidents with no revenue impact (internal tooling outages, etc.)."
+
+mean_time_to_resolve:
+  description: "Mean Time To Resolve (MTTR) — the average elapsed time from when a production incident is detected to when it is resolved. Industry-standard reliability KPI; lower is better. Reported in hours."
+  calculation: "AVG((JULIAN(application_incidents.resolved_at) - JULIAN(application_incidents.detected_at)) * 24)"
+  filters: "WHERE application_incidents.resolved_at IS NOT NULL — only include resolved incidents. Filter by severity to compute per-severity MTTR (sev1/sev2/sev3/sev4)"
+  tables: ["application_incidents"]
+  columns: ["application_incidents.detected_at", "application_incidents.resolved_at", "application_incidents.severity"]
+  notes: "Uses (resolved_at - detected_at), not (resolved_at - started_at) — detection delay is part of MTTR by SRE convention. Multiply by 24 to convert JULIAN day-difference to hours. For median MTTR (more robust to outliers), substitute PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ...) for AVG."
+
+sales_win_rate:
+  description: "Percentage of sales opportunities that reached closed_won stage out of all opportunities that reached a terminal state (closed_won or closed_lost). Measures overall sales team effectiveness."
+  calculation: "100.0 * COUNT(CASE WHEN crm_opportunities.stage = 'closed_won' THEN 1 END) / NULLIF(COUNT(CASE WHEN crm_opportunities.stage IN ('closed_won', 'closed_lost') THEN 1 END), 0)"
+  filters: "Only count closed opportunities (stage IN ('closed_won', 'closed_lost')). Open opportunities in prospecting/qualification/proposal/negotiation are excluded"
+  tables: ["crm_opportunities"]
+  columns: ["crm_opportunities.stage"]
+  notes: "Win rate is computed over CLOSED deals only — it excludes open pipeline. Typical B2B SaaS win rates range from 20-40%. For per-rep win rate, GROUP BY crm_opportunities.owner_id."
+
+pipeline_velocity:
+  description: "Average number of days from opportunity creation to close, measuring how quickly deals move through the sales pipeline. Lower is better."
+  calculation: "AVG(crm_opportunities.actual_close_date - crm_opportunities.created_date)"
+  filters: "WHERE crm_opportunities.stage IN ('closed_won', 'closed_lost') — only measure closed deals"
+  tables: ["crm_opportunities"]
+  columns: ["crm_opportunities.actual_close_date", "crm_opportunities.created_date", "crm_opportunities.stage"]
+  notes: "Pipeline velocity varies significantly by deal_type: new_business is slower (60-120 days), renewals are faster (15-30 days). For stage-level velocity, use crm_pipeline_history.days_in_previous_stage instead."
+
+quote_acceptance_rate:
+  description: "Percentage of sent quotes that were accepted by the customer, measuring proposal effectiveness. A low rate may indicate pricing or positioning issues."
+  calculation: "100.0 * COUNT(CASE WHEN crm_quotes.status = 'accepted' THEN 1 END) / NULLIF(COUNT(CASE WHEN crm_quotes.status IN ('sent', 'accepted', 'rejected', 'expired') THEN 1 END), 0)"
+  filters: "Exclude draft quotes (not yet sent). Only count quotes that have been presented to the customer"
+  tables: ["crm_quotes"]
+  columns: ["crm_quotes.status"]
+  notes: "Acceptance rate should be computed over SENT quotes only — drafts are excluded because they were never presented. Typical B2B rates are 30-50%."
+
+brand_conversion_rate:
+  description: "Customer-level conversion rate per brand: the percentage of customers who first showed intent for a brand (had at least one view_item or add_to_cart event for any product of that brand in silver_google_events_mock) and then placed at least one non-cancelled order containing a product of that same brand. Measures how effectively a brand turns browsers into buyers. A returned item still counts as a purchase here — the buy event happened."
+  calculation: "100.0 * COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand AND customer also has a non-cancelled order containing a product of that brand) / NULLIF(COUNT(DISTINCT customer_id) FILTER (WHERE customer showed intent for brand), 0)"
+  filters: "Intent events: event_name IN ('view_item', 'add_to_cart') in silver_google_events_mock with customer_id IS NOT NULL and product_sku IS NOT NULL. Purchases: g_orders.is_cancelled = FALSE (cancellation removes the buy event; returns do not). Brand mapping: g_products.brand via product_sku."
+  tables: ["silver_google_events_mock", "g_orders", "g_order_items", "g_products"]
+  columns: ["silver_google_events_mock.customer_id", "silver_google_events_mock.event_name", "silver_google_events_mock.product_sku", "g_orders.customer_id", "g_orders.is_cancelled", "g_order_items.order_id", "g_order_items.product_sku", "g_products.brand", "g_products.sku"]
+  notes: "Implementation typically uses two CTEs: brand_intent (DISTINCT customer_id, brand from filtered events JOIN g_products on sku) and brand_buyers (DISTINCT customer_id, brand from non-cancelled order-items JOIN g_products on sku). Then LEFT JOIN intent to buyers and aggregate per brand. For per-brand breakdown GROUP BY brand. Do NOT filter g_order_items.is_return — a returned item still counts as a purchase that happened."
+
+brand_retention_rate:
+  description: "Customer-level retention rate per brand using the repeat-purchase definition: the percentage of customers who bought a brand at least once and then returned for at least one more order containing the same brand. A customer is 'retained' for brand X if they have 2 or more distinct non-cancelled orders that contain at least one product of brand X. Returns are not subtracted — buying-then-returning still counts as a buy event."
+  calculation: "100.0 * COUNT(DISTINCT customer_id) FILTER (WHERE customer placed 2+ distinct non-cancelled orders containing the brand) / NULLIF(COUNT(DISTINCT customer_id) FILTER (WHERE customer placed 1+ non-cancelled order containing the brand), 0)"
+  filters: "Both numerator and denominator restrict to non-cancelled orders (g_orders.is_cancelled = FALSE). Brand membership of an order is determined by: at least one product in the order belongs to the brand, mapped through g_order_items.product_sku → g_products.brand. Do NOT also filter g_order_items.is_return — a returned item still represents a buy event."
+  tables: ["g_orders", "g_order_items", "g_products"]
+  columns: ["g_orders.customer_id", "g_orders.order_id", "g_orders.is_cancelled", "g_order_items.order_id", "g_order_items.product_sku", "g_products.brand", "g_products.sku"]
+  notes: "Repeat-purchase definition (no time window — lifetime). Implementation: for each (customer_id, brand) pair count distinct non-cancelled order_ids; the denominator is customers with count ≥ 1 and the numerator is customers with count ≥ 2. For per-brand breakdown GROUP BY brand."
+
+cart_abandonment_rate:
+  description: "Percentage of web sessions that engaged with the cart (had at least one add_to_cart event) but did not complete a purchase in the same session. Measures how often shoppers leave items in their cart without buying. Defined over distinct web sessions, not orders or customers."
+  calculation: "100.0 * COUNT(DISTINCT session_id) FILTER (WHERE session had add_to_cart event AND session did NOT have purchase event) / NULLIF(COUNT(DISTINCT session_id) FILTER (WHERE session had add_to_cart event), 0)"
+  filters: "Apply a date window on event_timestamp (e.g. EXTRACT(YEAR FROM event_timestamp) = 2025). For per-device breakdown, GROUP BY device_category."
+  tables: ["silver_google_events_mock"]
+  columns: ["silver_google_events_mock.session_id", "silver_google_events_mock.event_name", "silver_google_events_mock.device_category", "silver_google_events_mock.event_timestamp"]
+  notes: "Computed over distinct web sessions: a session is 'engaged' if at least one event_name='add_to_cart' occurred during it, and is 'abandoned' if engaged AND no event_name='purchase' occurred during it. The session-level aggregation requires grouping by session_id first (e.g. MAX(CASE WHEN event_name='add_to_cart' THEN 1 ELSE 0 END) AS had_atc per session_id), then aggregating across sessions in the outer query. Typical e-commerce abandonment rates are 60-80%."
+
+loyalty_redemption_ratio:
+  description: "Ratio of total lifetime loyalty points redeemed to total lifetime loyalty points earned across the member base. Measures how engaged members are with the rewards programme — high ratio means points are being used, low ratio means points sit unused."
+  calculation: "SUM(loyalty_members.lifetime_points_redeemed) / NULLIF(SUM(loyalty_members.lifetime_points_earned), 0)"
+  filters: "No global filter; for tier-level or status-level breakdowns, GROUP BY loyalty_members.tier or filter loyalty_members.status = 'active' as needed"
+  tables: ["loyalty_members"]
+  columns: ["loyalty_members.lifetime_points_redeemed", "loyalty_members.lifetime_points_earned"]
+  notes: "Computed as a sum-over-sum (not an average of per-member ratios) to weight by member point volume. For per-tier comparisons, GROUP BY loyalty_members.tier."

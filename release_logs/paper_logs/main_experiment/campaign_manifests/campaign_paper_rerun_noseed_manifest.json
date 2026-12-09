@@ -1,0 +1,111 @@
+{
+  "name": "paper_rerun_noseed",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "3193475cf3bfe922dfebf9e63f5a2f2d4740b271",
+  "started": "2026-09-14T10:13:31.280070",
+  "iters": 3,
+  "workers": 3,
+  "runs": [
+    {
+      "label": "p2_noseed_ocg14_iter1",
+      "part": "2",
+      "system": "noseed",
+      "tier": 14,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_101907_p2_noseed_ocg14_iter1.json",
+      "finished": "2026-09-14T10:19:13.053445"
+    },
+    {
+      "label": "p2_noseed_ocg24_iter1",
+      "part": "2",
+      "system": "noseed",
+      "tier": 24,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_103054_p2_noseed_ocg24_iter1.json",
+      "finished": "2026-09-14T10:30:59.983805"
+    },
+    {
+      "label": "p2_noseed_ocg32_iter1",
+      "part": "2",
+      "system": "noseed",
+      "tier": 32,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_104935_p2_noseed_ocg32_iter1.json",
+      "finished": "2026-09-14T10:49:48.129427"
+    },
+    {
+      "label": "p2_noseed_ocg14_iter2",
+      "part": "2",
+      "system": "noseed",
+      "tier": 14,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_105653_p2_noseed_ocg14_iter2.json",
+      "finished": "2026-09-14T10:56:58.548945"
+    },
+    {
+      "label": "p2_noseed_ocg24_iter2",
+      "part": "2",
+      "system": "noseed",
+      "tier": 24,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_111342_p2_noseed_ocg24_iter2.json",
+      "finished": "2026-09-14T11:13:56.525325"
+    },
+    {
+      "label": "p2_noseed_ocg32_iter2",
+      "part": "2",
+      "system": "noseed",
+      "tier": 32,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_113428_p2_noseed_ocg32_iter2.json",
+      "finished": "2026-09-14T11:34:34.320653"
+    },
+    {
+      "label": "p2_noseed_ocg14_iter3",
+      "part": "2",
+      "system": "noseed",
+      "tier": 14,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_114010_p2_noseed_ocg14_iter3.json",
+      "finished": "2026-09-14T11:40:22.617783"
+    },
+    {
+      "label": "p2_noseed_ocg24_iter3",
+      "part": "2",
+      "system": "noseed",
+      "tier": 24,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_115622_p2_noseed_ocg24_iter3.json",
+      "finished": "2026-09-14T11:56:43.738100"
+    },
+    {
+      "label": "p2_noseed_ocg32_iter3",
+      "part": "2",
+      "system": "noseed",
+      "tier": 32,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260914_121538_p2_noseed_ocg32_iter3.json",
+      "finished": "2026-09-14T12:15:45.965141"
+    }
+  ],
+  "code_commit_launch": "7de9781c5c8271f7d64d1d4b10492b9bfcc86664",
+  "code_commit_note": "committed after the campaign; working tree at launch was this commit's content"
+}

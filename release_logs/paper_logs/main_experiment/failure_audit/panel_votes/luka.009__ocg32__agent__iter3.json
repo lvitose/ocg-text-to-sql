@@ -1,0 +1,74 @@
+{
+ "key": "luka.009__ocg32__agent__iter3",
+ "qid": "luka.009",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra sort_order helper column projected",
+    "confidence": 0.92,
+    "reason": "All three requested values (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and the row order match gold exactly; the system merely left its sort_order helper column in the SELECT list, which the positional comparator counts as a mismatch."
+   },
+   "raw": "{\"key\": \"luka.009__ocg32__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra sort_order helper column projected\", \"confidence\": 0.92, \"reason\": \"All three requested values (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and the row order match gold exactly; the system merely left its sort_order helper column in the SELECT list, which the positional comparator counts as a mismatch.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra helper sort_order column in the projection",
+    "confidence": 0.85,
+    "reason": "All three rows (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) match the gold exactly and are in the right order; the only difference is that the system leaked its sort_order helper as a fourth output column, which shifted the positional comparison."
+   },
+   "raw": "{\"key\": \"luka.009__ocg32__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra helper sort_order column in the projection\", \"confidence\": 0.85, \"reason\": \"All three rows (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) match the gold exactly and are in the right order; the only difference is that the system leaked its sort_order helper as a fourth output column, which shifted the positional comparison.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra helper sort_order column in the projection",
+    "confidence": 0.9,
+    "reason": "Tiers, member counts and averages are identical to gold (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and the row order is correct; the UNION ALL emitted an extra sort_order column, so the 0/3 positional verdict is a comparator artefact rather than a wrong answer."
+   },
+   "raw": "{\"key\": \"luka.009__ocg32__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra helper sort_order column in the projection\", \"confidence\": 0.9, \"reason\": \"Tiers, member counts and averages are identical to gold (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and the row order is correct; the UNION ALL emitted an extra sort_order column, so the 0/3 positional verdict is a comparator artefact rather than a wrong answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra sort_order helper column in the projection",
+    "confidence": 0.9,
+    "reason": "All three rows (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and their order match gold exactly; the UNION ALL emulation of ROLLUP simply leaked its sort_order helper into the SELECT list, so the mismatch is a comparison artefact rather than a different answer."
+   },
+   "raw": "{\"key\": \"luka.009__ocg32__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra sort_order helper column in the projection\", \"confidence\": 0.9, \"reason\": \"All three rows (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and their order match gold exactly; the UNION ALL emulation of ROLLUP simply leaked its sort_order helper into the SELECT list, so the mismatch is a comparison artefact rather than a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra helper sort_order column leaked into SELECT",
+    "confidence": 0.85,
+    "reason": "Tier, member counts and averages are all identical to gold (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and the row order is right; the UNION ALL emulation of ROLLUP only leaked its sort_order column into the output, which the positional comparator scored as 0/3."
+   },
+   "raw": "{\"key\": \"luka.009__ocg32__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"extra helper sort_order column leaked into SELECT\", \"confidence\": 0.85, \"reason\": \"Tier, member counts and averages are all identical to gold (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and the row order is right; the UNION ALL emulation of ROLLUP only leaked its sort_order column into the output, which the positional comparator scored as 0/3.\"}",
+   "usage": null
+  }
+ ]
+}

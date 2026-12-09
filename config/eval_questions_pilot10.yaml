@@ -1,0 +1,1724 @@
+# Pilot 10 — first batch of new benchmark questions, focused on hard / very_hard.
+# IDs deliberately offset (1001-1010) so they never collide with the existing 87.
+questions:
+- id: 1001
+  question: >-
+    What are the top 5 brands by net revenue from non-cancelled, non-returned
+    line items in 2025? Round revenue to 2 decimal places. Order from highest
+    to lowest.
+  expected_sql:
+  - |-
+    SELECT p.brand,
+           ROUND(SUM(oi.revenue_net), 2) AS net_revenue_2025
+    FROM g_order_items oi
+    JOIN g_orders o   ON oi.order_id    = o.order_id
+    JOIN g_products p ON oi.product_sku = p.sku
+    WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+      AND o.is_cancelled = FALSE
+      AND oi.is_return   = FALSE
+      AND p.brand IS NOT NULL
+    GROUP BY p.brand
+    ORDER BY net_revenue_2025 DESC
+    LIMIT 5
+  difficulty: hard
+  min_schema_size: 14
+
+- id: 1002
+  question: >-
+    For each carrier, looking only at shipments that were successfully delivered
+    in 2025, compute the median and P90 delivery delay in days, where delay
+    equals the actual delivery date minus the estimated delivery date. Restrict
+    to carriers with at least 50 such shipments. Order by P90 delay descending.
+    Round both delays to 2 decimals.
+  expected_sql:
+  - |-
+    SELECT carrier,
+           ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP
+                 (ORDER BY JULIAN(actual_delivery_date) - JULIAN(estimated_delivery_date))::DOUBLE, 2)
+             AS p50_delay_days,
+           ROUND(PERCENTILE_CONT(0.9) WITHIN GROUP
+                 (ORDER BY JULIAN(actual_delivery_date) - JULIAN(estimated_delivery_date))::DOUBLE, 2)
+             AS p90_delay_days
+    FROM shipments
+    WHERE shipment_status = 'delivered'
+      AND EXTRACT(YEAR FROM actual_delivery_date) = 2025
+    GROUP BY carrier
+    HAVING COUNT(*) >= 50
+    ORDER BY p90_delay_days DESC
+  difficulty: hard
+  min_schema_size: 14
+
+- id: 1003
+  question: >-
+    For customers whose first non-cancelled order was placed in 2024, what is
+    the 12-month retention rate? Define retention as having at least one
+    additional non-cancelled order within 365 days of the first. Return the
+    cohort size, the number retained, and the retention rate rounded to 4
+    decimals.
+  expected_sql:
+  - |-
+    WITH first_order AS (
+        SELECT customer_id, MIN(order_date) AS first_dt
+        FROM g_orders
+        WHERE customer_id IS NOT NULL AND is_cancelled = FALSE
+        GROUP BY customer_id
+    ),
+    cohort_2024 AS (
+        SELECT * FROM first_order WHERE EXTRACT(YEAR FROM first_dt) = 2024
+    ),
+    retained AS (
+        SELECT c.customer_id
+        FROM cohort_2024 c
+        JOIN g_orders o ON o.customer_id = c.customer_id
+        WHERE o.order_date  > c.first_dt
+          AND o.order_date <= c.first_dt + INTERVAL '365 days'
+          AND o.is_cancelled = FALSE
+        GROUP BY c.customer_id
+    )
+    SELECT COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL) AS retained,
+           COUNT(*) AS cohort_size,
+           ROUND(COUNT(*) FILTER (WHERE r.customer_id IS NOT NULL)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS retention_rate
+    FROM cohort_2024 c
+    LEFT JOIN retained r ON r.customer_id = c.customer_id
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1004
+  question: >-
+    For brands with at least 8 SKUs that generated any sales in 2025, what is
+    the net revenue share of each brand's top-selling SKU within the brand?
+    Use net revenue from non-cancelled orders, including returns. Show the 10
+    brands with the highest concentration. Include the brand, the number of
+    SKUs, the total brand net revenue rounded to 2 decimals, and the top-SKU
+    share rounded to 4 decimals. Order from most concentrated to least.
+  expected_sql:
+  - |-
+    WITH sku_rev AS (
+        SELECT p.brand, p.sku, SUM(oi.revenue_net) AS sku_rev
+        FROM g_order_items oi
+        JOIN g_orders   o ON oi.order_id    = o.order_id
+        JOIN g_products p ON oi.product_sku = p.sku
+        WHERE o.is_cancelled = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+          AND p.brand IS NOT NULL
+        GROUP BY p.brand, p.sku
+    ),
+    brand_total AS (
+        SELECT brand, COUNT(*) AS n_skus, SUM(sku_rev) AS total_rev
+        FROM sku_rev
+        GROUP BY brand
+        HAVING COUNT(*) >= 8
+    ),
+    top_sku AS (
+        SELECT brand, MAX(sku_rev) AS top_sku_rev FROM sku_rev GROUP BY brand
+    )
+    SELECT bt.brand, bt.n_skus,
+           ROUND(bt.total_rev::DOUBLE, 2) AS total_revenue,
+           ROUND((ts.top_sku_rev / NULLIF(bt.total_rev, 0))::DOUBLE, 4) AS top_sku_share
+    FROM brand_total bt
+    JOIN top_sku ts ON ts.brand = bt.brand
+    ORDER BY top_sku_share DESC
+    LIMIT 10
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1005
+  question: >-
+    Which product has the highest average review rating, considering only
+    products with at least 5 reviews? Return the product title, brand, the
+    average rating rounded to 4 decimals, the number of reviews, and the
+    number of units of that product (across all its variants) sold during
+    2025 from non-cancelled orders, excluding returned items. If multiple
+    products tie on average rating, prefer the one with the higher review
+    count.
+  expected_sql:
+  - |-
+    WITH best_group AS (
+        SELECT group_id,
+               AVG(rating) AS avg_rating,
+               COUNT(*)    AS n_reviews
+        FROM product_reviews
+        GROUP BY group_id
+        HAVING COUNT(*) >= 5
+        ORDER BY avg_rating DESC, n_reviews DESC
+        LIMIT 1
+    ),
+    units_2025 AS (
+        SELECT p.group_id,
+               SUM(oi.product_quantity) AS units_sold
+        FROM g_order_items oi
+        JOIN g_orders   o ON oi.order_id    = o.order_id
+        JOIN g_products p ON oi.product_sku = p.sku
+        WHERE o.is_cancelled = FALSE
+          AND oi.is_return   = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY p.group_id
+    )
+    SELECT ANY_VALUE(p.title) AS title,
+           ANY_VALUE(p.brand) AS brand,
+           ROUND(bg.avg_rating::DOUBLE, 4) AS avg_rating,
+           bg.n_reviews,
+           COALESCE(u.units_sold, 0) AS units_sold_2025
+    FROM best_group bg
+    JOIN g_products p ON p.group_id = bg.group_id
+    LEFT JOIN units_2025 u ON u.group_id = bg.group_id
+    GROUP BY bg.group_id, bg.avg_rating, bg.n_reviews, u.units_sold
+  difficulty: hard
+  min_schema_size: 14
+
+- id: 1006
+  question: >-
+    Looking at non-cancelled orders placed between January 1 and March 31 of
+    2025, what fraction of the total net revenue came from orders that were
+    attributed to at least one marketing campaign? Return the attributed
+    revenue and the total revenue, both rounded to 2 decimals, and the
+    attributed share rounded to 4 decimals.
+  expected_sql:
+  - |-
+    WITH q1 AS (
+        SELECT order_id, total_amount_net
+        FROM g_orders
+        WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31'
+          AND is_cancelled = FALSE
+    ),
+    attributed_orders AS (
+        SELECT DISTINCT order_id FROM campaign_attributions
+    )
+    SELECT ROUND(SUM(CASE WHEN ao.order_id IS NOT NULL THEN q1.total_amount_net ELSE 0 END)::DOUBLE, 2)
+             AS attributed_revenue,
+           ROUND(SUM(q1.total_amount_net)::DOUBLE, 2) AS total_revenue,
+           ROUND(SUM(CASE WHEN ao.order_id IS NOT NULL THEN q1.total_amount_net ELSE 0 END)::DOUBLE
+                 / NULLIF(SUM(q1.total_amount_net), 0), 4) AS attributed_share
+    FROM q1
+    LEFT JOIN attributed_orders ao ON q1.order_id = ao.order_id
+  difficulty: very_hard
+  min_schema_size: 24
+
+- id: 1007
+  question: >-
+    For each payment processor that handled at least 100 authorization
+    transactions in 2025, what fraction of those authorizations were flagged
+    as high-risk, defined as having a risk score greater than 0.7? Return the
+    number of authorizations, the number flagged as high-risk, and the share
+    rounded to 4 decimals. Order from highest share to lowest.
+  expected_sql:
+  - |-
+    SELECT payment_processor,
+           COUNT(*) AS n_authorizations,
+           SUM(CASE WHEN risk_score > 0.7 THEN 1 ELSE 0 END) AS n_high_risk,
+           ROUND(SUM(CASE WHEN risk_score > 0.7 THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS high_risk_share
+    FROM payment_transactions
+    WHERE transaction_type = 'authorization'
+      AND EXTRACT(YEAR FROM processed_at) = 2025
+    GROUP BY payment_processor
+    HAVING COUNT(*) >= 100
+    ORDER BY high_risk_share DESC
+  difficulty: very_hard
+  min_schema_size: 24
+
+- id: 1008
+  question: >-
+    What is the win rate of CRM opportunities, broken down by the industry of
+    the lead that originated each opportunity? Consider only industries with
+    at least 10 opportunities that have been closed (i.e. either won or
+    lost). For each such industry, return the industry name, the number of
+    closed opportunities, the number won, and the win rate rounded to 4
+    decimals. Order from highest win rate to lowest.
+  expected_sql:
+  - |-
+    SELECT cl.industry,
+           COUNT(*) AS n_closed,
+           SUM(CASE WHEN co.stage = 'closed_won' THEN 1 ELSE 0 END) AS n_won,
+           ROUND(SUM(CASE WHEN co.stage = 'closed_won' THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS win_rate
+    FROM crm_opportunities co
+    JOIN crm_leads        cl ON co.lead_id = cl.lead_id
+    WHERE co.stage IN ('closed_won', 'closed_lost')
+      AND cl.industry IS NOT NULL
+    GROUP BY cl.industry
+    HAVING COUNT(*) >= 10
+    ORDER BY win_rate DESC
+  difficulty: hard
+  min_schema_size: 32
+
+- id: 1009
+  question: >-
+    For loyalty members at the gold or platinum tier who have redeemed points
+    at least once, how many days on average passed between when each member
+    enrolled in the loyalty programme and the date they first redeemed
+    points? Show one row per tier plus an OVERALL row covering both tiers
+    together, with the number of members and the average days rounded to 2
+    decimals.
+  expected_sql:
+  - |-
+    WITH first_redeem AS (
+        SELECT member_id, MIN(transaction_date) AS first_redeem_dt
+        FROM loyalty_transactions
+        WHERE transaction_type = 'redeem'
+        GROUP BY member_id
+    )
+    SELECT COALESCE(lm.tier, 'OVERALL') AS tier,
+           COUNT(*) AS n_members,
+           ROUND(AVG(JULIAN(fr.first_redeem_dt) - JULIAN(lm.enrollment_date))::DOUBLE, 2)
+             AS avg_days_to_first_redeem
+    FROM loyalty_members lm
+    JOIN first_redeem    fr ON fr.member_id = lm.member_id
+    WHERE lm.tier IN ('gold', 'platinum')
+    GROUP BY ROLLUP(lm.tier)
+    ORDER BY tier
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1011
+  question: >-
+    Compare Digitaledge and Smarttech head-to-head on their 2025 sales.
+    For each of the two brands, return: the total net revenue from
+    non-cancelled orders in 2025; the total number of units sold; the total
+    number of units returned; the share of sold units that were subsequently
+    returned in those same orders (a positive proportion); and the number of
+    distinct customers who placed at least one non-cancelled order containing
+    one of the brand's products in 2025. Round revenue to 2 decimals and the
+    return rate to 4 decimals. Return one row per brand, ordered alphabetically
+    by brand.
+  expected_sql:
+  - |-
+    WITH order_lines_2025 AS (
+        SELECT p.brand,
+               oi.product_quantity AS qty,
+               oi.is_return,
+               oi.revenue_net,
+               o.customer_id
+        FROM g_order_items oi
+        JOIN g_orders   o ON oi.order_id    = o.order_id
+        JOIN g_products p ON oi.product_sku = p.sku
+        WHERE p.brand IN ('DigitalEdge', 'SmartTech')
+          AND o.is_cancelled = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+    )
+    SELECT brand,
+           ROUND(SUM(revenue_net)::DOUBLE, 2) AS net_revenue_2025,
+           SUM(qty)      FILTER (WHERE NOT is_return)         AS units_sold,
+           SUM(ABS(qty)) FILTER (WHERE is_return)             AS units_returned,
+           ROUND(
+               (SUM(ABS(qty)) FILTER (WHERE is_return))::DOUBLE
+               / NULLIF(SUM(qty) FILTER (WHERE NOT is_return), 0),
+               4
+           ) AS return_rate,
+           COUNT(DISTINCT customer_id)
+             FILTER (WHERE customer_id IS NOT NULL) AS n_customers
+    FROM order_lines_2025
+    GROUP BY brand
+    ORDER BY brand
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1012
+  question: >-
+    Compare TechSource GmbH, Dragon Electronics Ltd, and SmartParts AG on
+    their 2025 procurement performance. For each of these three suppliers,
+    return the total number of purchase orders placed in 2025, the
+    cancellation rate (cancelled purchase orders divided by all purchase
+    orders), the on-time delivery rate among delivered purchase orders
+    (delivered on or before the expected delivery date, divided by all
+    delivered purchase orders), and the average lead time in days for
+    delivered purchase orders (actual delivery date minus order date).
+    Round all rates to 4 decimals and the average lead time to 2 decimals.
+    Show one row per supplier, ordered alphabetically by supplier name.
+  expected_sql:
+  - |-
+    WITH po_2025 AS (
+        SELECT s.supplier_name,
+               po.status,
+               po.order_date,
+               po.expected_delivery_date,
+               po.actual_delivery_date
+        FROM supplier_purchase_orders po
+        JOIN suppliers s ON s.supplier_id = po.supplier_id
+        WHERE s.supplier_name IN ('TechSource GmbH',
+                                  'Dragon Electronics Ltd',
+                                  'SmartParts AG')
+          AND EXTRACT(YEAR FROM po.order_date) = 2025
+    )
+    SELECT supplier_name,
+           COUNT(*) AS n_pos,
+           ROUND(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS cancellation_rate,
+           ROUND(SUM(CASE WHEN status = 'delivered'
+                          AND actual_delivery_date <= expected_delivery_date
+                          THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END), 0), 4)
+             AS on_time_rate,
+           ROUND(AVG(JULIAN(actual_delivery_date) - JULIAN(order_date))
+                   FILTER (WHERE status = 'delivered')::DOUBLE, 2)
+             AS avg_lead_time_days
+    FROM po_2025
+    GROUP BY supplier_name
+    ORDER BY supplier_name
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1013
+  question: >-
+    Looking at all delivered purchase orders placed in 2025 from suppliers
+    based in Germany, what was the on-time delivery rate (the share of
+    delivered purchase orders that arrived on or before the expected delivery
+    date)? Also include the total number of such delivered purchase orders
+    and the median lead time in days (actual delivery date minus order date).
+    Round the rate to 4 decimals and the median lead time to 2 decimals.
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_delivered_pos,
+           ROUND(SUM(CASE WHEN po.actual_delivery_date <= po.expected_delivery_date
+                          THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS on_time_rate,
+           ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP
+                 (ORDER BY JULIAN(po.actual_delivery_date) - JULIAN(po.order_date))::DOUBLE, 2)
+             AS median_lead_time_days
+    FROM supplier_purchase_orders po
+    JOIN suppliers s ON s.supplier_id = po.supplier_id
+    WHERE s.country = 'DE'
+      AND po.status = 'delivered'
+      AND EXTRACT(YEAR FROM po.order_date) = 2025
+  difficulty: hard
+  min_schema_size: 14
+
+- id: 1014
+  question: >-
+    For HomeGoods Europe GmbH, considering only purchase orders placed in
+    2025 that were successfully delivered, what is the total number of such
+    purchase orders, the average lead time in days (actual delivery date
+    minus order date), and the on-time delivery rate (the share of those
+    delivered purchase orders that arrived on or before the expected delivery
+    date)? Round the average lead time to 2 decimals and the on-time rate to
+    4 decimals.
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_delivered_pos,
+           ROUND(AVG(JULIAN(po.actual_delivery_date) - JULIAN(po.order_date))::DOUBLE, 2)
+             AS avg_lead_time_days,
+           ROUND(SUM(CASE WHEN po.actual_delivery_date <= po.expected_delivery_date
+                          THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS on_time_rate
+    FROM supplier_purchase_orders po
+    JOIN suppliers s ON s.supplier_id = po.supplier_id
+    WHERE s.supplier_name = 'HomeGoods Europe GmbH'
+      AND po.status = 'delivered'
+      AND EXTRACT(YEAR FROM po.order_date) = 2025
+  difficulty: hard
+  min_schema_size: 14
+
+- id: 1015
+  question: >-
+    Compare on-time delivery performance between Chinese suppliers and German
+    suppliers in 2025. For each of the two countries, considering only
+    delivered purchase orders placed in 2025, return the country code, the
+    total number of delivered purchase orders, and the on-time delivery rate
+    (the share of those purchase orders that arrived on or before the
+    expected delivery date). Round the rate to 4 decimals. Order rows by
+    country code.
+  expected_sql:
+  - |-
+    SELECT s.country,
+           COUNT(*) AS n_delivered_pos,
+           ROUND(SUM(CASE WHEN po.actual_delivery_date <= po.expected_delivery_date
+                          THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS on_time_rate
+    FROM supplier_purchase_orders po
+    JOIN suppliers s ON s.supplier_id = po.supplier_id
+    WHERE s.country IN ('CN', 'DE')
+      AND po.status = 'delivered'
+      AND EXTRACT(YEAR FROM po.order_date) = 2025
+    GROUP BY s.country
+    ORDER BY s.country
+  difficulty: hard
+  min_schema_size: 14
+
+- id: 1016
+  question: >-
+    What is the total CHF-denominated value of non-cancelled purchase orders
+    placed in 2025 with suppliers based in Switzerland? Also return how many
+    such purchase orders there were. Round the total to 2 decimals.
+  expected_sql:
+  - |-
+    SELECT ROUND(SUM(po.total_amount)::DOUBLE, 2) AS chf_total_value,
+           COUNT(*) AS n_pos
+    FROM supplier_purchase_orders po
+    JOIN suppliers s ON s.supplier_id = po.supplier_id
+    WHERE s.country  = 'CH'
+      AND po.currency = 'CHF'
+      AND po.status  <> 'cancelled'
+      AND EXTRACT(YEAR FROM po.order_date) = 2025
+  difficulty: hard
+  min_schema_size: 14
+
+- id: 1017
+  question: >-
+    Compare the gold and platinum loyalty tiers head-to-head. For each of the
+    two tiers, return: the number of members, the average lifetime points
+    earned per member, the average lifetime points redeemed per member, the
+    lifetime redemption rate computed as the total redeemed points across
+    all members in the tier divided by the total earned points across all
+    members in the tier, and the share of members in that tier who redeemed
+    points at least once during 2025. Round the averages to 2 decimals and
+    the rates to 4 decimals. Return one row per tier, ordered alphabetically
+    by tier name.
+  expected_sql:
+  - |-
+    WITH redeemed_2025 AS (
+        SELECT DISTINCT member_id
+        FROM loyalty_transactions
+        WHERE transaction_type = 'redeem'
+          AND EXTRACT(YEAR FROM transaction_date) = 2025
+    )
+    SELECT lm.tier,
+           COUNT(*) AS n_members,
+           ROUND(AVG(lm.lifetime_points_earned)::DOUBLE, 2)   AS avg_lifetime_earned,
+           ROUND(AVG(lm.lifetime_points_redeemed)::DOUBLE, 2) AS avg_lifetime_redeemed,
+           ROUND(SUM(lm.lifetime_points_redeemed)::DOUBLE
+                 / NULLIF(SUM(lm.lifetime_points_earned), 0), 4) AS lifetime_redeem_rate,
+           ROUND(COUNT(*) FILTER (WHERE r.member_id IS NOT NULL)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS share_redeemed_2025
+    FROM loyalty_members lm
+    LEFT JOIN redeemed_2025 r ON r.member_id = lm.member_id
+    WHERE lm.tier IN ('gold', 'platinum')
+    GROUP BY lm.tier
+    ORDER BY lm.tier
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1018
+  question: >-
+    As of May 3, 2026, identify at-risk loyalty members in each tier, where
+    "at-risk" means a currently active member whose most recent loyalty
+    activity was more than 90 days ago (i.e. earlier than February 2, 2026).
+    For each tier, return the tier name, the number of at-risk members in
+    that tier, and the average current points balance among those at-risk
+    members rounded to 2 decimals. Order rows alphabetically by tier name.
+  expected_sql:
+  - |-
+    SELECT tier,
+           COUNT(*) AS n_at_risk,
+           ROUND(AVG(points_balance)::DOUBLE, 2) AS avg_points_balance
+    FROM loyalty_members
+    WHERE status = 'active'
+      AND last_activity_date < DATE '2026-05-03' - INTERVAL '90 days'
+    GROUP BY tier
+    ORDER BY tier
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1019
+  question: >-
+    What is the gross magin we made on the supplier Milano Fashion,
+    excluding cancelled orders and excluding returns?
+  expected_sql:
+  - |-
+    SELECT ROUND(SUM(oi.margin_gross)::DOUBLE, 2) AS gross_margin
+    FROM g_order_items oi
+    JOIN g_orders   o ON oi.order_id    = o.order_id
+    JOIN g_products p ON oi.product_sku = p.sku
+    JOIN suppliers  s ON p.supplier_id  = s.supplier_id
+    WHERE s.supplier_name = 'Milano Fashion SRL'
+      AND o.is_cancelled  = FALSE
+      AND oi.is_return    = FALSE
+  difficulty: easy
+  min_schema_size: 14
+
+- id: 1020
+  question: How many products does the brand DigitalEdge have in the catalogue?
+  expected_sql:
+  - SELECT COUNT(*) AS n_products FROM g_products WHERE brand = 'DigitalEdge'
+  difficulty: easy
+  min_schema_size: 14
+
+- id: 1021
+  question: How many marketing campaigns started in 2025?
+  expected_sql:
+  - SELECT COUNT(*) AS n_campaigns FROM marketing_campaigns WHERE EXTRACT(YEAR FROM start_date) = 2025
+  difficulty: easy
+  min_schema_size: 24
+
+- id: 1022
+  question: >-
+    What was our total advertising spend in 2025, broken down by marketing
+    channel? Return the channel and the total spend rounded to 2 decimals.
+    Order from highest spend to lowest.
+  expected_sql:
+  - |-
+    SELECT mc.channel,
+           ROUND(SUM(s.spend_amount)::DOUBLE, 2) AS total_spend
+    FROM campaign_daily_spend  s
+    JOIN marketing_campaigns mc ON s.campaign_id = mc.campaign_id
+    WHERE EXTRACT(YEAR FROM s.spend_date) = 2025
+    GROUP BY mc.channel
+    ORDER BY total_spend DESC
+  difficulty: hard
+  min_schema_size: 24
+
+- id: 1023
+  question: >-
+    Which payment processor handled the largest refund volume in 2025?
+    Return the processor name and the total refund amount as a positive
+    value, rounded to 2 decimals.
+  expected_sql:
+  - |-
+    SELECT payment_processor,
+           ROUND(SUM(ABS(amount))::DOUBLE, 2) AS total_refund_amount
+    FROM payment_transactions
+    WHERE transaction_type = 'refund'
+      AND EXTRACT(YEAR FROM processed_at) = 2025
+    GROUP BY payment_processor
+    ORDER BY total_refund_amount DESC
+    LIMIT 1
+  difficulty: hard
+  min_schema_size: 24
+
+- id: 1024
+  question: >-
+    For each payment processor in 2025, what is the chargeback rate, defined
+    as the number of chargeback transactions divided by the number of capture
+    transactions? Return the processor, the number of chargebacks, the number
+    of captures, and the rate rounded to 4 decimals. Order from highest rate
+    to lowest.
+  expected_sql:
+  - |-
+    SELECT payment_processor,
+           SUM(CASE WHEN transaction_type = 'chargeback' THEN 1 ELSE 0 END) AS n_chargebacks,
+           SUM(CASE WHEN transaction_type = 'capture'    THEN 1 ELSE 0 END) AS n_captures,
+           ROUND(SUM(CASE WHEN transaction_type = 'chargeback' THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(SUM(CASE WHEN transaction_type = 'capture' THEN 1 ELSE 0 END), 0), 4)
+             AS chargeback_rate
+    FROM payment_transactions
+    WHERE EXTRACT(YEAR FROM processed_at) = 2025
+    GROUP BY payment_processor
+    ORDER BY chargeback_rate DESC
+  difficulty: very_hard
+  min_schema_size: 24
+
+- id: 1025
+  question: How many full-time employees did we hire during 2025?
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_full_time_hires_2025
+    FROM employees
+    WHERE employment_type = 'full_time'
+      AND EXTRACT(YEAR FROM hire_date) = 2025
+  difficulty: hard
+  min_schema_size: 24
+
+- id: 1026
+  question: >-
+    Looking only at payment captures whose original currency is EUR (do not
+    convert any other currencies to EUR), what was the year-over-year growth
+    from 2024 to 2025? Return the 2024 total and the 2025 total, both rounded
+    to 2 decimals, plus the growth expressed as a proportion (2025 minus 2024
+    over 2024) rounded to 4 decimals.
+  expected_sql:
+  - |-
+    WITH eur_captures AS (
+        SELECT EXTRACT(YEAR FROM processed_at) AS y,
+               SUM(amount) AS total
+        FROM payment_transactions
+        WHERE currency = 'EUR'
+          AND transaction_type = 'capture'
+          AND EXTRACT(YEAR FROM processed_at) IN (2024, 2025)
+        GROUP BY 1
+    )
+    SELECT ROUND(MAX(CASE WHEN y = 2024 THEN total END)::DOUBLE, 2) AS total_2024,
+           ROUND(MAX(CASE WHEN y = 2025 THEN total END)::DOUBLE, 2) AS total_2025,
+           ROUND(((MAX(CASE WHEN y = 2025 THEN total END)
+                   - MAX(CASE WHEN y = 2024 THEN total END))
+                  / NULLIF(MAX(CASE WHEN y = 2024 THEN total END), 0))::DOUBLE, 4)
+             AS yoy_growth
+    FROM eur_captures
+  difficulty: very_hard
+  min_schema_size: 24
+
+- id: 1027
+  question: >-
+    Compare the return on advertising spend (ROAS) of the Google Ads channel
+    and the Meta Ads channel in 2025. For each of the two channels, return
+    the channel, the total ad spend, the total attributed revenue from
+    non-cancelled orders, and the ROAS (attributed revenue divided by spend)
+    rounded to 4 decimals. Round monetary values to 2 decimals. Order
+    alphabetically by channel name.
+  expected_sql:
+  - |-
+    WITH spend_2025 AS (
+        SELECT mc.channel, SUM(s.spend_amount) AS spend
+        FROM campaign_daily_spend  s
+        JOIN marketing_campaigns mc ON s.campaign_id = mc.campaign_id
+        WHERE EXTRACT(YEAR FROM s.spend_date) = 2025
+          AND mc.channel IN ('google_ads', 'meta_ads')
+        GROUP BY mc.channel
+    ),
+    revenue_2025 AS (
+        SELECT mc.channel,
+               SUM(o.total_amount * ca.attribution_weight) AS attributed_revenue
+        FROM campaign_attributions ca
+        JOIN marketing_campaigns mc ON ca.campaign_id = mc.campaign_id
+        JOIN g_orders o ON ca.order_id = o.order_id
+        WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+          AND o.is_cancelled = FALSE
+          AND mc.channel IN ('google_ads', 'meta_ads')
+        GROUP BY mc.channel
+    )
+    SELECT s.channel,
+           ROUND(s.spend::DOUBLE, 2) AS spend,
+           ROUND(COALESCE(r.attributed_revenue, 0)::DOUBLE, 2) AS attributed_revenue,
+           ROUND((COALESCE(r.attributed_revenue, 0) / NULLIF(s.spend, 0))::DOUBLE, 4) AS roas
+    FROM spend_2025 s
+    LEFT JOIN revenue_2025 r ON r.channel = s.channel
+    ORDER BY s.channel
+  difficulty: hard
+  min_schema_size: 24
+
+- id: 1028
+  question: >-
+    Which CRM lead source has the highest conversion rate, defined as the
+    share of leads from that source that ultimately converted? Return the
+    lead source, the number of leads, the number that converted, and the
+    conversion rate rounded to 4 decimals. Order from highest rate to lowest.
+  expected_sql:
+  - |-
+    SELECT lead_source,
+           COUNT(*) AS n_leads,
+           SUM(CASE WHEN status = 'converted' THEN 1 ELSE 0 END) AS n_converted,
+           ROUND(SUM(CASE WHEN status = 'converted' THEN 1 ELSE 0 END)::DOUBLE
+                 / NULLIF(COUNT(*), 0), 4) AS conversion_rate
+    FROM crm_leads
+    WHERE lead_source IS NOT NULL
+    GROUP BY lead_source
+    ORDER BY conversion_rate DESC
+  difficulty: hard
+  min_schema_size: 32
+
+- id: 1029
+  question: >-
+    For each CRM opportunity stage, return the number of opportunities, the
+    average number of days the opportunity has spent in the pipeline rounded
+    to 2 decimals, and the median deal amount rounded to 2 decimals. Order
+    alphabetically by stage name.
+  expected_sql:
+  - |-
+    SELECT stage,
+           COUNT(*) AS n_opportunities,
+           ROUND(AVG(days_in_pipeline)::DOUBLE, 2) AS avg_days_in_pipeline,
+           ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY amount)::DOUBLE, 2)
+             AS median_amount
+    FROM crm_opportunities
+    GROUP BY stage
+    ORDER BY stage
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1030
+  question: How many critical (sev1) application incidents occurred in 2025?
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_critical_incidents
+    FROM application_incidents
+    WHERE severity = 'sev1_critical'
+      AND EXTRACT(YEAR FROM detected_at) = 2025
+  difficulty: easy
+  min_schema_size: 24
+
+- id: 1031
+  question: >-
+    For each supplier country, what is the total gross product revenue in
+    2025 from products that both received at least one verified review and
+    went out of stock at least once in 2025? Only include non-return product
+    items from non-cancelled orders. Round revenue to 2 decimal places and
+    order by revenue descending.
+  expected_sql:
+  - |-
+    SELECT s.country,
+           ROUND(SUM(oi.revenue_gross), 2) AS total_revenue
+    FROM g_order_items oi
+    JOIN g_products p ON oi.product_sku = p.sku
+    JOIN suppliers  s ON p.supplier_id  = s.supplier_id
+    JOIN g_orders   o ON oi.order_id    = o.order_id
+    WHERE oi.item_type = 'product'
+      AND oi.is_return = FALSE
+      AND o.is_cancelled = FALSE
+      AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01'
+      AND EXISTS (
+          SELECT 1 FROM product_reviews r
+          WHERE r.group_id = p.group_id AND r.verified_purchase = TRUE
+      )
+      AND EXISTS (
+          SELECT 1 FROM inventory_snapshots i
+          WHERE i.sku = p.sku AND i.is_out_of_stock = TRUE
+            AND i.snapshot_date >= '2025-01-01'
+            AND i.snapshot_date < '2026-01-01'
+      )
+    GROUP BY s.country
+    ORDER BY total_revenue DESC
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1032
+  question: >-
+    For each supplier, what percentage of their active catalog products went
+    out of stock at least once during 2025, and how much gross product
+    revenue did those out-of-stock products generate in 2025? Exclude
+    returns and cancelled orders. Show the supplier name, the active product
+    count, the out-of-stock active product count, the out-of-stock rate
+    rounded to 4 decimals, and total revenue rounded to 2 decimals. Order
+    by total revenue descending.
+  expected_sql:
+  - |-
+    WITH active_products AS (
+        SELECT supplier_id, sku FROM g_products WHERE is_active = TRUE
+    ),
+    oos_products AS (
+        SELECT DISTINCT sku FROM inventory_snapshots
+        WHERE snapshot_date >= '2025-01-01' AND snapshot_date < '2026-01-01'
+          AND is_out_of_stock = TRUE
+    ),
+    revenue AS (
+        SELECT p.supplier_id, SUM(oi.revenue_gross) AS total_revenue
+        FROM g_order_items oi
+        JOIN g_products p ON oi.product_sku = p.sku
+        JOIN g_orders   o ON oi.order_id    = o.order_id
+        WHERE oi.item_type = 'product'
+          AND oi.is_return = FALSE
+          AND o.is_cancelled = FALSE
+          AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01'
+          AND oi.product_sku IN (SELECT sku FROM oos_products)
+        GROUP BY p.supplier_id
+    )
+    SELECT s.supplier_name,
+           COUNT(DISTINCT ap.sku) AS active_product_count,
+           COUNT(DISTINCT CASE WHEN oop.sku IS NOT NULL THEN ap.sku END) AS out_of_stock_active_product_count,
+           ROUND(COUNT(DISTINCT CASE WHEN oop.sku IS NOT NULL THEN ap.sku END) * 1.0
+                 / NULLIF(COUNT(DISTINCT ap.sku), 0), 4) AS out_of_stock_rate,
+           ROUND(COALESCE(r.total_revenue, 0), 2) AS total_revenue
+    FROM suppliers s
+    LEFT JOIN active_products ap ON s.supplier_id = ap.supplier_id
+    LEFT JOIN oos_products    oop ON ap.sku = oop.sku
+    LEFT JOIN revenue         r   ON s.supplier_id = r.supplier_id
+    GROUP BY s.supplier_name, r.total_revenue
+    ORDER BY total_revenue DESC, s.supplier_name ASC
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1033
+  question: >-
+    Build a supplier scorecard for 2025: for each supplier, return the
+    supplier name, the number of active catalog products, the all-time
+    average rating from verified-purchase reviews tied to the specific
+    product variants that supplier provides (match reviews to that
+    supplier only when the reviewed item appears as one of the supplier's
+    own catalog SKUs), and the total gross revenue in 2025 from completed
+    product purchases (excluding returns and cancelled orders). Round the
+    rating and revenue to 2 decimals. Order by revenue descending, then
+    by supplier name ascending.
+  expected_sql:
+  - |-
+    WITH active_products AS (
+        SELECT supplier_id, COUNT(DISTINCT sku) AS active_product_count
+        FROM g_products WHERE is_active = TRUE GROUP BY supplier_id
+    ),
+    reviews AS (
+        SELECT p.supplier_id, AVG(r.rating) AS avg_verified_rating
+        FROM g_products p
+        JOIN product_reviews r ON p.sku = r.sku
+        WHERE r.verified_purchase = TRUE
+        GROUP BY p.supplier_id
+    ),
+    revenue AS (
+        SELECT p.supplier_id, SUM(oi.revenue_gross) AS total_revenue
+        FROM g_order_items oi
+        JOIN g_products p ON oi.product_sku = p.sku
+        JOIN g_orders   o ON oi.order_id    = o.order_id
+        WHERE oi.item_type = 'product'
+          AND oi.is_return = FALSE
+          AND o.is_cancelled = FALSE
+          AND oi.order_date >= '2025-01-01' AND oi.order_date < '2026-01-01'
+        GROUP BY p.supplier_id
+    )
+    SELECT s.supplier_name,
+           COALESCE(ap.active_product_count, 0) AS active_product_count,
+           ROUND(r.avg_verified_rating, 2) AS avg_verified_rating,
+           ROUND(COALESCE(rev.total_revenue, 0), 2) AS total_revenue
+    FROM suppliers s
+    LEFT JOIN active_products ap  ON s.supplier_id = ap.supplier_id
+    LEFT JOIN reviews         r   ON s.supplier_id = r.supplier_id
+    LEFT JOIN revenue         rev ON s.supplier_id = rev.supplier_id
+    ORDER BY total_revenue DESC, s.supplier_name ASC
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1034
+  question: >-
+    For each carrier, what is the average rating across reviews tied to
+    the specific product variants that were shipped by that carrier (match
+    each shipped variant directly against reviews on that exact variant)?
+    Round to 2 decimal places. Order by rating descending.
+  expected_sql:
+  - |-
+    SELECT s.carrier,
+           ROUND(AVG(r.rating), 2) AS avg_rating
+    FROM shipments       s
+    JOIN g_orders        o  ON s.order_id     = o.order_id
+    JOIN g_order_items   oi ON o.order_id     = oi.order_id
+    JOIN g_products      p  ON oi.product_sku = p.sku
+    JOIN product_reviews r  ON p.sku          = r.sku
+    WHERE oi.item_type = 'product'
+    GROUP BY s.carrier
+    ORDER BY avg_rating DESC
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1035
+  question: >-
+    Identify the top 10 product items with the highest 2025 inventory
+    turnover, where turnover is defined as units sold during 2025 divided
+    by the average inventory level recorded across all daily snapshots in
+    2025. Use only non-cancelled, non-returned product line items as units
+    sold. Restrict to items whose average inventory level is strictly
+    positive. Return the product title, brand, total units sold, average
+    inventory level rounded to 2 decimals, and turnover ratio rounded to 4
+    decimals. Order from highest turnover to lowest.
+  expected_sql:
+  - |-
+    WITH sales AS (
+        SELECT oi.product_sku AS sku, SUM(oi.product_quantity) AS units_sold
+        FROM g_order_items oi
+        JOIN g_orders o ON oi.order_id = o.order_id
+        WHERE o.is_cancelled = FALSE AND oi.is_return = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY oi.product_sku
+    ),
+    inv AS (
+        SELECT sku, AVG(stock_quantity) AS avg_inventory
+        FROM inventory_snapshots
+        WHERE EXTRACT(YEAR FROM snapshot_date) = 2025
+        GROUP BY sku
+    )
+    SELECT p.title,
+           p.brand,
+           s.units_sold,
+           ROUND(inv.avg_inventory::DOUBLE, 2) AS avg_inventory_2025,
+           ROUND((s.units_sold::DOUBLE / NULLIF(inv.avg_inventory, 0)), 4) AS turnover_ratio
+    FROM sales s
+    JOIN inv         ON inv.sku = s.sku
+    JOIN g_products p ON p.sku   = s.sku
+    WHERE inv.avg_inventory > 0
+    ORDER BY turnover_ratio DESC
+    LIMIT 10
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1037
+  question: >-
+    For each warehouse that fulfilled deliveries during 2025, return the
+    total net revenue from delivered shipments originating there (looking
+    at non-cancelled, non-returned line items only), the number of
+    warehouse shifts worked at that location during 2025, the number of
+    distinct workers who worked any shift there in 2025, and the average
+    items picked per shift rounded to 2 decimals. Order from highest
+    revenue to lowest.
+  expected_sql:
+  - |-
+    WITH ship_rev AS (
+        SELECT sh.origin_warehouse,
+               SUM(oi.revenue_net) AS total_revenue
+        FROM shipments     sh
+        JOIN g_orders      o  ON sh.order_id = o.order_id
+        JOIN g_order_items oi ON oi.order_id = o.order_id
+        WHERE sh.shipment_status = 'delivered'
+          AND o.is_cancelled = FALSE AND oi.is_return = FALSE
+          AND EXTRACT(YEAR FROM sh.actual_delivery_date) = 2025
+        GROUP BY sh.origin_warehouse
+    ),
+    shifts_2025 AS (
+        SELECT warehouse_location,
+               COUNT(*)                       AS n_shifts,
+               COUNT(DISTINCT employee_id)    AS n_workers,
+               ROUND(AVG(items_picked)::DOUBLE, 2) AS avg_items_picked_per_shift
+        FROM warehouse_shifts
+        WHERE EXTRACT(YEAR FROM shift_date) = 2025
+        GROUP BY warehouse_location
+    )
+    SELECT s.warehouse_location,
+           ROUND(COALESCE(sr.total_revenue, 0)::DOUBLE, 2) AS total_revenue_2025,
+           s.n_shifts,
+           s.n_workers,
+           s.avg_items_picked_per_shift
+    FROM shifts_2025 s
+    LEFT JOIN ship_rev sr ON sr.origin_warehouse = s.warehouse_location
+    ORDER BY total_revenue_2025 DESC
+  difficulty: very_hard
+  min_schema_size: 24
+
+- id: 1038
+  question: >-
+    Identify the top 3 executives by total signed contract value in 2025,
+    where a signed contract is any contract whose status is not 'draft' and
+    whose signed date falls in 2025. For each executive return their full
+    name (first name, space, last name), the total signed contract value
+    rounded to 2 decimals, the number of contracts signed, and the number
+    of CRM activities of type 'call' and of type 'email' they logged during
+    2025. Order from highest signed value to lowest.
+  expected_sql:
+  - |-
+    WITH execs AS (
+        SELECT employee_id, first_name, last_name
+        FROM employees WHERE role = 'executive'
+    ),
+    contracts_2025 AS (
+        SELECT signed_by_employee_id AS rep_id,
+               SUM(value_total) AS total_contract_value,
+               COUNT(*) AS n_contracts
+        FROM crm_contracts
+        WHERE status != 'draft'
+          AND EXTRACT(YEAR FROM signed_date) = 2025
+        GROUP BY signed_by_employee_id
+    ),
+    activities AS (
+        SELECT owner_id AS rep_id,
+               SUM(CASE WHEN activity_type = 'call'  THEN 1 ELSE 0 END) AS n_calls,
+               SUM(CASE WHEN activity_type = 'email' THEN 1 ELSE 0 END) AS n_emails
+        FROM crm_activities
+        WHERE EXTRACT(YEAR FROM activity_date) = 2025
+        GROUP BY owner_id
+    )
+    SELECT e.first_name || ' ' || e.last_name AS rep_name,
+           ROUND(COALESCE(c.total_contract_value, 0)::DOUBLE, 2) AS total_signed_value,
+           COALESCE(c.n_contracts, 0) AS n_contracts,
+           COALESCE(a.n_calls,  0) AS n_calls,
+           COALESCE(a.n_emails, 0) AS n_emails
+    FROM execs e
+    LEFT JOIN contracts_2025 c ON c.rep_id = e.employee_id
+    LEFT JOIN activities     a ON a.rep_id = e.employee_id
+    ORDER BY total_signed_value DESC
+    LIMIT 3
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1039
+  question: >-
+    Identify the top 10 platinum-tier loyalty members by a composite 2025
+    score defined as (their total net revenue from non-cancelled, non-
+    returned orders in 2025) plus 0.5 times (the total monetary value of
+    points they redeemed during 2025). Return the member identifier, the
+    2025 order revenue rounded to 2 decimals, the 2025 redeem value
+    rounded to 2 decimals, the composite score rounded to 2 decimals, and
+    the number of distinct top-level product categories that appeared in
+    their 2025 orders. Order from highest composite score to lowest.
+  expected_sql:
+  - |-
+    WITH order_rev_2025 AS (
+        SELECT o.customer_id,
+               SUM(oi.revenue_net) AS order_revenue,
+               COUNT(DISTINCT p.top_category_label) AS distinct_categories
+        FROM g_order_items oi
+        JOIN g_orders   o ON oi.order_id    = o.order_id
+        JOIN g_products p ON oi.product_sku = p.sku
+        WHERE o.is_cancelled = FALSE AND oi.is_return = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY o.customer_id
+    ),
+    redeem_2025 AS (
+        SELECT customer_id, SUM(monetary_value) AS redeem_value
+        FROM loyalty_transactions
+        WHERE transaction_type = 'redeem'
+          AND EXTRACT(YEAR FROM transaction_date) = 2025
+        GROUP BY customer_id
+    )
+    SELECT lm.member_id,
+           ROUND(COALESCE(orev.order_revenue, 0)::DOUBLE, 2) AS order_revenue_2025,
+           ROUND(COALESCE(rv.redeem_value,    0)::DOUBLE, 2) AS redeem_value_2025,
+           ROUND((COALESCE(orev.order_revenue, 0)
+                  + 0.5 * COALESCE(rv.redeem_value, 0))::DOUBLE, 2) AS composite_score,
+           COALESCE(orev.distinct_categories, 0) AS n_distinct_categories
+    FROM loyalty_members lm
+    LEFT JOIN order_rev_2025 orev ON orev.customer_id = lm.customer_id
+    LEFT JOIN redeem_2025    rv   ON rv.customer_id   = lm.customer_id
+    WHERE lm.tier = 'platinum'
+    ORDER BY composite_score DESC
+    LIMIT 10
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1041
+  question: How many GDPR data subject requests did we receive in 2025?
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_requests
+    FROM data_subject_requests
+    WHERE EXTRACT(YEAR FROM submitted_at) = 2025
+  difficulty: easy
+  min_schema_size: 24
+
+- id: 1042
+  question: >-
+    Looking at general-ledger entries posted during 2025, return the top 5
+    accounts with the largest absolute net balance, where net balance is the
+    total of debit amounts minus the total of credit amounts on that
+    account. Show the account name, total debit, total credit, and net
+    balance, all rounded to 2 decimals. Order by absolute net balance
+    descending.
+  expected_sql:
+  - |-
+    SELECT account_name,
+           ROUND(SUM(debit_amount)::DOUBLE, 2)  AS total_debit,
+           ROUND(SUM(credit_amount)::DOUBLE, 2) AS total_credit,
+           ROUND((SUM(debit_amount) - SUM(credit_amount))::DOUBLE, 2) AS net_balance
+    FROM gl_entries
+    WHERE EXTRACT(YEAR FROM entry_date) = 2025
+    GROUP BY account_name
+    ORDER BY ABS(SUM(debit_amount) - SUM(credit_amount)) DESC
+    LIMIT 5
+  difficulty: hard
+  min_schema_size: 24
+
+- id: 1043
+  question: >-
+    What is the average number of items picked per warehouse shift, broken
+    down by shift type? Return the shift type, the number of shifts, and
+    the average items picked rounded to 2 decimals. Order by average items
+    picked descending.
+  expected_sql:
+  - |-
+    SELECT shift_type,
+           COUNT(*) AS n_shifts,
+           ROUND(AVG(items_picked)::DOUBLE, 2) AS avg_items_picked
+    FROM warehouse_shifts
+    GROUP BY shift_type
+    ORDER BY avg_items_picked DESC
+  difficulty: hard
+  min_schema_size: 24
+
+- id: 1044
+  question: >-
+    Compute the customer acquisition cost (CAC) for each marketing campaign
+    using only 2025 ad spend and customers whose first order was placed in
+    2025. Show the 5 most efficient campaigns (lowest CAC), restricted to
+    campaigns with at least one newly acquired customer in 2025. Return the
+    campaign name, the channel, the total 2025 ad spend rounded to 2
+    decimals, the count of newly acquired customers, and the CAC rounded to
+    2 decimals.
+  expected_sql:
+  - |-
+    WITH spend_2025 AS (
+        SELECT campaign_id, SUM(spend_amount) AS total_spend
+        FROM campaign_daily_spend
+        WHERE EXTRACT(YEAR FROM spend_date) = 2025
+        GROUP BY campaign_id
+    ),
+    new_customers_2025 AS (
+        SELECT ca.campaign_id,
+               COUNT(DISTINCT ca.customer_id) AS n_acquired
+        FROM campaign_attributions ca
+        JOIN g_orders o ON ca.order_id = o.order_id
+        WHERE o.nth_order = 1
+          AND ca.customer_id IS NOT NULL
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY ca.campaign_id
+    )
+    SELECT mc.campaign_name,
+           mc.channel,
+           ROUND(s.total_spend::DOUBLE, 2) AS total_spend,
+           nc.n_acquired,
+           ROUND((s.total_spend / NULLIF(nc.n_acquired, 0))::DOUBLE, 2) AS cac
+    FROM marketing_campaigns mc
+    JOIN spend_2025          s  ON s.campaign_id  = mc.campaign_id
+    JOIN new_customers_2025  nc ON nc.campaign_id = mc.campaign_id
+    WHERE nc.n_acquired > 0 AND s.total_spend > 0
+    ORDER BY cac ASC
+    LIMIT 5
+  difficulty: very_hard
+  min_schema_size: 24
+
+- id: 1045
+  question: >-
+    For sev2-major application incidents that were detected and resolved
+    during 2025, what is the median mean-time-to-resolve in hours? Also
+    return the count of such incidents and the average time-to-resolve in
+    hours, both rounded to 2 decimals.
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_incidents,
+           ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP
+                 (ORDER BY (JULIAN(resolved_at) - JULIAN(detected_at)) * 24)::DOUBLE, 2)
+             AS median_hours,
+           ROUND(AVG((JULIAN(resolved_at) - JULIAN(detected_at)) * 24)::DOUBLE, 2)
+             AS avg_hours
+    FROM application_incidents
+    WHERE severity = 'sev2_major'
+      AND resolved_at IS NOT NULL
+      AND EXTRACT(YEAR FROM detected_at) = 2025
+  difficulty: very_hard
+  min_schema_size: 24
+
+- id: 1046
+  question: >-
+    How many CRM quotes worth more than 10 000 (in their original currency)
+    were issued in 2025?
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_quotes
+    FROM crm_quotes
+    WHERE total_amount > 10000
+      AND EXTRACT(YEAR FROM quote_date) = 2025
+  difficulty: easy
+  min_schema_size: 32
+
+- id: 1047
+  question: >-
+    Identify the top 10 employees by the number of distinct CRM
+    opportunities they touched through any activity in 2025. Show the full
+    name (first name, space, last name), role, and number of distinct
+    opportunities. Order from most to least.
+  expected_sql:
+  - |-
+    SELECT e.first_name || ' ' || e.last_name AS owner_name,
+           e.role,
+           COUNT(DISTINCT ca.related_to_id)
+             FILTER (WHERE ca.related_to_type = 'opportunity')
+             AS n_distinct_opportunities
+    FROM crm_activities ca
+    JOIN employees e ON ca.owner_id = e.employee_id
+    WHERE EXTRACT(YEAR FROM ca.activity_date) = 2025
+    GROUP BY owner_name, e.role
+    ORDER BY n_distinct_opportunities DESC
+    LIMIT 10
+  difficulty: hard
+  min_schema_size: 32
+
+- id: 1048
+  question: >-
+    Among currently active CRM contracts, which one has the longest
+    duration in days (end date minus start date)? Return the contract
+    number, customer identifier, duration in days, and total contract
+    value rounded to 2 decimals.
+  expected_sql:
+  - |-
+    SELECT c.contract_number,
+           c.customer_id,
+           ROUND((JULIAN(c.end_date) - JULIAN(c.start_date))::DOUBLE, 0) AS duration_days,
+           ROUND(c.value_total::DOUBLE, 2) AS total_value
+    FROM crm_contracts c
+    WHERE c.status = 'active'
+    ORDER BY duration_days DESC
+    LIMIT 1
+  difficulty: hard
+  min_schema_size: 32
+
+- id: 1049
+  question: >-
+    Looking at loyalty members who enrolled on or before December 31 2024,
+    what is the average net order revenue from non-cancelled orders during
+    2025 per member, broken down by loyalty tier? Include members with
+    zero spend (count them with 0 in the average). Return the tier, the
+    number of members in that cohort, and the average 2025 net spend per
+    member rounded to 2 decimals. Order alphabetically by tier.
+  expected_sql:
+  - |-
+    WITH cohort AS (
+        SELECT member_id, customer_id, tier
+        FROM loyalty_members
+        WHERE enrollment_date <= '2024-12-31'
+          AND customer_id IS NOT NULL
+    ),
+    spend_2025 AS (
+        SELECT customer_id, SUM(total_amount_net) AS total_spend
+        FROM g_orders
+        WHERE is_cancelled = FALSE
+          AND EXTRACT(YEAR FROM order_date) = 2025
+        GROUP BY customer_id
+    )
+    SELECT c.tier,
+           COUNT(*) AS n_members,
+           ROUND(AVG(COALESCE(s.total_spend, 0))::DOUBLE, 2) AS avg_spend_2025
+    FROM cohort c
+    LEFT JOIN spend_2025 s ON s.customer_id = c.customer_id
+    GROUP BY c.tier
+    ORDER BY c.tier
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1050
+  question: >-
+    For each lead industry with at least 5 closed CRM opportunities in
+    2025 (closed_won and closed_lost combined), what is the median
+    pipeline velocity in days? Show the industry, the number of closed
+    opportunities, and the median pipeline velocity rounded to 2
+    decimals. Order from fastest median velocity to slowest.
+  expected_sql:
+  - |-
+    SELECT cl.industry,
+           COUNT(*) AS n_closed,
+           ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP
+                 (ORDER BY JULIAN(co.actual_close_date) - JULIAN(co.created_date))::DOUBLE, 2)
+             AS median_velocity_days
+    FROM crm_opportunities co
+    JOIN crm_leads cl ON co.lead_id = cl.lead_id
+    WHERE co.stage IN ('closed_won', 'closed_lost')
+      AND co.actual_close_date IS NOT NULL
+      AND EXTRACT(YEAR FROM co.actual_close_date) = 2025
+      AND cl.industry IS NOT NULL
+    GROUP BY cl.industry
+    HAVING COUNT(*) >= 5
+    ORDER BY median_velocity_days ASC
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1051
+  question: >-
+    As of February 10, 2026, which product items currently have more than
+    100 units in stock and have not been sold at all during the previous 5
+    months (i.e. from September 10, 2025 through February 10, 2026)? Use
+    the most recent inventory snapshot for each item to determine current
+    stock, and consider non-cancelled, non-returned product sales only.
+    Return the product title, brand, and current stock quantity, ordered
+    by current stock from highest to lowest.
+  expected_sql:
+  - |-
+    WITH latest_stock AS (
+        SELECT sku, stock_quantity
+        FROM (
+            SELECT sku, stock_quantity,
+                   ROW_NUMBER() OVER (PARTITION BY sku ORDER BY snapshot_date DESC) AS rn
+            FROM inventory_snapshots
+        ) WHERE rn = 1 AND stock_quantity > 100
+    ),
+    recent_sales AS (
+        SELECT DISTINCT oi.product_sku AS sku
+        FROM g_order_items oi
+        JOIN g_orders o ON oi.order_id = o.order_id
+        WHERE o.is_cancelled = FALSE
+          AND oi.is_return   = FALSE
+          AND oi.product_sku IS NOT NULL
+          AND o.order_date >= DATE '2026-02-10' - INTERVAL '5 months'
+          AND o.order_date <= DATE '2026-02-10'
+    )
+    SELECT p.title,
+           p.brand,
+           ls.stock_quantity
+    FROM latest_stock ls
+    JOIN g_products  p  ON p.sku = ls.sku
+    WHERE ls.sku NOT IN (SELECT sku FROM recent_sales)
+    ORDER BY ls.stock_quantity DESC
+  difficulty: very_hard
+  min_schema_size: 14
+
+- id: 1052
+  question: How many warehouse supervisors do we have?
+  expected_sql:
+  - SELECT COUNT(*) AS n_supervisors FROM employees WHERE role = 'warehouse_supervisor'
+  difficulty: easy
+  min_schema_size: 24
+
+- id: 1053
+  question: >-
+    How many warehouse workers at the Bern warehouse worked only morning
+    shifts (and no other shift type) during 2025?
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_morning_only
+    FROM (
+        SELECT employee_id
+        FROM warehouse_shifts
+        WHERE warehouse_location = 'WH-BERN'
+          AND EXTRACT(YEAR FROM shift_date) = 2025
+        GROUP BY employee_id
+        HAVING COUNT(DISTINCT shift_type) = 1
+           AND MAX(shift_type) = 'morning'
+    )
+  difficulty: hard
+  min_schema_size: 24
+
+- id: 1054
+  question: >-
+    Identify the three brands with the worst year-over-year sales decline
+    between 2024 and 2025, measured as the ratio of 2025 net revenue to
+    2024 net revenue (using only non-cancelled orders). Return the brand
+    name and the ratio rounded to 2 decimals, restricted to brands with
+    sales in both 2024 and 2025, ordered from lowest ratio (largest
+    decline) to highest.
+  expected_sql:
+  - |-
+    WITH brand_sales AS (
+        SELECT p.brand,
+               EXTRACT(YEAR FROM o.order_date) AS yr,
+               SUM(oi.revenue_net) AS sales
+        FROM g_order_items oi
+        JOIN g_orders   o ON o.order_id = oi.order_id
+        JOIN g_products p ON p.sku      = oi.product_sku
+        WHERE o.is_cancelled = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) IN (2024, 2025)
+          AND oi.product_sku IS NOT NULL
+        GROUP BY p.brand, EXTRACT(YEAR FROM o.order_date)
+    ),
+    pivoted AS (
+        SELECT brand,
+               SUM(CASE WHEN yr = 2024 THEN sales ELSE 0 END) AS sales_2024,
+               SUM(CASE WHEN yr = 2025 THEN sales ELSE 0 END) AS sales_2025
+        FROM brand_sales
+        GROUP BY brand
+    )
+    SELECT brand,
+           ROUND((sales_2025 / sales_2024)::DOUBLE, 2) AS yoy_ratio
+    FROM pivoted
+    WHERE sales_2024 > 0 AND sales_2025 > 0
+    ORDER BY yoy_ratio ASC
+    LIMIT 3
+  difficulty: very_hard
+  min_schema_size: 14
+  ordered: true
+
+- id: 1010
+  question: >-
+    Identify the top 10 loyalty members by combined value, where combined
+    value is defined as the sum of two amounts: (a) the member's total net
+    revenue from non-cancelled orders placed under their customer account,
+    and (b) the total monetary value of points the member has redeemed
+    through the loyalty programme. Return the member identifier, their tier,
+    the two component amounts, and the combined total, all monetary values
+    rounded to 2 decimals. Order from highest combined value to lowest.
+  expected_sql:
+  - |-
+    WITH order_rev AS (
+        SELECT customer_id, SUM(total_amount_net) AS order_revenue
+        FROM g_orders
+        WHERE customer_id IS NOT NULL AND is_cancelled = FALSE
+        GROUP BY customer_id
+    ),
+    redeem_val AS (
+        SELECT member_id, SUM(monetary_value) AS redeem_value
+        FROM loyalty_transactions
+        WHERE transaction_type = 'redeem'
+        GROUP BY member_id
+    )
+    SELECT lm.member_id, lm.tier,
+           ROUND(COALESCE(orev.order_revenue, 0)::DOUBLE, 2) AS order_revenue,
+           ROUND(COALESCE(rv.redeem_value,    0)::DOUBLE, 2) AS redeem_value,
+           ROUND((COALESCE(orev.order_revenue, 0)
+                  + COALESCE(rv.redeem_value, 0))::DOUBLE, 2) AS combined_value
+    FROM loyalty_members lm
+    LEFT JOIN order_rev  orev ON orev.customer_id = lm.customer_id
+    LEFT JOIN redeem_val rv   ON rv.member_id     = lm.member_id
+    ORDER BY combined_value DESC
+    LIMIT 10
+  difficulty: very_hard
+  min_schema_size: 32
+
+- id: 1055
+  question: >-
+    Provide an age-group breakdown of customers whose registered city is
+    Martigny, restricted to age groups that actually generated revenue
+    from non-cancelled orders. Group these customers into four age buckets
+    — 20-30, 30-50, 50-70, and 70+ years (computed as of 2026-05-07) —
+    using half-open intervals (20-30 means age ≥ 20 and age < 30; 30-50
+    means age ≥ 30 and age < 50; 50-70 means age ≥ 50 and age < 70; 70+
+    means age ≥ 70). For each populated group return the age group label,
+    the number of distinct customers contributing orders, the total gross
+    revenue from non-cancelled orders, and the total gross margin from
+    non-cancelled orders. Round monetary values to 2 decimals. Order by
+    age group ascending.
+  expected_sql:
+  - |-
+    WITH martigny_customers AS (
+        SELECT customer_id,
+               DATE_DIFF('year', date_of_birth, DATE '2026-05-07') AS age
+        FROM g_customer_analytics
+        WHERE city = 'Martigny'
+          AND date_of_birth IS NOT NULL
+    ),
+    bucketed AS (
+        SELECT customer_id,
+               CASE
+                   WHEN age >= 20 AND age < 30 THEN '20-30'
+                   WHEN age >= 30 AND age < 50 THEN '30-50'
+                   WHEN age >= 50 AND age < 70 THEN '50-70'
+                   WHEN age >= 70             THEN '70+'
+               END AS age_group
+        FROM martigny_customers
+        WHERE age >= 20
+    )
+    SELECT b.age_group,
+           COUNT(DISTINCT b.customer_id) AS n_customers,
+           ROUND(SUM(o.total_amount)::DOUBLE, 2)        AS revenue_gross,
+           ROUND(SUM(o.total_margin_gross)::DOUBLE, 2)  AS margin_gross
+    FROM bucketed b
+    JOIN g_orders o
+        ON o.customer_id = b.customer_id
+       AND o.is_cancelled = FALSE
+    GROUP BY b.age_group
+    ORDER BY b.age_group
+  difficulty: hard
+  min_schema_size: 14
+  ordered: true
+
+- id: 1056
+  question: >-
+    Compute the sales win rate per lead source for opportunities created
+    in 2025. The win rate is expressed as a percentage on a 0-100 scale
+    (so 50% appears as 50.0, not 0.5) and is defined as 100 times the
+    count of opportunities reaching closed_won divided by the count of
+    opportunities reaching either closed_won or closed_lost. Restrict to
+    lead sources with at least 30 opportunities created in 2025 (counting
+    all opportunities regardless of stage). Return the lead source, the
+    total opportunity count (all opportunities created in 2025 from that
+    source, open or closed), the won count, and the win rate rounded to 4
+    decimals. Order by win rate descending.
+  expected_sql:
+  - |-
+    SELECT lead_source,
+           COUNT(*) AS total_opps,
+           COUNT(CASE WHEN stage = 'closed_won' THEN 1 END) AS won_count,
+           ROUND((100.0 * COUNT(CASE WHEN stage = 'closed_won' THEN 1 END)
+                  / NULLIF(COUNT(CASE WHEN stage IN ('closed_won','closed_lost') THEN 1 END), 0))::DOUBLE, 4) AS win_rate_pct
+    FROM crm_opportunities
+    WHERE EXTRACT(YEAR FROM created_date) = 2025
+    GROUP BY lead_source
+    HAVING COUNT(*) >= 30
+    ORDER BY win_rate_pct DESC
+  difficulty: hard
+  min_schema_size: 32
+  ordered: true
+
+- id: 1057
+  question: >-
+    For each loyalty tier, compute the loyalty redemption ratio — the sum
+    of lifetime points redeemed divided by the sum of lifetime points
+    earned — restricted to active members only. Return the tier, the
+    number of active members, the average lifetime points earned per
+    member rounded to 2 decimals, the average lifetime points redeemed per
+    member rounded to 2 decimals, and the redemption ratio rounded to 4
+    decimals. Order alphabetically by tier.
+  expected_sql:
+  - |-
+    SELECT tier,
+           COUNT(*) AS n_active,
+           ROUND(AVG(lifetime_points_earned)::DOUBLE, 2) AS avg_earned,
+           ROUND(AVG(lifetime_points_redeemed)::DOUBLE, 2) AS avg_redeemed,
+           ROUND((SUM(lifetime_points_redeemed)::DOUBLE
+                  / NULLIF(SUM(lifetime_points_earned), 0))::DOUBLE, 4) AS redemption_ratio
+    FROM loyalty_members
+    WHERE status = 'active'
+    GROUP BY tier
+    ORDER BY tier ASC
+  difficulty: hard
+  min_schema_size: 32
+  ordered: true
+
+- id: 1058
+  question: >-
+    For each pipeline from_stage observed in stage transitions during
+    2025, return the from_stage, the number of transitions, and the
+    average days opportunities spent in that stage before moving on
+    rounded to 2 decimals. Exclude transitions with no recorded from_stage
+    (NULL). Restrict to from_stages with at least 50 transitions in 2025.
+    Order from longest average dwell time to shortest.
+  expected_sql:
+  - |-
+    SELECT from_stage,
+           COUNT(*) AS n_transitions,
+           ROUND(AVG(days_in_previous_stage)::DOUBLE, 2) AS avg_days
+    FROM crm_pipeline_history
+    WHERE EXTRACT(YEAR FROM changed_date) = 2025
+      AND from_stage IS NOT NULL
+    GROUP BY from_stage
+    HAVING COUNT(*) >= 50
+    ORDER BY avg_days DESC
+  difficulty: hard
+  min_schema_size: 32
+  ordered: true
+
+- id: 1059
+  question: >-
+    For all payment transactions that successfully completed during 2025 —
+    regardless of whether they were charges, refunds, or any other
+    transaction type, as long as they completed — identify the top payment
+    processors by the fees we paid in USD. Non-USD processor fees should
+    be converted into USD using the daily exchange rate from the day each
+    transaction was processed; fees already denominated in USD should be
+    used as-is without conversion. For each major processor return the
+    processor name, the number of completed transactions, the total
+    processor fees in USD, and the average USD fee per transaction rounded
+    to 2 decimals. Limit the results to processors that handled at least
+    50 completed transactions in 2025, ordered from highest total USD fees
+    to lowest.
+  expected_sql:
+  - |-
+    WITH settled_2025 AS (
+        SELECT pt.payment_processor,
+               pt.processor_fee,
+               pt.processor_fee_currency,
+               CAST(pt.processed_at AS DATE) AS processed_date
+        FROM payment_transactions pt
+        WHERE pt.settlement_status = 'settled'
+          AND EXTRACT(YEAR FROM pt.processed_at) = 2025
+    ),
+    fee_in_usd AS (
+        SELECT s.payment_processor,
+               CASE
+                   WHEN s.processor_fee_currency = 'USD' THEN s.processor_fee
+                   ELSE s.processor_fee * cer.rate
+               END AS fee_usd
+        FROM settled_2025 s
+        LEFT JOIN currency_exchange_rates cer
+            ON cer.from_currency = s.processor_fee_currency
+           AND cer.to_currency = 'USD'
+           AND cer.rate_date = s.processed_date
+    )
+    SELECT payment_processor,
+           COUNT(*) AS n_transactions,
+           ROUND(SUM(fee_usd)::DOUBLE, 2) AS total_fee_usd,
+           ROUND(AVG(fee_usd)::DOUBLE, 2) AS avg_fee_usd
+    FROM fee_in_usd
+    GROUP BY payment_processor
+    HAVING COUNT(*) >= 50
+    ORDER BY total_fee_usd DESC
+  difficulty: very_hard
+  min_schema_size: 24
+  ordered: true
+
+- id: 1060
+  question: >-
+    For data subject requests we received during 2025, break down our SLA
+    performance by request type. For each type of request return the
+    request type label, the total number of requests received, the number
+    of requests we completed by their deadline, and the on-time completion
+    rate as a percentage on a 0-100 scale rounded to 2 decimals (so 90%
+    appears as 90.00, not 0.90). A request counts as completed on time if
+    it has a recorded completion date and that date is on or before its
+    deadline. Order from highest total request count to lowest.
+  expected_sql:
+  - |-
+    SELECT request_type,
+           COUNT(*) AS n_total,
+           SUM(CASE WHEN completed_at IS NOT NULL AND completed_at <= due_date THEN 1 ELSE 0 END) AS n_on_time,
+           ROUND((100.0 * SUM(CASE WHEN completed_at IS NOT NULL AND completed_at <= due_date THEN 1 ELSE 0 END)
+                  / NULLIF(COUNT(*), 0))::DOUBLE, 2) AS on_time_pct
+    FROM data_subject_requests
+    WHERE EXTRACT(YEAR FROM submitted_at) = 2025
+    GROUP BY request_type
+    ORDER BY n_total DESC
+  difficulty: hard
+  min_schema_size: 24
+  ordered: true
+
+- id: 1061
+  question: >-
+    For employees who are currently still with the company, give a
+    per-department snapshot. For each department return the department
+    name, the total headcount, how many of those are full-time, how many
+    are part-time, and the average tenure in years rounded to 1 decimal.
+    Tenure should be computed as of today, 2026-05-07, using a 365.25-day
+    year. Order by headcount descending.
+  expected_sql:
+  - |-
+    SELECT department,
+           COUNT(*) AS headcount,
+           SUM(CASE WHEN employment_type = 'full_time' THEN 1 ELSE 0 END) AS n_fulltime,
+           SUM(CASE WHEN employment_type = 'part_time' THEN 1 ELSE 0 END) AS n_parttime,
+           ROUND(AVG(DATE_DIFF('day', hire_date, DATE '2026-05-07') / 365.25)::DOUBLE, 1) AS avg_tenure_years
+    FROM employees
+    WHERE termination_date IS NULL
+    GROUP BY department
+    ORDER BY headcount DESC
+  difficulty: hard
+  min_schema_size: 24
+  ordered: true
+
+- id: 1062
+  question: >-
+    Looking at non-cancelled orders, how many of them had a complete
+    return — meaning every item in the order was returned — processed at
+    least 10 days after the original order was placed?
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_late_full_returns
+    FROM g_orders
+    WHERE is_cancelled = FALSE
+      AND has_return = TRUE
+      AND return_type = 'full'
+      AND last_return_date IS NOT NULL
+      AND DATE_DIFF('day', order_date, last_return_date) >= 10
+  difficulty: easy
+  min_schema_size: 14
+
+- id: 1063
+  question: >-
+    How many critical-severity and major-severity application incidents
+    did we record during 2025 (using the detected date)? Return a single
+    row with two columns: the count of critical incidents and the count
+    of major incidents.
+  expected_sql:
+  - |-
+    SELECT
+        SUM(CASE WHEN severity LIKE 'sev1%' THEN 1 ELSE 0 END) AS sev1_count,
+        SUM(CASE WHEN severity LIKE 'sev2%' THEN 1 ELSE 0 END) AS sev2_count
+    FROM application_incidents
+    WHERE EXTRACT(YEAR FROM detected_at) = 2025
+  difficulty: easy
+  min_schema_size: 24
+
+- id: 1064
+  question: >-
+    What was our total marketing campaign spend during 2025, broken
+    down by spend currency? Return the currency code and the total spend
+    rounded to 2 decimals, ordered from the highest total to the lowest.
+  expected_sql:
+  - |-
+    SELECT spend_currency,
+           ROUND(SUM(spend_amount)::DOUBLE, 2) AS total_spend
+    FROM campaign_daily_spend
+    WHERE EXTRACT(YEAR FROM spend_date) = 2025
+    GROUP BY spend_currency
+    ORDER BY total_spend DESC
+  difficulty: easy
+  min_schema_size: 24
+  ordered: true
+
+- id: 1065
+  question: >-
+    How many CRM contracts are currently in active status?
+  expected_sql:
+  - |-
+    SELECT COUNT(*) AS n_active_contracts
+    FROM crm_contracts
+    WHERE status = 'active'
+  difficulty: easy
+  min_schema_size: 32
+
+- id: 1066
+  question: >-
+    How many active loyalty members do we have in each tier? Return the
+    tier label and the number of active members in that tier, ordered
+    alphabetically by tier.
+  expected_sql:
+  - |-
+    SELECT tier,
+           COUNT(*) AS n_members
+    FROM loyalty_members
+    WHERE status = 'active'
+    GROUP BY tier
+    ORDER BY tier ASC
+  difficulty: easy
+  min_schema_size: 32
+  ordered: true
+
+- id: 1067
+  question: >-
+    What is the average CRM opportunity amount by deal type? Return the
+    deal type and the average amount rounded to 2 decimals, ordered from
+    the highest average to the lowest.
+  expected_sql:
+  - |-
+    SELECT deal_type,
+           ROUND(AVG(amount)::DOUBLE, 2) AS avg_amount
+    FROM crm_opportunities
+    GROUP BY deal_type
+    ORDER BY avg_amount DESC
+  difficulty: easy
+  min_schema_size: 32
+  ordered: true

@@ -1,0 +1,74 @@
+{
+ "key": "luka.002__ocg24__baseline__iter2",
+ "qid": "luka.002",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF argument order reversed (sign flip)",
+    "confidence": 0.9,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the gold delay, so the median flips from -2.0 to 2.0 and P90 becomes the negated P10 (5-6 instead of 0-3)."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF argument order reversed (sign flip)\", \"confidence\": 0.9, \"reason\": \"DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the gold delay, so the median flips from -2.0 to 2.0 and P90 becomes the negated P10 (5-6 instead of 0-3).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF argument order reversed (sign flip)",
+    "confidence": 0.9,
+    "reason": "Delay is defined as actual minus estimated, but the system computes DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), which in DuckDB is estimated minus actual, negating every value (median -2.0 becomes 2.0). The sign flip also turns the P90 into the mirrored percentile, so both metrics and the ordering are wrong."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF argument order reversed (sign flip)\", \"confidence\": 0.9, \"reason\": \"Delay is defined as actual minus estimated, but the system computes DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), which in DuckDB is estimated minus actual, negating every value (median -2.0 becomes 2.0). The sign flip also turns the P90 into the mirrored percentile, so both metrics and the ordering are wrong.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "reversed DATE_DIFF argument order (estimated minus actual)",
+    "confidence": 0.9,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the delay the question and gold define, so the median flips sign (-2.0 vs 2.0) and the P90 becomes the negated P10 (3.0 vs 6.0), changing both values and the carrier ranking."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"reversed DATE_DIFF argument order (estimated minus actual)\", \"confidence\": 0.9, \"reason\": \"DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the delay the question and gold define, so the median flips sign (-2.0 vs 2.0) and the P90 becomes the negated P10 (3.0 vs 6.0), changing both values and the carrier ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF argument order reversed, delay sign flipped",
+    "confidence": 0.9,
+    "reason": "The system computed DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), i.e. estimated minus actual, the negation of the delay the question defines; the median flips from -2.0 to 2.0 and the reported P90 of 6.0 is just the negated P10 of the true distribution."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF argument order reversed, delay sign flipped\", \"confidence\": 0.9, \"reason\": \"The system computed DATE_DIFF('day', actual_delivery_date, estimated_delivery_date), i.e. estimated minus actual, the negation of the delay the question defines; the median flips from -2.0 to 2.0 and the reported P90 of 6.0 is just the negated P10 of the true distribution.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "reversed date_diff arguments (sign flip)",
+    "confidence": 0.9,
+    "reason": "DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the requested actual minus estimated, so every delay has the wrong sign (median -2.0 becomes 2.0) and the flipped distribution turns the P90 into what is effectively a P10, changing both values and the ranking."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"reversed date_diff arguments (sign flip)\", \"confidence\": 0.9, \"reason\": \"DATE_DIFF('day', actual_delivery_date, estimated_delivery_date) computes estimated minus actual, the negation of the requested actual minus estimated, so every delay has the wrong sign (median -2.0 becomes 2.0) and the flipped distribution turns the P90 into what is effectively a P10, changing both values and the ranking.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg24__baseline__iter1",
+ "qid": "luka.013",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate scaled x100 (percent instead of share)",
+    "confidence": 0.75,
+    "reason": "The question asks for the on-time rate as a share rounded to 4 decimals (0.5479) but the system multiplies by 100.0 and returns 54.7945; the count and median lead time are correct, so the scaling of the ratio is the substantive error, with the differing column order compounding the positional mismatch."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"rate scaled x100 (percent instead of share)\", \"confidence\": 0.75, \"reason\": \"The question asks for the on-time rate as a share rounded to 4 decimals (0.5479) but the system multiplies by 100.0 and returns 54.7945; the count and median lead time are correct, so the scaling of the ratio is the substantive error, with the differing column order compounding the positional mismatch.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate expressed as percentage (x100) instead of a share",
+    "confidence": 0.7,
+    "reason": "Count (219) and median lead time (11.0) match, but the system multiplies the on-time rate by 100 and returns 54.7945 where the question asks for the share rounded to 4 decimals (0.5479); the column order also differs from gold, though the gold's own order contradicts the question's phrasing."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"rate expressed as percentage (x100) instead of a share\", \"confidence\": 0.7, \"reason\": \"Count (219) and median lead time (11.0) match, but the system multiplies the on-time rate by 100 and returns 54.7945 where the question asks for the share rounded to 4 decimals (0.5479); the column order also differs from gold, though the gold's own order contradicts the question's phrasing.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate scaled to percent instead of a share",
+    "confidence": 0.65,
+    "reason": "The system multiplies the on-time ratio by 100 (54.7945) where the question asks for the share rounded to 4 decimals (0.5479); the count 219 and median 11.0 are otherwise identical. It also emits the count and rate in the opposite order from gold, though the question does not pin column order, so the positional comparator penalises that secondarily."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"rate scaled to percent instead of a share\", \"confidence\": 0.65, \"reason\": \"The system multiplies the on-time ratio by 100 (54.7945) where the question asks for the share rounded to 4 decimals (0.5479); the count 219 and median 11.0 are otherwise identical. It also emits the count and rate in the opposite order from gold, though the question does not pin column order, so the positional comparator penalises that secondarily.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate returned as percentage (x100) instead of a share",
+    "confidence": 0.7,
+    "reason": "The question defines the on-time rate as the share of delivered POs, and gold returns 0.5479, but the system multiplies by 100.0 and returns 54.7945; the PO count (219) and median lead time (11.0) are right, and the columns are also emitted in a different order than gold asks for."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"rate returned as percentage (x100) instead of a share\", \"confidence\": 0.7, \"reason\": \"The question defines the on-time rate as the share of delivered POs, and gold returns 0.5479, but the system multiplies by 100.0 and returns 54.7945; the PO count (219) and median lead time (11.0) are right, and the columns are also emitted in a different order than gold asks for.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate scaled x100 (percent instead of share)",
+    "confidence": 0.8,
+    "reason": "The PO count (219) and median lead time (11.0) match gold, but the on-time rate was multiplied by 100.0 and returned as 54.7945 instead of the requested share 0.5479."
+   },
+   "raw": "{\"key\": \"luka.013__ocg24__baseline__iter1\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"rate scaled x100 (percent instead of share)\", \"confidence\": 0.8, \"reason\": \"The PO count (219) and median lead time (11.0) match gold, but the on-time rate was multiplied by 100.0 and returned as 54.7945 instead of the requested share 0.5479.\"}",
+   "usage": null
+  }
+ ]
+}

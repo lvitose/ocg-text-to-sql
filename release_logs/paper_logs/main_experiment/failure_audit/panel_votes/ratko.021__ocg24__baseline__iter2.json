@@ -1,0 +1,74 @@
+{
+ "key": "ratko.021__ocg24__baseline__iter2",
+ "qid": "ratko.021",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order derived as earliest non-cancelled order instead of nth_order = 1",
+    "confidence": 0.75,
+    "reason": "The system dropped the nth_order = 1 condition and instead took MIN(order_date) over non-cancelled orders, so customers whose genuine first order was cancelled entered the cohort (164 vs 162) and shifted the non-attributed average (690.97 vs 702.89); the question pins the very first order across the whole history."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order derived as earliest non-cancelled order instead of nth_order = 1\", \"confidence\": 0.75, \"reason\": \"The system dropped the nth_order = 1 condition and instead took MIN(order_date) over non-cancelled orders, so customers whose genuine first order was cancelled entered the cohort (164 vs 162) and shifted the non-attributed average (690.97 vs 702.89); the question pins the very first order across the whole history.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order redefined as MIN(non-cancelled order_date) instead of nth_order = 1",
+    "confidence": 0.65,
+    "reason": "The question asks for customers whose very first ever order was in 2025 and was not cancelled, which gold encodes as nth_order = 1 AND is_cancelled = FALSE; the system instead takes each customer's earliest non-cancelled order, so customers whose true first order was cancelled are admitted (164 vs 162) and the non-attributed average drops to 690.97. The attributed count and average, which are unaffected by those extra customers, still match."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order redefined as MIN(non-cancelled order_date) instead of nth_order = 1\", \"confidence\": 0.65, \"reason\": \"The question asks for customers whose very first ever order was in 2025 and was not cancelled, which gold encodes as nth_order = 1 AND is_cancelled = FALSE; the system instead takes each customer's earliest non-cancelled order, so customers whose true first order was cancelled are admitted (164 vs 162) and the non-attributed average drops to 690.97. The attributed count and average, which are unaffected by those extra customers, still match.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "redefined 'very first order' as earliest non-cancelled order instead of nth_order = 1",
+    "confidence": 0.68,
+    "reason": "Instead of gold's nth_order = 1 the system took MIN(order_date) over non-cancelled orders and joined back on equal order_date, so customers whose true first order was cancelled (and any same-day duplicates) enter the cohort, inflating the population from 162 to 164 and shifting the non-attributed average order value."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"redefined 'very first order' as earliest non-cancelled order instead of nth_order = 1\", \"confidence\": 0.68, \"reason\": \"Instead of gold's nth_order = 1 the system took MIN(order_date) over non-cancelled orders and joined back on equal order_date, so customers whose true first order was cancelled (and any same-day duplicates) enter the cohort, inflating the population from 162 to 164 and shifting the non-attributed average order value.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order defined as earliest non-cancelled order instead of nth_order = 1",
+    "confidence": 0.7,
+    "reason": "The system deliberately redefined the cohort (its own comment: 'handles cases where a customer's nth_order = 1 was cancelled') as MIN(order_date) over non-cancelled orders, so customers whose true first order was cancelled re-enter, giving 164 new customers vs 162 and a different non-attributed average; the question asks for the very first order across the entire history, which is the gold's nth_order = 1 reading."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order defined as earliest non-cancelled order instead of nth_order = 1\", \"confidence\": 0.7, \"reason\": \"The system deliberately redefined the cohort (its own comment: 'handles cases where a customer's nth_order = 1 was cancelled') as MIN(order_date) over non-cancelled orders, so customers whose true first order was cancelled re-enter, giving 164 new customers vs 162 and a different non-attributed average; the question asks for the very first order across the entire history, which is the gold's nth_order = 1 reading.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "first order redefined as earliest non-cancelled order date instead of nth_order = 1",
+    "confidence": 0.7,
+    "reason": "Instead of the gold's nth_order = 1 AND is_cancelled = FALSE population, the system took MIN(order_date) over non-cancelled orders, so customers whose true first order was cancelled are re-admitted via a later order, giving 164 new customers instead of 162 and a different non-attributed average (690.97 vs 702.89)."
+   },
+   "raw": "{\"key\": \"ratko.021__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"first order redefined as earliest non-cancelled order date instead of nth_order = 1\", \"confidence\": 0.7, \"reason\": \"Instead of the gold's nth_order = 1 AND is_cancelled = FALSE population, the system took MIN(order_date) over non-cancelled orders, so customers whose true first order was cancelled are re-admitted via a later order, giving 164 new customers instead of 162 and a different non-attributed average (690.97 vs 702.89).\"}",
+   "usage": null
+  }
+ ]
+}

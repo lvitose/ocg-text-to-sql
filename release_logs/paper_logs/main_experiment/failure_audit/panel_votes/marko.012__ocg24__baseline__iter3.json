@@ -1,0 +1,74 @@
+{
+ "key": "marko.012__ocg24__baseline__iter3",
+ "qid": "marko.012",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.85,
+    "reason": "The margin leg filters EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 instead of o.order_date, so every attributed margin figure shifts (e.g. geo_ch 10847.06 -> 12056.27) while the spend leg, which uses spend_date, matches gold to the cent. The question ties the period to the non-cancelled orders, not to the touchpoints."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date\", \"confidence\": 0.85, \"reason\": \"The margin leg filters EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 instead of o.order_date, so every attributed margin figure shifts (e.g. geo_ch 10847.06 -> 12056.27) while the spend leg, which uses spend_date, matches gold to the cent. The question ties the period to the non-cancelled orders, not to the touchpoints.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "margin window anchored on touchpoint_date instead of order_date",
+    "confidence": 0.65,
+    "reason": "The question asks for attributed margin from non-cancelled orders during 2025, which gold scopes with EXTRACT(YEAR FROM o.order_date); the system used ca.touchpoint_date instead, so a different set of order-touchpoint pairs was summed. Spend matches gold exactly for every audience and only the margin (and hence profit) column differs, confirming the date anchor as the sole cause."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"margin window anchored on touchpoint_date instead of order_date\", \"confidence\": 0.65, \"reason\": \"The question asks for attributed margin from non-cancelled orders during 2025, which gold scopes with EXTRACT(YEAR FROM o.order_date); the system used ca.touchpoint_date instead, so a different set of order-touchpoint pairs was summed. Spend matches gold exactly for every audience and only the margin (and hence profit) column differs, confirming the date anchor as the sole cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "margin windowed on touchpoint_date instead of order_date",
+    "confidence": 0.85,
+    "reason": "The question asks for attributed margin from non-cancelled orders during 2025, but the system filtered EXTRACT(YEAR FROM ca.touchpoint_date)=2025 instead of the order date, shifting every audience's margin and hence the profit ranking. Spend, join and rounding match gold exactly."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"margin windowed on touchpoint_date instead of order_date\", \"confidence\": 0.85, \"reason\": \"The question asks for attributed margin from non-cancelled orders during 2025, but the system filtered EXTRACT(YEAR FROM ca.touchpoint_date)=2025 instead of the order date, shifting every audience's margin and hence the profit ranking. Spend, join and rounding match gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window anchored to ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.8,
+    "reason": "Spend matches gold exactly and only the attributed margin differs, because the system restricted margin to touchpoints dated in 2025 instead of orders placed in 2025 as the question asks. Everything else (weight times total_margin_gross, non-cancelled filter, grouping by target_audience) is correct."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 window anchored to ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.8, \"reason\": \"Spend matches gold exactly and only the attributed margin differs, because the system restricted margin to touchpoints dated in 2025 instead of orders placed in 2025 as the question asks. Everything else (weight times total_margin_gross, non-cancelled filter, grouping by target_audience) is correct.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.75,
+    "reason": "Spend per audience matches gold to the cent, so the only error is that the attributed margin is restricted by the touchpoint date rather than the order date the question specifies ('non-cancelled orders during 2025'), which shifts every margin and profit value."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 window on ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.75, \"reason\": \"Spend per audience matches gold to the cent, so the only error is that the attributed margin is restricted by the touchpoint date rather than the order date the question specifies ('non-cancelled orders during 2025'), which shifts every margin and profit value.\"}",
+   "usage": null
+  }
+ ]
+}

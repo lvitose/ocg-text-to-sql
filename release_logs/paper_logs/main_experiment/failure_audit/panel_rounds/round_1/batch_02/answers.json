@@ -1,0 +1,107 @@
+[
+  {
+    "key": "luka.013__ocg14__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + float32 rounding artefact",
+    "confidence": 0.9,
+    "reason": "Filters, join, count and median are identical to gold and all three values agree (219, 0.5479, 11.0); the comparator scored 1/3 only because the system emitted the rate before the count and because CAST(... AS REAL) makes the rounded 0.5479 print as 0.5479000210762024. Both are artefacts of the comparison, not a different answer."
+  },
+  {
+    "key": "luka.019__ocg14__agent__iter3",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.95,
+    "reason": "The agent produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'. Per the rules this is AGENT_CRASH regardless of suppliers.supplier_name being absent from the seed."
+  },
+  {
+    "key": "luka.004__ocg14__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 on the SKU grain",
+    "confidence": 0.7,
+    "reason": "The system added HAVING SUM(revenue_net) > 0 per SKU (plus item_type = 'product'), dropping SKUs whose 2025 net revenue nets to exactly zero; brand totals and shares stay identical while n_skus falls 12 to 11 for InnovateTech and ElectroMax, which proves those SKUs did generate sales and belonged in the count."
+  },
+  {
+    "key": "luka.013__ocg14__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order artefact",
+    "confidence": 0.92,
+    "reason": "All three values are exactly right (0.5479, 219, 11.0); the sole difference is that the system returned the rate first and the count second, following the question's own phrasing, while the ordered comparator expects gold's column order."
+  },
+  {
+    "key": "marko.021__ocg14__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "cosmetic ' years' suffix on the bucket label",
+    "confidence": 0.7,
+    "reason": "Bucketing, the Martigny filter, the non-cancelled join, customer counts, revenue and margin all match gold exactly; the only mismatch is the label text '30-50 years' vs '30-50', a formatting choice the question's own wording ('20-30, 30-50, 50-70, and 70+ years') invites."
+  },
+  {
+    "key": "luka.013__ocg14__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + FLOAT cast rounding artefact",
+    "confidence": 0.88,
+    "reason": "The logic matches gold and all three values agree; the mismatch comes from the swapped rate/count column order plus CAST(... AS FLOAT), which renders the rounded 0.5479 as 0.5479000210762024 in single precision."
+  },
+  {
+    "key": "filip.014__ocg14__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.87,
+    "reason": "The question states each review is about one specific product and gold joins product_reviews.sku to g_products.sku; joining on group_id fans each review out across every SKU variant in the group, re-weighting every category average (Electronics 3.77 to 3.72) and reshuffling the ranking."
+  },
+  {
+    "key": "luka.011__ocg14__baseline__iter3",
+    "category": "VALUE_LITERAL",
+    "subtype": "case-sensitive brand literal 'Digitaledge' vs 'DigitalEdge'",
+    "confidence": 0.95,
+    "reason": "The system filtered brand IN ('Digitaledge', 'SmartTech'), copying the question's casing for the first brand while correcting the second, so the DigitalEdge row matched nothing and only one row came back; the SmartTech row it did return matches gold exactly, confirming the remaining logic is sound."
+  },
+  {
+    "key": "luka.013__ocg14__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate expressed as a percentage (x100) instead of a share",
+    "confidence": 0.85,
+    "reason": "The system multiplied the on-time ratio by 100 and returned 54.7945 where the question asks for the share (0.5479); the count and median are correct, so the ratio formula is the substantive error and it yields a genuinely different value, not a comparison artefact."
+  },
+  {
+    "key": "filip.004__ocg24__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE (plus customer_id equality in the attribution join)",
+    "confidence": 0.6,
+    "reason": "The first CTE adds a self-declared is_cancelled = FALSE restriction on first orders that gold does not apply, and the attribution join adds AND ca.customer_id = nco.customer_id where gold only requires ca.customer_id IS NOT NULL; both shrink the acquired-customer counts (6 to 4, 4 to 2, 7 to 5) while spend stays identical, changing the CAC ranking."
+  },
+  {
+    "key": "filip.006__ocg24__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "is_cancelled = FALSE inside the first-ever-order derivation; ignored seeded g_customer_analytics.first_order_date",
+    "confidence": 0.55,
+    "reason": "The cohort CTE takes MIN(order_date) over non-cancelled orders only, so customers whose first-ever order was cancelled shift into a later cohort (Jan 88 to 84, Mar 46 to 47, a 12th cohort appears), contradicting 'very first ever order'. Two downstream errors compound it: products_margin_gross instead of total_margin_gross (visible in the April cohort, where size and CAC match but margin differs 50266.16 vs 50616.08) and LEFT rather than INNER joins giving 12 rows against gold's 11."
+  },
+  {
+    "key": "filip.012__ocg24__agent__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.9,
+    "reason": "Gold computes fractional hours as (JULIAN(resolved_at) - JULIAN(detected_at)) * 24 while the system used DATE_DIFF('hour', ...), which counts whole-hour boundaries and discards minutes; the incident set is identical (4) but the median and mean shift to 2.5 and 3.5 from 2.6 and 3.4."
+  },
+  {
+    "key": "filip.014__ocg24__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews on group_id instead of sku",
+    "confidence": 0.87,
+    "reason": "product_reviews.sku was in the seed at 0.997 and the question pins each review to one specific product, but the agent's find_join_path led it to join on group_id, fanning every review across all SKU variants of the group and re-weighting each category average (Electronics 3.77 to 3.72) and the ordering."
+  },
+  {
+    "key": "filip.015__ocg24__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "is_cancelled = FALSE inside the first-ever-order derivation; ignored seeded g_customer_analytics.first_order_date",
+    "confidence": 0.6,
+    "reason": "The system derived first_order_date as MIN(order_date) over non-cancelled orders only, so customers whose first-ever order was cancelled land in a later cohort, contradicting 'first-ever recorded order (across the entire history)'. Months with no such customers match gold exactly (April 50266.16) while the rest drift, which isolates the cancelled-order filter as the cause."
+  },
+  {
+    "key": "filip.022__ocg24__agent__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by warehouse_zipcode instead of warehouse_location",
+    "confidence": 0.8,
+    "reason": "The days-of-cover arithmetic and all three averages are exactly right (1158.2, 1247.1, 1315.8), but the system labelled the groups by warehouse_zipcode ('8005') rather than warehouse_location ('WH-ZURICH') which the question names; warehouse_location was present in the seed's column list (only the zipcode was scored) and the agent made no exploratory tool call, so this is a visible-column miss rather than a schema-linking failure."
+  }
+]

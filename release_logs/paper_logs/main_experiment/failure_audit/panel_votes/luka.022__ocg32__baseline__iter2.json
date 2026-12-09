@@ -1,0 +1,74 @@
+{
+ "key": "luka.022__ocg32__baseline__iter2",
+ "qid": "luka.022",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested_fx_conversion",
+    "confidence": 0.6,
+    "reason": "Gold sums spend_amount at face value, while the system multiplies each daily spend by a CHF rate from currency_exchange_rates (LEFT JOIN, COALESCE(rate,1.0)); the pure-CHF channels (direct_mail, tiktok_ads) still match exactly and only the converted ones drift. The question asked for total spend and never requested a currency conversion."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested_fx_conversion\", \"confidence\": 0.6, \"reason\": \"Gold sums spend_amount at face value, while the system multiplies each daily spend by a CHF rate from currency_exchange_rates (LEFT JOIN, COALESCE(rate,1.0)); the pure-CHF channels (direct_mail, tiktok_ads) still match exactly and only the converted ones drift. The question asked for total spend and never requested a currency conversion.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested FX conversion of spend to CHF",
+    "confidence": 0.6,
+    "reason": "Gold sums spend_amount at face value; the system multiplied every row by a currency_exchange_rates rate to CHF, which shifts the per-channel totals (e.g. google_ads 316013.61 vs 317172.41) and flips one position. The question never asks for currency conversion, and sibling questions in this suite state the face-value convention explicitly."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested FX conversion of spend to CHF\", \"confidence\": 0.6, \"reason\": \"Gold sums spend_amount at face value; the system multiplied every row by a currency_exchange_rates rate to CHF, which shifts the per-channel totals (e.g. google_ads 316013.61 vs 317172.41) and flips one position. The question never asks for currency conversion, and sibling questions in this suite state the face-value convention explicitly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested FX conversion of spend_amount",
+    "confidence": 0.6,
+    "reason": "The question names no currency and gold simply sums spend_amount at face value, but the system multiplied every row by a currency_exchange_rates rate to CHF, shifting the totals for channels that have non-CHF rows (google_ads 316013.61 vs 317172.41). Channels that are wholly CHF matched, which pins the deviation on the conversion formula rather than on grouping or filtering."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested FX conversion of spend_amount\", \"confidence\": 0.6, \"reason\": \"The question names no currency and gold simply sums spend_amount at face value, but the system multiplied every row by a currency_exchange_rates rate to CHF, shifting the totals for channels that have non-CHF rows (google_ads 316013.61 vs 317172.41). Channels that are wholly CHF matched, which pins the deviation on the conversion formula rather than on grouping or filtering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested CHF currency conversion of spend",
+    "confidence": 0.7,
+    "reason": "The question asks only for total 2025 spend per channel, but the system multiplied spend_amount by currency_exchange_rates to convert everything to CHF, so the sums differ slightly from the gold face-value sums (316013.61 vs 317172.41 for google_ads). Channels and ordering are otherwise identical, so the unrequested conversion arithmetic is the sole cause."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested CHF currency conversion of spend\", \"confidence\": 0.7, \"reason\": \"The question asks only for total 2025 spend per channel, but the system multiplied spend_amount by currency_exchange_rates to convert everything to CHF, so the sums differ slightly from the gold face-value sums (316013.61 vs 317172.41 for google_ads). Channels and ordering are otherwise identical, so the unrequested conversion arithmetic is the sole cause.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested currency conversion",
+    "confidence": 0.7,
+    "reason": "The question asks only for total 2025 spend per channel, but the system multiplied every spend row by a CHF exchange rate via currency_exchange_rates, lowering google_ads/meta_ads/organic_social totals (317172.41 -> 316013.61 etc.). Channels whose spend is already CHF match exactly, confirming the conversion is the sole cause; the corpus convention (marko.012, filip.005/006) is face-value spend."
+   },
+   "raw": "{\"key\": \"luka.022__ocg32__baseline__iter2\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"unrequested currency conversion\", \"confidence\": 0.7, \"reason\": \"The question asks only for total 2025 spend per channel, but the system multiplied every spend row by a CHF exchange rate via currency_exchange_rates, lowering google_ads/meta_ads/organic_social totals (317172.41 -> 316013.61 etc.). Channels whose spend is already CHF match exactly, confirming the conversion is the sole cause; the corpus convention (marko.012, filip.005/006) is face-value spend.\"}",
+   "usage": null
+  }
+ ]
+}

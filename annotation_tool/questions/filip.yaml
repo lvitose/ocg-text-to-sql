@@ -1,0 +1,1005 @@
+- "id": |-
+    filip.001
+  "text": |-
+    For each warehouse that fulfilled deliveries during 2025, return the total net revenue from delivered shipments originating there (looking at non-cancelled, non-returned line items only), the number of warehouse shifts worked at that location during 2025, the number of distinct workers who worked any shift there in 2025, and the average items picked per shift rounded to 2 decimals. Order from highest revenue to lowest.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    WITH ship_rev AS (
+        SELECT sh.origin_warehouse,
+               SUM(oi.revenue_net) AS total_revenue
+        FROM shipments     sh
+        JOIN g_orders      o  ON sh.order_id = o.order_id
+        JOIN g_order_items oi ON oi.order_id = o.order_id
+        WHERE sh.shipment_status = 'delivered'
+          AND o.is_cancelled = FALSE AND oi.is_return = FALSE
+          AND EXTRACT(YEAR FROM sh.actual_delivery_date) = 2025
+        GROUP BY sh.origin_warehouse
+    ),
+    shifts_2025 AS (
+        SELECT warehouse_location,
+               COUNT(*)                       AS n_shifts,
+               COUNT(DISTINCT employee_id)    AS n_workers,
+               ROUND(AVG(items_picked)::DOUBLE, 2) AS avg_items_picked_per_shift
+        FROM warehouse_shifts
+        WHERE EXTRACT(YEAR FROM shift_date) = 2025
+        GROUP BY warehouse_location
+    )
+    SELECT s.warehouse_location,
+           ROUND(COALESCE(sr.total_revenue, 0)::DOUBLE, 2) AS total_revenue_2025,
+           s.n_shifts,
+           s.n_workers,
+           s.avg_items_picked_per_shift
+    FROM shifts_2025 s
+    LEFT JOIN ship_rev sr ON sr.origin_warehouse = s.warehouse_location
+    ORDER BY total_revenue_2025 DESC
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_a.006
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.002
+  "text": |-
+    Identify the top 3 executives by total signed contract value in 2025, where a signed contract is any contract whose status is not 'draft' and whose signed date falls in 2025. For each executive return their full name (first name, space, last name), the total signed contract value rounded to 2 decimals, the number of contracts signed, and the number of CRM activities of type 'call' and of type 'email' they logged during 2025. Order from highest signed value to lowest.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    WITH execs AS (
+        SELECT employee_id, first_name, last_name
+        FROM employees WHERE role = 'executive'
+    ),
+    contracts_2025 AS (
+        SELECT signed_by_employee_id AS rep_id,
+               SUM(value_total) AS total_contract_value,
+               COUNT(*) AS n_contracts
+        FROM crm_contracts
+        WHERE status != 'draft'
+          AND EXTRACT(YEAR FROM signed_date) = 2025
+        GROUP BY signed_by_employee_id
+    ),
+    activities AS (
+        SELECT owner_id AS rep_id,
+               SUM(CASE WHEN activity_type = 'call'  THEN 1 ELSE 0 END) AS n_calls,
+               SUM(CASE WHEN activity_type = 'email' THEN 1 ELSE 0 END) AS n_emails
+        FROM crm_activities
+        WHERE EXTRACT(YEAR FROM activity_date) = 2025
+        GROUP BY owner_id
+    )
+    SELECT e.first_name || ' ' || e.last_name AS rep_name,
+           ROUND(COALESCE(c.total_contract_value, 0)::DOUBLE, 2) AS total_signed_value,
+           COALESCE(c.n_contracts, 0) AS n_contracts,
+           COALESCE(a.n_calls,  0) AS n_calls,
+           COALESCE(a.n_emails, 0) AS n_emails
+    FROM execs e
+    LEFT JOIN contracts_2025 c ON c.rep_id = e.employee_id
+    LEFT JOIN activities     a ON a.rep_id = e.employee_id
+    ORDER BY total_signed_value DESC
+    LIMIT 3
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_a.007
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.003
+  "text": |-
+    Identify the top 10 platinum-tier loyalty members by a composite 2025 score defined as (their total net revenue from non-cancelled, non- returned orders in 2025) plus 0.5 times (the total monetary value of points they redeemed during 2025). Return the member identifier, the 2025 order revenue rounded to 2 decimals, the 2025 redeem value rounded to 2 decimals, the composite score rounded to 2 decimals, and the number of distinct top-level product categories that appeared in their 2025 orders. Order from highest composite score to lowest.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    WITH order_rev_2025 AS (
+        SELECT o.customer_id,
+               SUM(oi.revenue_net) AS order_revenue,
+               COUNT(DISTINCT p.top_category_label) AS distinct_categories
+        FROM g_order_items oi
+        JOIN g_orders   o ON oi.order_id    = o.order_id
+        JOIN g_products p ON oi.product_sku = p.sku
+        WHERE o.is_cancelled = FALSE AND oi.is_return = FALSE
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY o.customer_id
+    ),
+    redeem_2025 AS (
+        SELECT customer_id, SUM(monetary_value) AS redeem_value
+        FROM loyalty_transactions
+        WHERE transaction_type = 'redeem'
+          AND EXTRACT(YEAR FROM transaction_date) = 2025
+        GROUP BY customer_id
+    )
+    SELECT lm.member_id,
+           ROUND(COALESCE(orev.order_revenue, 0)::DOUBLE, 2) AS order_revenue_2025,
+           ROUND(COALESCE(rv.redeem_value,    0)::DOUBLE, 2) AS redeem_value_2025,
+           ROUND((COALESCE(orev.order_revenue, 0)
+                  + 0.5 * COALESCE(rv.redeem_value, 0))::DOUBLE, 2) AS composite_score,
+           COALESCE(orev.distinct_categories, 0) AS n_distinct_categories
+    FROM loyalty_members lm
+    LEFT JOIN order_rev_2025 orev ON orev.customer_id = lm.customer_id
+    LEFT JOIN redeem_2025    rv   ON rv.customer_id   = lm.customer_id
+    WHERE lm.tier = 'platinum'
+    ORDER BY composite_score DESC
+    LIMIT 10
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_a.008
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.004
+  "text": |-
+    Compute the customer acquisition cost (CAC) for each marketing campaign using only 2025 ad spend and customers whose first order was placed in 2025. Show the 5 most efficient campaigns (lowest CAC), restricted to campaigns with at least one newly acquired customer in 2025. Return the campaign name, the channel, the total 2025 ad spend rounded to 2 decimals, the count of newly acquired customers, and the CAC rounded to 2 decimals.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    WITH spend_2025 AS (
+        SELECT campaign_id, SUM(spend_amount) AS total_spend
+        FROM campaign_daily_spend
+        WHERE EXTRACT(YEAR FROM spend_date) = 2025
+        GROUP BY campaign_id
+    ),
+    new_customers_2025 AS (
+        SELECT ca.campaign_id,
+               COUNT(DISTINCT ca.customer_id) AS n_acquired
+        FROM campaign_attributions ca
+        JOIN g_orders o ON ca.order_id = o.order_id
+        WHERE o.nth_order = 1
+          AND ca.customer_id IS NOT NULL
+          AND EXTRACT(YEAR FROM o.order_date) = 2025
+        GROUP BY ca.campaign_id
+    )
+    SELECT mc.campaign_name,
+           mc.channel,
+           ROUND(s.total_spend::DOUBLE, 2) AS total_spend,
+           nc.n_acquired,
+           ROUND((s.total_spend / NULLIF(nc.n_acquired, 0))::DOUBLE, 2) AS cac
+    FROM marketing_campaigns mc
+    JOIN spend_2025          s  ON s.campaign_id  = mc.campaign_id
+    JOIN new_customers_2025  nc ON nc.campaign_id = mc.campaign_id
+    WHERE nc.n_acquired > 0 AND s.total_spend > 0
+    ORDER BY cac ASC
+    LIMIT 5
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_a.009
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.005
+  "text": |-
+    For each marketing channel in 2025, compute the customer acquisition cost in Swiss francs, defined as total channel spend across the year (counting only the daily spend records that were already booked in Swiss francs; do not convert any other currency) divided by the number of distinct customers whose very first ever non-cancelled order took place in 2025 and was last-touch attributed to that channel. Return — in this exact column order — the channel, the number of newly-acquired customers attributed to that channel, and the customer acquisition cost in Swiss francs rounded to 2 decimal places. Order rows from lowest CAC to highest, breaking ties on CAC by channel name alphabetically ascending.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    WITH new_customers AS (
+      SELECT mc.channel,
+             COUNT(DISTINCT ca.customer_id) AS new_customer_count
+      FROM campaign_attributions ca
+      JOIN marketing_campaigns mc ON ca.campaign_id = mc.campaign_id
+      JOIN g_orders go ON ca.order_id = go.order_id
+      WHERE go.order_year = 2025
+        AND go.nth_order = 1
+        AND go.is_cancelled = FALSE
+        AND ca.attribution_type = 'last_touch'
+      GROUP BY mc.channel
+    ),
+    channel_spend AS (
+      SELECT mc.channel,
+             SUM(cs.spend_amount) AS total_spend_chf
+      FROM campaign_daily_spend cs
+      JOIN marketing_campaigns mc ON cs.campaign_id = mc.campaign_id
+      WHERE EXTRACT(YEAR FROM cs.spend_date) = 2025
+        AND cs.spend_currency = 'CHF'
+      GROUP BY mc.channel
+    )
+    SELECT nc.channel,
+           nc.new_customer_count,
+           ROUND(cs.total_spend_chf / NULLIF(nc.new_customer_count, 0), 2) AS cac_chf
+    FROM new_customers nc
+    JOIN channel_spend cs ON nc.channel = cs.channel
+    ORDER BY cac_chf ASC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.015
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.006
+  "text": |-
+    Group customers into acquisition cohorts by the calendar month of their very first ever order, restricting to customers whose first ever order was placed in 2024. For each such monthly cohort, return — in this exact column order — (a) the cohort size, defined as the number of distinct new customers acquired in that month; (b) the implied per-customer customer acquisition cost in Swiss francs, computed as the total ad spend in that calendar month (counting only daily spend records already booked in Swiss francs, not converted from other currencies) divided by the cohort size; (c) the cumulative gross margin those customers generated through the end of 2025 from non-cancelled orders, summed across the entire cohort; and (d) the payback ratio, computed on a per-customer basis as the cumulative gross margin divided by the cohort size (per-customer lifetime margin) and then divided by the per-customer acquisition cost. Express the cohort month as the first day of that month (e.g., the January 2024 cohort appears as 2024-01-01). Round CAC, margin, and ratio to 2 decimal places, and order chronologically ascending by cohort month.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    WITH cohort_size AS (
+      SELECT CAST(DATE_TRUNC('month', first_order_date) AS DATE) AS cohort_month,
+             COUNT(DISTINCT customer_id) AS new_customers
+      FROM g_customer_analytics
+      WHERE first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+      GROUP BY 1
+    ),
+    cohort_margin AS (
+      SELECT CAST(DATE_TRUNC('month', ga.first_order_date) AS DATE) AS cohort_month,
+             SUM(o.total_margin_gross) AS cum_margin
+      FROM g_customer_analytics ga
+      JOIN g_orders o ON o.customer_id = ga.customer_id
+      WHERE ga.first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+        AND o.is_cancelled = FALSE
+        AND o.order_date <= DATE '2025-12-31'
+      GROUP BY 1
+    ),
+    cohort_spend AS (
+      SELECT CAST(DATE_TRUNC('month', spend_date) AS DATE) AS cohort_month,
+             SUM(spend_amount) AS total_spend_chf
+      FROM campaign_daily_spend
+      WHERE spend_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+        AND spend_currency = 'CHF'
+      GROUP BY 1
+    )
+    SELECT cs.cohort_month,
+           csize.new_customers,
+           ROUND(cs.total_spend_chf / NULLIF(csize.new_customers, 0), 2) AS cac_chf,
+           ROUND(cm.cum_margin, 2) AS cum_margin_thru_2025_chf,
+           ROUND(cm.cum_margin / NULLIF(cs.total_spend_chf, 0), 2) AS payback_ratio
+    FROM cohort_size csize
+    JOIN cohort_margin cm ON cm.cohort_month = csize.cohort_month
+    JOIN cohort_spend cs ON cs.cohort_month = csize.cohort_month
+    ORDER BY cs.cohort_month
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.023
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.007
+  "text": |-
+    How many active loyalty members are enrolled in each tier? Show the tier name and the number of members, ordered from largest tier to smallest.
+  "difficulty": |-
+    easy
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    SELECT tier,
+           COUNT(*) AS member_count
+    FROM loyalty_members
+    WHERE status = 'active'
+    GROUP BY tier
+    ORDER BY member_count DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.024
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.008
+  "text": |-
+    What is the stage-to-stage conversion rate through the sales pipeline — the percentage of opportunities that reached each next stage given they reached the previous one? Cover the four transitions from prospecting to qualification, qualification to proposal, proposal to negotiation, and negotiation to closed-won. Round each rate to 2 decimal places.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    WITH opp_stages AS (
+      SELECT opportunity_id,
+             MAX(CASE WHEN to_stage = 'prospecting'   THEN 1 ELSE 0 END) AS reached_prospect,
+             MAX(CASE WHEN to_stage = 'qualification' THEN 1 ELSE 0 END) AS reached_qual,
+             MAX(CASE WHEN to_stage = 'proposal'      THEN 1 ELSE 0 END) AS reached_prop,
+             MAX(CASE WHEN to_stage = 'negotiation'   THEN 1 ELSE 0 END) AS reached_neg,
+             MAX(CASE WHEN to_stage = 'closed_won'    THEN 1 ELSE 0 END) AS reached_won
+      FROM crm_pipeline_history
+      GROUP BY opportunity_id
+    ),
+    totals AS (
+      SELECT SUM(reached_prospect) AS p,
+             SUM(reached_qual)     AS q,
+             SUM(reached_prop)     AS pr,
+             SUM(reached_neg)      AS n,
+             SUM(reached_won)      AS w
+      FROM opp_stages
+    )
+    SELECT 'prospecting_to_qualification' AS transition,
+           ROUND(100.0 * q  / NULLIF(p,  0), 2) AS conv_pct FROM totals
+    UNION ALL
+    SELECT 'qualification_to_proposal',
+           ROUND(100.0 * pr / NULLIF(q,  0), 2) FROM totals
+    UNION ALL
+    SELECT 'proposal_to_negotiation',
+           ROUND(100.0 * n  / NULLIF(pr, 0), 2) FROM totals
+    UNION ALL
+    SELECT 'negotiation_to_closed_won',
+           ROUND(100.0 * w  / NULLIF(n,  0), 2) FROM totals
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.026
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.009
+  "text": |-
+    For non-cancelled orders placed in 2025, segment customers by loyalty tier — including a non_member bucket for those without any loyalty enrollment — and return: customer count, order count, average order value in Swiss francs, and total revenue in Swiss francs per segment. Round monetary values to 2 decimal places and order from highest AOV to lowest.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    WITH customer_loyalty AS (
+      SELECT go.customer_id,
+             COALESCE(lm.tier, 'non_member') AS loyalty_tier,
+             go.total_amount,
+             go.order_id
+      FROM g_orders go
+      LEFT JOIN loyalty_members lm ON go.customer_id = lm.customer_id
+      WHERE go.order_year = 2025
+        AND go.is_cancelled = FALSE
+    )
+    SELECT loyalty_tier,
+           COUNT(DISTINCT customer_id) AS customers,
+           COUNT(DISTINCT order_id) AS orders,
+           ROUND(SUM(total_amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS aov_chf,
+           ROUND(SUM(total_amount), 2) AS total_revenue_chf
+    FROM customer_loyalty
+    GROUP BY loyalty_tier
+    ORDER BY aov_chf DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.027
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.010
+  "text": |-
+    For each deal type, return: the number of quotes that were sent (status sent, accepted, rejected, or expired), the number accepted, the acceptance rate as a percentage, and the average number of days from when an accepted quote was sent to when it was accepted. Round the acceptance rate to 2 decimals and the average days to 1 decimal, ordered from highest acceptance rate to lowest.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    SELECT o.deal_type,
+           COUNT(*) FILTER (WHERE q.status IN ('sent','accepted','rejected','expired')) AS quotes_sent,
+           COUNT(*) FILTER (WHERE q.status = 'accepted') AS quotes_accepted,
+           ROUND(100.0 * COUNT(*) FILTER (WHERE q.status = 'accepted')
+                 / NULLIF(COUNT(*) FILTER (WHERE q.status IN ('sent','accepted','rejected','expired')), 0), 2) AS acceptance_rate_pct,
+           ROUND(AVG((q.accepted_date - q.sent_date)::INTEGER)
+                 FILTER (WHERE q.status = 'accepted'
+                         AND q.sent_date IS NOT NULL
+                         AND q.accepted_date IS NOT NULL), 1) AS avg_days_to_accept
+    FROM crm_quotes q
+    JOIN crm_opportunities o ON q.opportunity_id = o.opportunity_id
+    GROUP BY o.deal_type
+    ORDER BY acceptance_rate_pct DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.029
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.011
+  "text": |-
+    Take the cohort of customers whose very first ever order was placed in 2024 (any time between January 1 and December 31 of that year, regardless of whether that first order ended up cancelled). For that cohort, count how many had enrolled as loyalty members on or before December 31, 2025, and of those members how many had reached the gold or platinum tier. Return — in this exact column order — the cohort size, the total number of loyalty members within the cohort, the member rate expressed as a percentage of the entire cohort (not of members), the number of top-tier (gold or platinum) members within the cohort, and the top-tier rate expressed as a percentage of the entire cohort (again, not of members — i.e., top-tier members divided by cohort size, not by total members). Round both rates to 2 decimal places.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    WITH cohort AS (
+      SELECT customer_id
+      FROM g_customer_analytics
+      WHERE first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+    ),
+    loyalty_status AS (
+      SELECT c.customer_id,
+             CASE WHEN lm.customer_id IS NOT NULL
+                   AND lm.enrollment_date <= DATE '2025-12-31'
+                  THEN 1 ELSE 0 END AS is_member,
+             CASE WHEN lm.tier IN ('gold','platinum')
+                   AND lm.enrollment_date <= DATE '2025-12-31'
+                  THEN 1 ELSE 0 END AS is_top_tier
+      FROM cohort c
+      LEFT JOIN loyalty_members lm ON c.customer_id = lm.customer_id
+    )
+    SELECT COUNT(*) AS cohort_size,
+           SUM(is_member) AS loyalty_members,
+           ROUND(100.0 * SUM(is_member) / NULLIF(COUNT(*), 0), 2) AS member_rate_pct,
+           SUM(is_top_tier) AS top_tier_members,
+           ROUND(100.0 * SUM(is_top_tier) / NULLIF(COUNT(*), 0), 2) AS top_tier_rate_pct
+    FROM loyalty_status
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_b.030
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.012
+  "text": |-
+    For sev2-major application incidents that were detected and resolved during 2025, what is the median mean-time-to-resolve in hours? Also return the count of such incidents and the average time-to-resolve in hours, both rounded to 2 decimals.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    SELECT COUNT(*) AS n_incidents,
+           ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP
+                 (ORDER BY (JULIAN(resolved_at) - JULIAN(detected_at)) * 24)::DOUBLE, 2)
+             AS median_hours,
+           ROUND(AVG((JULIAN(resolved_at) - JULIAN(detected_at)) * 24)::DOUBLE, 2)
+             AS avg_hours
+    FROM application_incidents
+    WHERE severity = 'sev2_major'
+      AND resolved_at IS NOT NULL
+      AND EXTRACT(YEAR FROM detected_at) = 2025
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_a.010
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.013
+  "text": |-
+    Among brands with at least 100 product units originally ordered in 2025, what was the quantity-weighted return rate as a percentage — the share of ordered units that were later returned? Show the top 10 brands ranked from highest return rate to lowest, rounded to 2 decimal places.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    WITH brand_qty AS (
+      SELECT p.brand,
+             SUM(CASE WHEN oi.is_return = FALSE THEN oi.product_quantity ELSE 0 END) AS units_ordered,
+             SUM(CASE WHEN oi.is_return = TRUE  THEN -oi.product_quantity ELSE 0 END) AS units_returned
+      FROM g_order_items oi
+      JOIN g_products p ON oi.product_sku = p.sku
+      WHERE oi.order_year = 2025
+        AND oi.item_type = 'product'
+      GROUP BY p.brand
+    )
+    SELECT brand,
+           ROUND(100.0 * units_returned / NULLIF(units_ordered, 0), 2) AS return_rate_pct
+    FROM brand_qty
+    WHERE units_ordered >= 100
+    ORDER BY return_rate_pct DESC
+    LIMIT 10
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.004
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.014
+  "text": |-
+    Each product review is written about one specific product. Look up the top-level product category for that specific product, then for every top-level category compute the average review rating across all reviews of products belonging to that category. Round the average to 2 decimal places and order categories from highest average rating to lowest, breaking ties by category name alphabetically ascending.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    SELECT p.top_category_label,
+           ROUND(AVG(r.rating), 2) AS avg_rating
+    FROM product_reviews r
+    JOIN (SELECT DISTINCT group_id, top_category_label FROM g_products) p
+      ON r.group_id = p.group_id
+    GROUP BY p.top_category_label
+    ORDER BY avg_rating DESC, p.top_category_label ASC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.005
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.015
+  "text": |-
+    Group customers into acquisition cohorts by the calendar month of their very first ever order — i.e., only customers whose first-ever recorded order (across the entire history) falls in 2024 count, and they are bucketed by that first order's month. For each such monthly cohort, compute the total gross margin those customers generated across all their non-cancelled orders placed at any point up to and including December 31, 2025. Represent the cohort month as a date set to the first day of that month (e.g., the January 2024 cohort appears as the date 2024-01-01). Order chronologically by cohort month and round the total margin to 2 decimal places.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    WITH cohort AS (
+      SELECT customer_id,
+             CAST(DATE_TRUNC('month', first_order_date) AS DATE) AS cohort_month
+      FROM g_customer_analytics
+      WHERE first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-12-31'
+    )
+    SELECT c.cohort_month,
+           ROUND(SUM(o.total_margin_gross), 2) AS total_margin
+    FROM cohort c
+    JOIN g_orders o ON o.customer_id = c.customer_id
+    WHERE o.is_cancelled = FALSE
+      AND o.order_date <= DATE '2025-12-31'
+    GROUP BY c.cohort_month
+    ORDER BY c.cohort_month
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.006
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.016
+  "text": |-
+    For each marketing channel, compute the return on advertising spend (ROAS) in the fourth quarter of 2025, defined as total last-touch attributed revenue from non-cancelled orders placed in that quarter, divided by the total ad spend over the same quarter. For ad spend, count only those daily spend records that were already booked in Swiss francs; do not attempt to convert spend recorded in any other currency. Only return channels that have at least one CHF-denominated spend record in the quarter (i.e., skip channels whose entire quarterly spend is in non-CHF currencies). Round the ROAS to 2 decimal places and order from highest to lowest, breaking ties on ROAS by channel name alphabetically ascending.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    WITH channel_revenue AS (
+      SELECT mc.channel,
+             SUM(go.total_amount * ca.attribution_weight) AS attributed_revenue
+      FROM campaign_attributions ca
+      JOIN marketing_campaigns mc ON ca.campaign_id = mc.campaign_id
+      JOIN g_orders go ON ca.order_id = go.order_id
+      WHERE go.order_date BETWEEN DATE '2025-10-01' AND DATE '2025-12-31'
+        AND go.is_cancelled = FALSE
+        AND ca.attribution_type = 'last_touch'
+      GROUP BY mc.channel
+    ),
+    channel_spend AS (
+      SELECT mc.channel,
+             SUM(cs.spend_amount) AS total_spend_chf
+      FROM campaign_daily_spend cs
+      JOIN marketing_campaigns mc ON cs.campaign_id = mc.campaign_id
+      WHERE cs.spend_date BETWEEN DATE '2025-10-01' AND DATE '2025-12-31'
+        AND cs.spend_currency = 'CHF'
+      GROUP BY mc.channel
+    )
+    SELECT cr.channel,
+           ROUND(cr.attributed_revenue / NULLIF(cs.total_spend_chf, 0), 2) AS roas
+    FROM channel_revenue cr
+    JOIN channel_spend cs ON cr.channel = cs.channel
+    ORDER BY roas DESC, cr.channel ASC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.014
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.017
+  "text": |-
+    What was our total marketing campaign spend during 2025, broken down by spend currency? Return the currency code and the total spend rounded to 2 decimals, ordered from the highest total to the lowest.
+  "difficulty": |-
+    easy
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    SELECT spend_currency,
+           ROUND(SUM(spend_amount)::DOUBLE, 2) AS total_spend
+    FROM campaign_daily_spend
+    WHERE EXTRACT(YEAR FROM spend_date) = 2025
+    GROUP BY spend_currency
+    ORDER BY total_spend DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_a.019
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.018
+  "text": |-
+    How many active loyalty members do we have in each tier? Return the tier label and the number of active members in that tier, ordered alphabetically by tier.
+  "difficulty": |-
+    easy
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    SELECT tier,
+           COUNT(*) AS n_members
+    FROM loyalty_members
+    WHERE status = 'active'
+    GROUP BY tier
+    ORDER BY tier ASC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_a.021
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.019
+  "text": |-
+    Of all non-cancelled orders placed in 2025, what percentage were repeat purchases — orders placed by customers who had ordered at least once before? Round the percentage to 2 decimal places.
+  "difficulty": |-
+    easy
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    SELECT ROUND(100.0 * SUM(CASE WHEN nth_order > 1 THEN 1 ELSE 0 END)
+                 / NULLIF(COUNT(*), 0), 2) AS repeat_purchase_pct
+    FROM g_orders
+    WHERE order_year = 2025
+      AND is_cancelled = FALSE
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_b.001
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.020
+  "text": |-
+    What was the overall average order value across all non-cancelled orders placed in 2025, computed as total gross revenue divided by the number of distinct orders? Round to 2 decimal places.
+  "difficulty": |-
+    easy
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    SELECT ROUND(SUM(total_amount) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS aov_2025
+    FROM g_orders
+    WHERE order_year = 2025
+      AND is_cancelled = FALSE
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_b.002
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.021
+  "text": |-
+    Which five carriers handled the highest number of shipments overall? Show the carrier name and the shipment count, ranked from highest to lowest.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    SELECT carrier, COUNT(*) AS shipment_count
+    FROM shipments
+    GROUP BY carrier
+    ORDER BY shipment_count DESC
+    LIMIT 5
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.003
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.022
+  "text": |-
+    Consider the inventory snapshot taken on 2025-12-01. For every product appearing in that snapshot, the inventory record already exposes the number of units sold by that product over the seven days leading up to the snapshot — use that pre-recorded seven-day sales count rather than recomputing it from the underlying order line items, so that the answer matches the rest of the inventory analytics pipeline. The average daily sales rate is that seven-day sales count divided by seven, and a product's days-of-cover is its current stock quantity divided by that average daily sales rate. Skip any product that recorded zero sales in those seven days. For each warehouse location, return the average days-of-cover across all eligible products at that warehouse, rounded to one decimal place, ordered from lowest cover to highest.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    SELECT warehouse_location,
+           ROUND(AVG(stock_quantity / NULLIF(units_sold_last_7_days / 7.0, 0)), 1) AS avg_days_of_cover
+    FROM inventory_snapshots
+    WHERE snapshot_date = DATE '2025-12-01'
+      AND units_sold_last_7_days > 0
+    GROUP BY warehouse_location
+    ORDER BY avg_days_of_cover ASC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.007
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.023
+  "text": |-
+    For each top-level product category, what percentage of non-cancelled orders that contained at least one product from that category also had a voucher applied? Round the percentage to 2 decimal places, ordered from highest attach rate to lowest.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    WITH order_category AS (
+      SELECT DISTINCT o.order_id, p.top_category_label, o.has_voucher
+      FROM g_orders o
+      JOIN g_order_items oi ON o.order_id = oi.order_id
+      JOIN g_products p ON oi.product_sku = p.sku
+      WHERE o.is_cancelled = FALSE
+        AND oi.item_type = 'product'
+    )
+    SELECT top_category_label,
+           ROUND(100.0 * SUM(CASE WHEN has_voucher THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS voucher_attach_pct
+    FROM order_category
+    GROUP BY top_category_label
+    ORDER BY voucher_attach_pct DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.008
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.024
+  "text": |-
+    For shipments created in 2025, what was the total shipping margin by carrier — the difference between what customers paid for shipping and what the company paid the carrier? Round to 2 decimal places and order from highest margin to lowest.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    SELECT carrier,
+           ROUND(SUM(shipping_cost - carrier_cost), 2) AS shipping_margin
+    FROM shipments
+    WHERE EXTRACT(YEAR FROM created_at) = 2025
+    GROUP BY carrier
+    ORDER BY shipping_margin DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.009
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.025
+  "text": |-
+    Among suppliers with at least 5 delivered purchase orders, what is their on-time-in-full delivery rate — the percentage of delivered purchase orders where the actual delivery date was on or before the expected delivery date? Show the top 10 suppliers ranked from highest OTIF to lowest, rounded to 2 decimal places.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    WITH supplier_pos AS (
+      SELECT s.supplier_name,
+             po.purchase_order_id,
+             CASE WHEN po.actual_delivery_date <= po.expected_delivery_date THEN 1 ELSE 0 END AS on_time
+      FROM supplier_purchase_orders po
+      JOIN suppliers s ON po.supplier_id = s.supplier_id
+      WHERE po.status = 'delivered'
+    )
+    SELECT supplier_name,
+           ROUND(100.0 * SUM(on_time) / NULLIF(COUNT(*), 0), 2) AS otif_rate_pct
+    FROM supplier_pos
+    GROUP BY supplier_name
+    HAVING COUNT(*) >= 5
+    ORDER BY otif_rate_pct DESC
+    LIMIT 10
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.010
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.026
+  "text": |-
+    Take the cohort of customers whose very first ever order (across their entire history with the company, regardless of whether that first order ended up cancelled or not) was placed between January 1 and March 31, 2024 inclusive. Of that cohort, what percentage placed at least one additional non-cancelled order on a date strictly after their first-order date and on or before December 31, 2024? Round the percentage to 2 decimal places.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    WITH cohort AS (
+      SELECT customer_id, first_order_date
+      FROM g_customer_analytics
+      WHERE first_order_date BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'
+    ),
+    retained AS (
+      SELECT DISTINCT c.customer_id
+      FROM cohort c
+      JOIN g_orders o ON o.customer_id = c.customer_id
+      WHERE o.is_cancelled = FALSE
+        AND o.order_date > c.first_order_date
+        AND o.order_date <= DATE '2024-12-31'
+    )
+    SELECT ROUND(100.0 * (SELECT COUNT(*) FROM retained)
+                 / NULLIF((SELECT COUNT(*) FROM cohort), 0), 2) AS retention_pct
+  "ordered": !!bool |-
+    false
+  "notes": |-
+    source: filip_b.011
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.027
+  "text": |-
+    For each device category, what was the session-level conversion rate from product view to purchase in 2025? A session counts as converted if it had at least one view_item event and at least one purchase event. Express the rate as a percentage rounded to 2 decimal places and order from highest conversion to lowest.
+  "difficulty": |-
+    very_hard
+  "min_schema_size": !!int |-
+    14
+  "expected_sql":
+  - |-
+    WITH session_summary AS (
+      SELECT session_id,
+             MAX(device_category) AS device_category,
+             MAX(CASE WHEN event_name = 'view_item' THEN 1 ELSE 0 END) AS had_view,
+             MAX(CASE WHEN event_name = 'purchase'  THEN 1 ELSE 0 END) AS had_purchase
+      FROM silver_google_events_mock
+      WHERE EXTRACT(YEAR FROM event_timestamp) = 2025
+      GROUP BY session_id
+    )
+    SELECT device_category,
+           ROUND(100.0 * SUM(CASE WHEN had_view = 1 AND had_purchase = 1 THEN 1 ELSE 0 END)
+                 / NULLIF(SUM(had_view), 0), 2) AS view_to_purchase_pct
+    FROM session_summary
+    WHERE had_view = 1
+    GROUP BY device_category
+    ORDER BY view_to_purchase_pct DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.012
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.028
+  "text": |-
+    For each payment processor, what was the effective fee rate in 2025, expressed as the total processor fee divided by total captured transaction amount and stated as a percentage? Restrict to settled capture transactions where the transaction and fee are in the same currency. Round to 4 decimal places and order from highest to lowest.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    SELECT payment_processor,
+           ROUND(100.0 * SUM(processor_fee) / NULLIF(SUM(amount), 0), 4) AS effective_fee_pct
+    FROM payment_transactions
+    WHERE EXTRACT(YEAR FROM processed_at) = 2025
+      AND transaction_type = 'capture'
+      AND settlement_status = 'settled'
+      AND currency = processor_fee_currency
+    GROUP BY payment_processor
+    ORDER BY effective_fee_pct DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.016
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.029
+  "text": |-
+    For each marketing channel, what percentage of total allocated budget was actually spent across its campaigns, considering only spend recorded in the campaign's budget currency? Round to 2 decimal places and order from highest utilization to lowest.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    24
+  "expected_sql":
+  - |-
+    WITH campaign_spend AS (
+      SELECT mc.campaign_id, mc.channel, mc.total_budget, mc.budget_currency,
+             COALESCE(SUM(cs.spend_amount), 0) AS spent
+      FROM marketing_campaigns mc
+      LEFT JOIN campaign_daily_spend cs ON mc.campaign_id = cs.campaign_id
+        AND cs.spend_currency = mc.budget_currency
+      GROUP BY mc.campaign_id, mc.channel, mc.total_budget, mc.budget_currency
+    )
+    SELECT channel,
+           ROUND(100.0 * SUM(spent) / NULLIF(SUM(total_budget), 0), 2) AS budget_utilization_pct
+    FROM campaign_spend
+    GROUP BY channel
+    ORDER BY budget_utilization_pct DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.019
+  "author": |-
+    filip
+  "status": |-
+    draft
+- "id": |-
+    filip.030
+  "text": |-
+    For each loyalty tier, return the member count, the average lifetime points earned per member, and the redemption ratio expressed as the percentage of total earned points that have been redeemed. Round earnings and ratio to 2 decimal places, and order from highest redemption ratio to lowest.
+  "difficulty": |-
+    hard
+  "min_schema_size": !!int |-
+    32
+  "expected_sql":
+  - |-
+    SELECT tier,
+           COUNT(*) AS members,
+           ROUND(AVG(lifetime_points_earned), 2) AS avg_points_earned,
+           ROUND(100.0 * SUM(lifetime_points_redeemed)
+                 / NULLIF(SUM(lifetime_points_earned), 0), 2) AS redemption_ratio_pct
+    FROM loyalty_members
+    GROUP BY tier
+    ORDER BY redemption_ratio_pct DESC
+  "ordered": !!bool |-
+    true
+  "notes": |-
+    source: filip_b.028
+  "author": |-
+    filip
+  "status": |-
+    draft

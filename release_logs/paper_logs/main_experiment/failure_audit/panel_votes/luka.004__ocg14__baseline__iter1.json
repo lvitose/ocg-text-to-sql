@@ -1,0 +1,74 @@
+{
+ "key": "luka.004__ocg14__baseline__iter1",
+ "qid": "luka.004",
+ "tier": 14,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 on the SKU grain",
+    "confidence": 0.7,
+    "reason": "The system added HAVING SUM(revenue_net) > 0 per SKU (plus item_type = 'product'), dropping SKUs whose 2025 net revenue nets to exactly zero; brand totals and shares stay identical while n_skus falls 12 to 11 for InnovateTech and ElectroMax, which proves those SKUs did generate sales and belonged in the count."
+   },
+   "raw": "{\"key\": \"luka.004__ocg14__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra HAVING SUM(revenue_net) > 0 on the SKU grain\", \"confidence\": 0.7, \"reason\": \"The system added HAVING SUM(revenue_net) > 0 per SKU (plus item_type = 'product'), dropping SKUs whose 2025 net revenue nets to exactly zero; brand totals and shares stay identical while n_skus falls 12 to 11 for InnovateTech and ElectroMax, which proves those SKUs did generate sales and belonged in the count.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 on the SKU grain",
+    "confidence": 0.68,
+    "reason": "The system added HAVING SUM(revenue_net) > 0 when defining SKUs that 'generated any sales', dropping zero/negative-net SKUs from the per-brand SKU count (11 vs 12) while brand revenue and shares stayed identical, which is exactly the 3 mismatched rows."
+   },
+   "raw": "{\"key\": \"luka.004__ocg14__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra HAVING SUM(revenue_net) > 0 on the SKU grain\", \"confidence\": 0.68, \"reason\": \"The system added HAVING SUM(revenue_net) > 0 when defining SKUs that 'generated any sales', dropping zero/negative-net SKUs from the per-brand SKU count (11 vs 12) while brand revenue and shares stayed identical, which is exactly the 3 mismatched rows.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 on the SKU grain",
+    "confidence": 0.7,
+    "reason": "The system added HAVING SUM(revenue_net) > 0 per SKU, dropping SKUs whose 2025 net revenue nets to zero (fully returned), so n_skus is understated (InnovateTech 11 vs 12, ElectroMax 11 vs 12) while the revenue totals and shares match exactly; the extra item_type='product' predicate was inert because the join to g_products already restricts to products."
+   },
+   "raw": "{\"key\": \"luka.004__ocg14__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra HAVING SUM(revenue_net) > 0 on the SKU grain\", \"confidence\": 0.7, \"reason\": \"The system added HAVING SUM(revenue_net) > 0 per SKU, dropping SKUs whose 2025 net revenue nets to zero (fully returned), so n_skus is understated (InnovateTech 11 vs 12, ElectroMax 11 vs 12) while the revenue totals and shares match exactly; the extra item_type='product' predicate was inert because the join to g_products already restricts to products.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 on the SKU count",
+    "confidence": 0.6,
+    "reason": "The system added HAVING SUM(revenue_net) > 0 in the per-SKU CTE, so SKUs whose 2025 net revenue nets to zero are dropped from the SKU count (InnovateTech 11 vs 12, ElectroMax 11 vs 12) while the brand totals and shares still match gold to the cent, proving the excluded SKUs contributed 0 revenue. 'At least 8 SKUs that generated any sales' means any order line, so the positivity restriction is an extra filter rather than a defensible re-reading."
+   },
+   "raw": "{\"key\": \"luka.004__ocg14__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra HAVING SUM(revenue_net) > 0 on the SKU count\", \"confidence\": 0.6, \"reason\": \"The system added HAVING SUM(revenue_net) > 0 in the per-SKU CTE, so SKUs whose 2025 net revenue nets to zero are dropped from the SKU count (InnovateTech 11 vs 12, ElectroMax 11 vs 12) while the brand totals and shares still match gold to the cent, proving the excluded SKUs contributed 0 revenue. 'At least 8 SKUs that generated any sales' means any order line, so the positivity restriction is an extra filter rather than a defensible re-reading.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 on the per-SKU CTE",
+    "confidence": 0.68,
+    "reason": "The system added HAVING SUM(revenue_net) > 0 per SKU, which drops SKUs whose 2025 sales netted to exactly zero after returns, lowering n_skus for InnovateTech and ElectroMax from 12 to 11; the brand revenue totals match to the cent, proving the excluded SKUs contributed 0.00 and were dropped purely by the extra filter rather than by a different revenue definition."
+   },
+   "raw": "{\"key\": \"luka.004__ocg14__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra HAVING SUM(revenue_net) > 0 on the per-SKU CTE\", \"confidence\": 0.68, \"reason\": \"The system added HAVING SUM(revenue_net) > 0 per SKU, which drops SKUs whose 2025 sales netted to exactly zero after returns, lowering n_skus for InnovateTech and ElectroMax from 12 to 11; the brand revenue totals match to the cent, proving the excluded SKUs contributed 0.00 and were dropped purely by the extra filter rather than by a different revenue definition.\"}",
+   "usage": null
+  }
+ ]
+}

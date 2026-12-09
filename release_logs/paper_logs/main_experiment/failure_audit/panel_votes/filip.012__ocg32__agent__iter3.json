@@ -1,0 +1,74 @@
+{
+ "key": "filip.012__ocg32__agent__iter3",
+ "qid": "filip.012",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.93,
+    "reason": "The system computed the resolution time with DATE_DIFF('hour', ...), which truncates each interval to whole hours, instead of gold's fractional (JULIAN diff * 24); the incident count is right (4) but median (2.5 vs 2.6) and average (3.5 vs 3.4) are off by the truncation."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__agent__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') truncates to whole hours\", \"confidence\": 0.93, \"reason\": \"The system computed the resolution time with DATE_DIFF('hour', ...), which truncates each interval to whole hours, instead of gold's fractional (JULIAN diff * 24); the incident count is right (4) but median (2.5 vs 2.6) and average (3.5 vs 3.4) are off by the truncation.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') integer boundary count instead of fractional hours",
+    "confidence": 0.8,
+    "reason": "The system measured time-to-resolve with DATE_DIFF('hour', ...), which counts whole hour boundaries crossed rather than the fractional elapsed hours the gold computes via JULIAN()*24, giving median 2.5 / avg 3.5 instead of 2.6 / 3.4 on the same 4 incidents."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__agent__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') integer boundary count instead of fractional hours\", \"confidence\": 0.8, \"reason\": \"The system measured time-to-resolve with DATE_DIFF('hour', ...), which counts whole hour boundaries crossed rather than the fractional elapsed hours the gold computes via JULIAN()*24, giving median 2.5 / avg 3.5 instead of 2.6 / 3.4 on the same 4 incidents.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour', ...) truncates to whole hours instead of fractional hours",
+    "confidence": 0.9,
+    "reason": "Gold computes (JULIAN(resolved_at)-JULIAN(detected_at))*24, i.e. fractional hours; the system used DATE_DIFF('hour', ...), which counts whole hour boundaries, giving median 2.5 vs 2.6 and average 3.5 vs 3.4 on the same 4 incidents (count matched)."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__agent__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour', ...) truncates to whole hours instead of fractional hours\", \"confidence\": 0.9, \"reason\": \"Gold computes (JULIAN(resolved_at)-JULIAN(detected_at))*24, i.e. fractional hours; the system used DATE_DIFF('hour', ...), which counts whole hour boundaries, giving median 2.5 vs 2.6 and average 3.5 vs 3.4 on the same 4 incidents (count matched).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.85,
+    "reason": "Gold computes (JULIAN(resolved_at) - JULIAN(detected_at)) * 24 as a continuous value, while DATE_DIFF('hour', ...) counts whole hour boundaries, so the median came out 2.5 instead of 2.6 and the average 3.5 instead of 3.4 on the identical 4-incident population."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__agent__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') truncates to whole hours\", \"confidence\": 0.85, \"reason\": \"Gold computes (JULIAN(resolved_at) - JULIAN(detected_at)) * 24 as a continuous value, while DATE_DIFF('hour', ...) counts whole hour boundaries, so the median came out 2.5 instead of 2.6 and the average 3.5 instead of 3.4 on the identical 4-incident population.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates fractional hours",
+    "confidence": 0.82,
+    "reason": "The system computed time-to-resolve with DATE_DIFF('hour', ...), which counts whole hour boundaries and discards minutes, so median 2.5 vs 2.6 and average 3.5 vs 3.4 against gold's (JULIAN(resolved_at)-JULIAN(detected_at))*24. Filters, severity and the incident count (4) are all correct; only the duration arithmetic loses precision."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__agent__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') truncates fractional hours\", \"confidence\": 0.82, \"reason\": \"The system computed time-to-resolve with DATE_DIFF('hour', ...), which counts whole hour boundaries and discards minutes, so median 2.5 vs 2.6 and average 3.5 vs 3.4 against gold's (JULIAN(resolved_at)-JULIAN(detected_at))*24. Filters, severity and the incident count (4) are all correct; only the duration arithmetic loses precision.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "luka.002__ocg24__agent__iter3",
+ "qid": "luka.002",
+ "tier": 24,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "identical ORDER BY, tie-order nondeterminism between two equal-valued carriers",
+    "confidence": 0.75,
+    "reason": "All five carriers and all ten delay values are identical to the gold; only Swiss Post and DPD, which tie on both p50 (-2.0) and p90 (3.0), come out in the opposite order, and neither the question nor the gold specifies a tie-break. The system wrote the same ORDER BY expression as the gold, so no ordering decision was made wrongly - the positional comparison is the artefact."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"identical ORDER BY, tie-order nondeterminism between two equal-valued carriers\", \"confidence\": 0.75, \"reason\": \"All five carriers and all ten delay values are identical to the gold; only Swiss Post and DPD, which tie on both p50 (-2.0) and p90 (3.0), come out in the opposite order, and neither the question nor the gold specifies a tie-break. The system wrote the same ORDER BY expression as the gold, so no ordering decision was made wrongly - the positional comparison is the artefact.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break, identical row set",
+    "confidence": 0.65,
+    "reason": "Every carrier and both percentile values are identical to gold; only Swiss Post and DPD, which tie at p90 = 3.0, come back in the opposite order, and neither the question nor the gold ORDER BY defines a tie-break, so the system did not deviate from the specified ordering."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break, identical row set\", \"confidence\": 0.65, \"reason\": \"Every carrier and both percentile values are identical to gold; only Swiss Post and DPD, which tie at p90 = 3.0, come back in the opposite order, and neither the question nor the gold ORDER BY defines a tie-break, so the system did not deviate from the specified ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie-order artefact between Swiss Post and DPD",
+    "confidence": 0.85,
+    "reason": "Every carrier, median and P90 value is identical to the gold; the only difference is the order of Swiss Post and DPD, which are exactly tied at p90 = 3.0, and neither the question nor the gold specifies a tie-break. The mismatch is an artefact of positional comparison on an undetermined tie, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie-order artefact between Swiss Post and DPD\", \"confidence\": 0.85, \"reason\": \"Every carrier, median and P90 value is identical to the gold; the only difference is the order of Swiss Post and DPD, which are exactly tied at p90 = 3.0, and neither the question nor the gold specifies a tie-break. The mismatch is an artefact of positional comparison on an undetermined tie, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between Swiss Post and DPD (both -2.0 / 3.0)",
+    "confidence": 0.78,
+    "reason": "The system's filters, percentile expressions, HAVING and ORDER BY are the same as gold and every returned value is identical; the only difference is the order of two carriers that tie on p90, which the question does not disambiguate, so the mismatch is an artefact of the ordered comparison."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"unspecified tie-break between Swiss Post and DPD (both -2.0 / 3.0)\", \"confidence\": 0.78, \"reason\": \"The system's filters, percentile expressions, HAVING and ORDER BY are the same as gold and every returned value is identical; the only difference is the order of two carriers that tie on p90, which the question does not disambiguate, so the mismatch is an artefact of the ordered comparison.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order between Swiss Post and DPD (both P90 = 3.0)",
+    "confidence": 0.8,
+    "reason": "Filters, percentiles, HAVING and ORDER BY are all equivalent to gold and every value in all five rows is identical; only the order of two carriers tied at P90 = 3.0 differs, and the question specifies no tie-break, so the 3/5 positional score is an artefact of ordered comparison."
+   },
+   "raw": "{\"key\": \"luka.002__ocg24__agent__iter3\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"tie order between Swiss Post and DPD (both P90 = 3.0)\", \"confidence\": 0.8, \"reason\": \"Filters, percentiles, HAVING and ORDER BY are all equivalent to gold and every value in all five rows is identical; only the order of two carriers tied at P90 = 3.0 differs, and the question specifies no tie-break, so the 3/5 positional score is an artefact of ordered comparison.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "key": "ratko.027__ocg32__agent__iter3",
+ "qid": "ratko.027",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "counted distinct customers instead of leads",
+    "confidence": 0.8,
+    "reason": "Gold counts converted leads (159) while the system counted COUNT(DISTINCT customer_id) (141), collapsing multiple leads that converted to the same customer; the wrong grain propagates into both counts and the share."
+   },
+   "raw": "{\"key\": \"ratko.027__ocg32__agent__iter3\", \"category\": \"LOGIC_AGGREGATION\", \"subtype\": \"counted distinct customers instead of leads\", \"confidence\": 0.8, \"reason\": \"Gold counts converted leads (159) while the system counted COUNT(DISTINCT customer_id) (141), collapsing multiple leads that converted to the same customer; the wrong grain propagates into both counts and the share.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "counted distinct customers instead of leads",
+    "confidence": 0.85,
+    "reason": "The question and gold count converted leads (COUNT(*) = 159), but the system used COUNT(DISTINCT customer_id) in both numerator and denominator, collapsing multiple leads that converted to the same customer (141/97). Filters, join and rounding were otherwise identical to gold."
+   },
+   "raw": "{\"key\": \"ratko.027__ocg32__agent__iter3\", \"category\": \"LOGIC_AGGREGATION\", \"subtype\": \"counted distinct customers instead of leads\", \"confidence\": 0.85, \"reason\": \"The question and gold count converted leads (COUNT(*) = 159), but the system used COUNT(DISTINCT customer_id) in both numerator and denominator, collapsing multiple leads that converted to the same customer (141/97). Filters, join and rounding were otherwise identical to gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "counted distinct customers instead of leads (wrong grain)",
+    "confidence": 0.85,
+    "reason": "The question and gold count converted leads (COUNT(*) over conv_2025 = 159), but the agent projected only converted_to_customer_id and used COUNT(DISTINCT customer_id), collapsing multiple leads mapping to the same customer (141). Both numerator and denominator are computed at customer grain rather than lead grain."
+   },
+   "raw": "{\"key\": \"ratko.027__ocg32__agent__iter3\", \"category\": \"LOGIC_AGGREGATION\", \"subtype\": \"counted distinct customers instead of leads (wrong grain)\", \"confidence\": 0.85, \"reason\": \"The question and gold count converted leads (COUNT(*) over conv_2025 = 159), but the agent projected only converted_to_customer_id and used COUNT(DISTINCT customer_id), collapsing multiple leads mapping to the same customer (141). Both numerator and denominator are computed at customer grain rather than lead grain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "COUNT(DISTINCT customer_id) instead of one row per lead",
+    "confidence": 0.8,
+    "reason": "The question asks for the number of converted leads, but the system counted distinct converted_to_customer_id values in both numerator and denominator, collapsing leads that share a customer (159 leads to 141 customers). Wrong counting grain, not a filter or join error."
+   },
+   "raw": "{\"key\": \"ratko.027__ocg32__agent__iter3\", \"category\": \"LOGIC_AGGREGATION\", \"subtype\": \"COUNT(DISTINCT customer_id) instead of one row per lead\", \"confidence\": 0.8, \"reason\": \"The question asks for the number of converted leads, but the system counted distinct converted_to_customer_id values in both numerator and denominator, collapsing leads that share a customer (159 leads to 141 customers). Wrong counting grain, not a filter or join error.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "COUNT(DISTINCT customer_id) collapsed the lead grain",
+    "confidence": 0.8,
+    "reason": "The question and gold count converted leads (159), but the agent counted distinct linked customers (141), collapsing multiple leads that converted to the same customer; the attribution logic and the 2025/converted filters were otherwise correct."
+   },
+   "raw": "{\"key\": \"ratko.027__ocg32__agent__iter3\", \"category\": \"LOGIC_AGGREGATION\", \"subtype\": \"COUNT(DISTINCT customer_id) collapsed the lead grain\", \"confidence\": 0.8, \"reason\": \"The question and gold count converted leads (159), but the agent counted distinct linked customers (141), collapsing multiple leads that converted to the same customer; the attribution logic and the 2025/converted filters were otherwise correct.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,688 @@
+- id: marko.001
+  text: For each month of 2025, what was the month-over-month change in gross revenue from non-cancelled
+    orders, comparing each month only to the preceding month within 2025? January 2025 has no preceding
+    month inside the year, so its month-over-month change should be reported as 0 (do not look back into
+    2024). Return the month number (1 through 12), the total gross revenue for that month rounded to 2
+    decimals, and the month-over-month percentage change rounded to 2 decimals — positive numbers mean
+    revenue grew, negative numbers mean revenue dropped (so a 14.5% increase appears as 14.50, a 40.43%
+    decrease as -40.43). Order chronologically from January through December.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH monthly AS (\n    SELECT EXTRACT(MONTH FROM order_date) AS mo,\n           SUM(total_amount)\
+    \ AS revenue\n    FROM g_orders\n    WHERE is_cancelled = FALSE\n      AND EXTRACT(YEAR FROM order_date)\
+    \ = 2025\n    GROUP BY EXTRACT(MONTH FROM order_date)\n)\nSELECT mo AS month_num,\n       ROUND(revenue::DOUBLE,\
+    \ 2) AS revenue_2025,\n       COALESCE(ROUND((100.0 * (revenue - LAG(revenue) OVER (ORDER BY mo))\n\
+    \                       / NULLIF(LAG(revenue) OVER (ORDER BY mo), 0))::DOUBLE, 2), 0) AS mom_pct_change\n\
+    FROM monthly\nORDER BY mo"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T10:00:00'
+  updated_at: '2026-05-08T10:00:00'
+- id: marko.002
+  text: Identify the top 10 brands with the largest absolute gap between their brand conversion rate and
+    their brand retention rate. Restrict to brands that have at least 10 customers showing intent (a view-item
+    or add-to-cart event for a product of the brand). For each of the top 10 brands return the brand name,
+    the brand conversion rate as a percentage on a 0-100 scale rounded to 2 decimals, the brand retention
+    rate as a percentage on a 0-100 scale rounded to 2 decimals, and the absolute difference between the
+    two rates rounded to 2 decimals. Order from largest absolute difference to smallest.
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH brand_intent AS (\n    SELECT DISTINCT e.customer_id, p.brand\n    FROM silver_google_events_mock\
+    \ e\n    JOIN g_products p ON p.sku = e.product_sku\n    WHERE e.event_name IN ('view_item','add_to_cart')\n\
+    \      AND e.customer_id IS NOT NULL\n      AND e.product_sku IS NOT NULL\n),\nbrand_orders AS (\n\
+    \    SELECT o.customer_id, p.brand, COUNT(DISTINCT o.order_id) AS n_brand_orders\n    FROM g_orders\
+    \ o\n    JOIN g_order_items oi ON oi.order_id = o.order_id\n    JOIN g_products p ON p.sku = oi.product_sku\n\
+    \    WHERE o.is_cancelled = FALSE\n      AND o.customer_id IS NOT NULL\n      AND oi.product_sku IS\
+    \ NOT NULL\n    GROUP BY o.customer_id, p.brand\n),\nbrand_intent_metrics AS (\n    SELECT i.brand,\n\
+    \           COUNT(DISTINCT i.customer_id) AS intent_cust,\n           COUNT(DISTINCT bo.customer_id)\
+    \ AS bought_after_intent\n    FROM brand_intent i\n    LEFT JOIN brand_orders bo\n           ON bo.brand\
+    \ = i.brand AND bo.customer_id = i.customer_id\n    GROUP BY i.brand\n),\nbrand_retention AS (\n \
+    \   SELECT brand,\n           COUNT(DISTINCT customer_id) AS all_buyers,\n           COUNT(DISTINCT\
+    \ CASE WHEN n_brand_orders >= 2 THEN customer_id END) AS repeat_buyers\n    FROM brand_orders\n  \
+    \  GROUP BY brand\n)\nSELECT bm.brand,\n       ROUND((100.0 * bm.bought_after_intent / NULLIF(bm.intent_cust,\
+    \ 0))::DOUBLE, 2) AS conversion_pct,\n       ROUND((100.0 * br.repeat_buyers / NULLIF(br.all_buyers,\
+    \ 0))::DOUBLE, 2) AS retention_pct,\n       ROUND(ABS((100.0 * bm.bought_after_intent / NULLIF(bm.intent_cust,\
+    \ 0))\n                 - (100.0 * br.repeat_buyers / NULLIF(br.all_buyers, 0)))::DOUBLE, 2) AS abs_delta\n\
+    FROM brand_intent_metrics bm\nJOIN brand_retention br ON br.brand = bm.brand\nWHERE bm.intent_cust\
+    \ >= 10\nORDER BY abs_delta DESC\nLIMIT 10"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.003
+  text: Identify customers who placed more than 10 non-cancelled orders and, of those orders, more than
+    40% had at least one returned item. For each such customer return their identifier, the total number
+    of non-cancelled orders they placed, the number of those orders that contained at least one returned
+    item, and the return rate as a percentage on a 0-100 scale rounded to 2 decimals (so 45.45% appears
+    as 45.45). Order from highest return rate to lowest, breaking ties by total orders descending and
+    then by customer identifier ascending.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH per_customer AS (\n    SELECT customer_id,\n           COUNT(*) AS total_orders,\n         \
+    \  SUM(CASE WHEN has_return = TRUE THEN 1 ELSE 0 END) AS returned_orders\n    FROM g_orders\n    WHERE\
+    \ is_cancelled = FALSE\n      AND customer_id IS NOT NULL\n    GROUP BY customer_id\n)\nSELECT customer_id,\n\
+    \       total_orders,\n       returned_orders,\n       ROUND((100.0 * returned_orders / total_orders)::DOUBLE,\
+    \ 2) AS return_pct\nFROM per_customer\nWHERE total_orders > 10\n  AND returned_orders > total_orders\
+    \ * 0.4\nORDER BY return_pct DESC, total_orders DESC, customer_id ASC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.004
+  text: For web sessions during 2025, what is the cart abandonment rate broken down by device category?
+    For each device return the device label, the number of sessions that engaged the cart, the number
+    of those that completed a purchase, the count of abandoned sessions, and the cart abandonment rate
+    as a percentage on a 0-100 scale rounded to 2 decimals (so 66.06% appears as 66.06). Order from highest
+    abandonment rate to lowest.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH session_summary AS (\n    SELECT session_id,\n           MAX(device_category) AS device,\n \
+    \          MAX(CASE WHEN event_name = 'add_to_cart' THEN 1 ELSE 0 END) AS had_atc,\n           MAX(CASE\
+    \ WHEN event_name = 'purchase'    THEN 1 ELSE 0 END) AS had_purchase\n    FROM silver_google_events_mock\n\
+    \    WHERE EXTRACT(YEAR FROM event_timestamp) = 2025\n    GROUP BY session_id\n)\nSELECT device,\n\
+    \       COUNT(*) FILTER (WHERE had_atc = 1) AS sessions_with_atc,\n       COUNT(*) FILTER (WHERE had_atc\
+    \ = 1 AND had_purchase = 1) AS sessions_with_purchase,\n       COUNT(*) FILTER (WHERE had_atc = 1\
+    \ AND had_purchase = 0) AS abandoned_sessions,\n       ROUND((100.0 * COUNT(*) FILTER (WHERE had_atc\
+    \ = 1 AND had_purchase = 0)\n              / NULLIF(COUNT(*) FILTER (WHERE had_atc = 1), 0))::DOUBLE,\
+    \ 2) AS abandonment_rate_pct\nFROM session_summary\nGROUP BY device\nORDER BY abandonment_rate_pct\
+    \ DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.005
+  text: How many distinct customers first added a product to their cart and then actually completed a
+    non-cancelled purchase of that same product at least 10 days after the first time they added it to
+    cart? Match the cart-add event and the eventual purchase by the same customer and the same product.
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH atc AS (\n    SELECT customer_id, product_sku, MIN(event_timestamp) AS first_atc\n    FROM silver_google_events_mock\n\
+    \    WHERE event_name = 'add_to_cart'\n      AND customer_id IS NOT NULL\n      AND product_sku IS\
+    \ NOT NULL\n    GROUP BY customer_id, product_sku\n),\npurchases AS (\n    SELECT o.customer_id, oi.product_sku,\
+    \ MIN(o.order_date) AS first_purchase\n    FROM g_orders o\n    JOIN g_order_items oi ON o.order_id\
+    \ = oi.order_id\n    WHERE o.is_cancelled = FALSE\n      AND oi.is_return = FALSE\n      AND o.customer_id\
+    \ IS NOT NULL\n      AND oi.product_sku IS NOT NULL\n    GROUP BY o.customer_id, oi.product_sku\n\
+    )\nSELECT COUNT(DISTINCT a.customer_id) AS n_customers\nFROM atc a\nJOIN purchases p\n  ON p.customer_id\
+    \ = a.customer_id\n AND p.product_sku = a.product_sku\nWHERE p.first_purchase >= a.first_atc + INTERVAL\
+    \ 10 DAY"
+  - "WITH atc AS (\n    SELECT customer_id, product_sku, MIN(event_timestamp) AS first_atc\n    FROM silver_google_events_mock\n\
+    \    WHERE event_name = 'add_to_cart'\n      AND customer_id IS NOT NULL\n      AND product_sku IS\
+    \ NOT NULL\n    GROUP BY customer_id, product_sku\n),\npurch AS (\n    SELECT customer_id, product_sku,\
+    \ MIN(event_timestamp) AS first_purchase\n    FROM silver_google_events_mock\n    WHERE event_name\
+    \ = 'purchase'\n      AND customer_id IS NOT NULL\n      AND product_sku IS NOT NULL\n    GROUP BY\
+    \ customer_id, product_sku\n)\nSELECT COUNT(DISTINCT a.customer_id) AS n_customers\nFROM atc a\nJOIN\
+    \ purch p\n  ON p.customer_id = a.customer_id\n AND p.product_sku = a.product_sku\nWHERE p.first_purchase\
+    \ >= a.first_atc + INTERVAL 10 DAY"
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.006
+  text: Which suppliers have an average shipping time greater than 15 days? Shipping time for a purchase
+    order is defined as the number of days between the order date and the actual delivery date; include
+    only purchase orders that have actually been delivered. Return the supplier name, the number of delivered
+    purchase orders, and the average shipping time in days rounded to 2 decimals. Order from longest average
+    shipping time to shortest.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - "SELECT s.supplier_name,\n       COUNT(*) AS n_delivered_pos,\n       ROUND(AVG(DATE_DIFF('day', spo.order_date,\
+    \ spo.actual_delivery_date))::DOUBLE, 2) AS avg_shipping_days\nFROM supplier_purchase_orders spo\n\
+    JOIN suppliers s ON s.supplier_id = spo.supplier_id\nWHERE spo.status = 'delivered'\n  AND spo.actual_delivery_date\
+    \ IS NOT NULL\nGROUP BY s.supplier_name\nHAVING AVG(DATE_DIFF('day', spo.order_date, spo.actual_delivery_date))\
+    \ > 15\nORDER BY avg_shipping_days DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.007
+  text: 'Find suppliers whose stock takes more than a full year to clear at the current sales pace — in
+    other words, suppliers whose inventory turnover is slower than once per year. For each supplier compute:
+    the average stock level across all their products during 2025 (averaged over all weekly inventory
+    snapshots in 2025), the total number of units sold during 2025 from non-cancelled orders, and the
+    implied days to clear stock as 365 times the average stock divided by the units sold. Return only
+    suppliers whose days to clear stock exceeds 365. Return supplier name, average stock rounded to 2
+    decimals, total units sold, and days to clear stock rounded to 2 decimals. Order from longest days
+    to clear to shortest.'
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH supplier_stock AS (\n    SELECT p.supplier_id,\n           AVG(snap.stock_quantity) AS avg_stock\n\
+    \    FROM inventory_snapshots snap\n    JOIN g_products p ON p.sku = snap.sku\n    WHERE EXTRACT(YEAR\
+    \ FROM snap.snapshot_date) = 2025\n      AND p.supplier_id IS NOT NULL\n    GROUP BY p.supplier_id\n\
+    ),\nsupplier_sales AS (\n    SELECT p.supplier_id,\n           SUM(oi.product_quantity) AS units_sold\n\
+    \    FROM g_order_items oi\n    JOIN g_orders o ON o.order_id = oi.order_id\n    JOIN g_products p\
+    \ ON p.sku = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n      AND oi.product_sku IS NOT NULL\n\
+    \      AND EXTRACT(YEAR FROM o.order_date) = 2025\n      AND p.supplier_id IS NOT NULL\n    GROUP\
+    \ BY p.supplier_id\n)\nSELECT s.supplier_name,\n       ROUND(ss.avg_stock::DOUBLE, 2) AS avg_stock,\n\
+    \       sa.units_sold,\n       ROUND((365.0 * ss.avg_stock / NULLIF(sa.units_sold, 0))::DOUBLE, 2)\
+    \ AS days_to_clear\nFROM supplier_stock ss\nLEFT JOIN supplier_sales sa ON sa.supplier_id = ss.supplier_id\n\
+    JOIN suppliers s ON s.supplier_id = ss.supplier_id\nWHERE (365.0 * ss.avg_stock / NULLIF(sa.units_sold,\
+    \ 0)) > 365\nORDER BY days_to_clear DESC"
+  - "WITH supplier_stock AS (\n    SELECT p.supplier_id,\n           AVG(snap.stock_quantity) AS avg_stock\n\
+    \    FROM inventory_snapshots snap\n    JOIN g_products p ON p.sku = snap.sku\n    WHERE EXTRACT(YEAR\
+    \ FROM snap.snapshot_date) = 2025\n      AND p.supplier_id IS NOT NULL\n    GROUP BY p.supplier_id\n\
+    ),\nsupplier_sales AS (\n    SELECT p.supplier_id,\n           SUM(oi.product_quantity) AS units_sold\n\
+    \    FROM g_order_items oi\n    JOIN g_orders o ON o.order_id = oi.order_id\n    JOIN g_products p\
+    \ ON p.sku = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n      AND oi.is_return = FALSE\n  \
+    \    AND oi.item_type = 'product'\n      AND oi.product_sku IS NOT NULL\n      AND EXTRACT(YEAR FROM\
+    \ o.order_date) = 2025\n      AND p.supplier_id IS NOT NULL\n    GROUP BY p.supplier_id\n)\nSELECT\
+    \ s.supplier_name,\n       ROUND(ss.avg_stock::DOUBLE, 2) AS avg_stock,\n       sa.units_sold,\n \
+    \      ROUND((365.0 * ss.avg_stock / NULLIF(sa.units_sold, 0))::DOUBLE, 2) AS days_to_clear\nFROM\
+    \ supplier_stock ss\nLEFT JOIN supplier_sales sa ON sa.supplier_id = ss.supplier_id\nJOIN suppliers\
+    \ s ON s.supplier_id = ss.supplier_id\nWHERE (365.0 * ss.avg_stock / NULLIF(sa.units_sold, 0)) > 365\n\
+    ORDER BY days_to_clear DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T16:30:00'
+- id: marko.008
+  text: 'For each product brand that is supplied by at least two distinct suppliers, identify both the
+    best-performing and the worst-performing supplier for that brand and put them side by side in a single
+    row per brand. The best supplier is the one with the shortest average shipping time for that brand;
+    the worst supplier is the one with the longest average shipping time. Shipping time is the number
+    of days between the purchase order date and the actual delivery date, averaged across all of that
+    supplier''s delivered purchase orders that contain at least one product of the given brand. For each
+    qualifying brand return the following columns in this order: the brand name, the best supplier''s
+    name, the best supplier''s average shipping days rounded to 2 decimals, the worst supplier''s name,
+    the worst supplier''s average shipping days rounded to 2 decimals, and the gap (worst minus best)
+    rounded to 2 decimals. Break ties on average shipping days by supplier name alphabetically ascending.
+    Return only the top 10 brands by gap, ordered from largest gap to smallest, breaking ties on gap by
+    brand name alphabetically ascending.'
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH brand_supplier_avg AS (\n    SELECT p.brand,\n           s.supplier_name,\n           AVG(DATE_DIFF('day',\
+    \ spo.order_date, spo.actual_delivery_date)) AS avg_days\n    FROM supplier_purchase_orders spo\n\
+    \    JOIN suppliers s ON s.supplier_id = spo.supplier_id\n    JOIN supplier_purchase_order_items spoi\
+    \ ON spoi.purchase_order_id = spo.purchase_order_id\n    JOIN g_products p ON p.sku = spoi.sku\n \
+    \   WHERE spo.status = 'delivered'\n      AND spo.actual_delivery_date IS NOT NULL\n    GROUP BY p.brand,\
+    \ s.supplier_name\n),\nranked AS (\n    SELECT brand, supplier_name, avg_days,\n           ROW_NUMBER()\
+    \ OVER (PARTITION BY brand ORDER BY avg_days ASC,  supplier_name ASC) AS best_rk,\n           ROW_NUMBER()\
+    \ OVER (PARTITION BY brand ORDER BY avg_days DESC, supplier_name ASC) AS worst_rk\n    FROM brand_supplier_avg\n\
+    )\nSELECT brand,\n       MAX(CASE WHEN best_rk  = 1 THEN supplier_name END)               AS best_supplier,\n\
+    \       ROUND(MAX(CASE WHEN best_rk  = 1 THEN avg_days END)::DOUBLE, 2)  AS best_avg_days,\n     \
+    \  MAX(CASE WHEN worst_rk = 1 THEN supplier_name END)               AS worst_supplier,\n       ROUND(MAX(CASE\
+    \ WHEN worst_rk = 1 THEN avg_days END)::DOUBLE, 2)  AS worst_avg_days,\n       ROUND((MAX(CASE WHEN\
+    \ worst_rk = 1 THEN avg_days END)\n              - MAX(CASE WHEN best_rk = 1 THEN avg_days END))::DOUBLE,\
+    \ 2) AS gap_days\nFROM ranked\nGROUP BY brand\nHAVING COUNT(DISTINCT supplier_name) >= 2\nORDER BY\
+    \ gap_days DESC, brand ASC\nLIMIT 10"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:55:00'
+- id: marko.009
+  text: We are considering giving every currently-employed staff member a 15% salary raise next year.
+    Broken down by department, how much will this raise increase our annual salary cost? For each department
+    return the department name, the current headcount of still-employed staff (employees who have not
+    been terminated), the current total annual salary cost across those employees rounded to 2 decimals,
+    the additional cost from the 15% raise rounded to 2 decimals, and the new total annual salary cost
+    after the raise rounded to 2 decimals. Order from the largest additional cost to the smallest.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - "SELECT department,\n       COUNT(*) AS headcount,\n       ROUND(SUM(base_salary_annual)::DOUBLE,\
+    \ 2) AS current_annual_cost,\n       ROUND((SUM(base_salary_annual) * 0.15)::DOUBLE, 2) AS increase_15pct,\n\
+    \       ROUND((SUM(base_salary_annual) * 1.15)::DOUBLE, 2) AS new_annual_cost\nFROM employees\nWHERE\
+    \ termination_date IS NULL\nGROUP BY department\nORDER BY increase_15pct DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.010
+  text: 'Suppose we have a one-time budget of 1,000,000 CHF to distribute as a salary raise next year,
+    splitting the budget equally across all currently-employed staff so every still-employed employee
+    receives the same flat amount. For each department return: the department name, the current headcount
+    of still-employed employees, the current total annual salary cost across those employees rounded to
+    2 decimals, the total amount of the budget allocated to that department (department headcount times
+    the equal per-employee share) rounded to 2 decimals, and the resulting percentage increase in the
+    department''s total salary cost on a 0-100 scale rounded to 2 decimals (so a 13.01% increase appears
+    as 13.01). Order from largest percentage increase to smallest.'
+  difficulty: very_hard
+  min_schema_size: 24
+  expected_sql:
+  - "WITH totals AS (\n    SELECT COUNT(*) AS total_headcount\n    FROM employees\n    WHERE termination_date\
+    \ IS NULL\n),\nper_emp AS (\n    SELECT 1000000.0 / (SELECT total_headcount FROM totals) AS amount_per_employee\n\
+    )\nSELECT e.department,\n       COUNT(*) AS headcount,\n       ROUND(SUM(e.base_salary_annual)::DOUBLE,\
+    \ 2) AS current_dept_cost,\n       ROUND((COUNT(*) * (SELECT amount_per_employee FROM per_emp))::DOUBLE,\
+    \ 2) AS dept_budget_share,\n       ROUND((COUNT(*) * (SELECT amount_per_employee FROM per_emp) / SUM(e.base_salary_annual)\
+    \ * 100)::DOUBLE, 2) AS pct_increase\nFROM employees e\nWHERE e.termination_date IS NULL\nGROUP BY\
+    \ e.department\nORDER BY pct_increase DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.011
+  text: For each department, compute the change in headcount from the end of 2024 to the end of 2025,
+    and project the end-of-2026 headcount assuming the same year-over-year growth rate continues into
+    the next year. Year-end headcount is defined as employees whose hire date falls on or before December
+    31 of that year and who were either still employed at year-end or terminated after December 31 of
+    that year. For each department return the department name, the 2024 year-end headcount, the 2025 year-end
+    headcount, the absolute change from 2024 to 2025 (positive for growth, negative for decline), the
+    year-over-year growth rate as a percentage on a 0-100 scale rounded to 2 decimals, and the projected
+    2026 year-end headcount obtained by applying the same growth rate to the 2025 figure (do not round
+    to whole employees — keep the fractional value rounded to 2 decimals). Order from largest absolute
+    change to smallest.
+  difficulty: very_hard
+  min_schema_size: 24
+  expected_sql:
+  - "WITH headcount AS (\n    SELECT department,\n           SUM(CASE WHEN hire_date <= DATE '2024-12-31'\n\
+    \                     AND (termination_date IS NULL OR termination_date > DATE '2024-12-31')\n   \
+    \                 THEN 1 ELSE 0 END) AS hc_2024,\n           SUM(CASE WHEN hire_date <= DATE '2025-12-31'\n\
+    \                     AND (termination_date IS NULL OR termination_date > DATE '2025-12-31')\n   \
+    \                 THEN 1 ELSE 0 END) AS hc_2025\n    FROM employees\n    GROUP BY department\n)\n\
+    SELECT department,\n       hc_2024,\n       hc_2025,\n       (hc_2025 - hc_2024) AS change_24_to_25,\n\
+    \       ROUND((100.0 * (hc_2025 - hc_2024) / NULLIF(hc_2024, 0))::DOUBLE, 2) AS rate_pct,\n      \
+    \ ROUND((hc_2025 * (1.0 + (hc_2025 - hc_2024) * 1.0 / NULLIF(hc_2024, 0)))::DOUBLE, 2) AS projected_2026\n\
+    FROM headcount\nORDER BY change_24_to_25 DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:30:00'
+  updated_at: '2026-05-08T13:30:00'
+- id: marko.012
+  text: 'Which target audience reacts best to our marketing campaigns in 2025 in terms of profit, where
+    profit is defined as the attributed margin from those campaigns minus the campaigns'' total spend?
+    For each target audience compute: the total attributed margin from non-cancelled orders during 2025
+    (each order''s gross margin is apportioned across its campaign touchpoints using the attribution weight),
+    the total campaign spend during 2025 (sum the spend amounts at face value, do not convert currencies),
+    and the profit (margin minus spend). Round each monetary value to 2 decimals. Order from highest profit
+    to lowest.'
+  difficulty: very_hard
+  min_schema_size: 24
+  expected_sql:
+  - "WITH audience_margin AS (\n    SELECT mc.target_audience,\n           SUM(o.total_margin_gross *\
+    \ ca.attribution_weight) AS attributed_margin\n    FROM campaign_attributions ca\n    JOIN marketing_campaigns\
+    \ mc ON mc.campaign_id = ca.campaign_id\n    JOIN g_orders o ON o.order_id = ca.order_id\n    WHERE\
+    \ o.is_cancelled = FALSE\n      AND EXTRACT(YEAR FROM o.order_date) = 2025\n    GROUP BY mc.target_audience\n\
+    ),\naudience_spend AS (\n    SELECT mc.target_audience,\n           SUM(cds.spend_amount) AS total_spend\n\
+    \    FROM campaign_daily_spend cds\n    JOIN marketing_campaigns mc ON mc.campaign_id = cds.campaign_id\n\
+    \    WHERE EXTRACT(YEAR FROM cds.spend_date) = 2025\n    GROUP BY mc.target_audience\n)\nSELECT am.target_audience,\n\
+    \       ROUND(am.attributed_margin::DOUBLE, 2) AS margin,\n       ROUND(asp.total_spend::DOUBLE, 2)\
+    \ AS spend,\n       ROUND((am.attributed_margin - asp.total_spend)::DOUBLE, 2) AS profit\nFROM audience_margin\
+    \ am\nJOIN audience_spend asp ON asp.target_audience = am.target_audience\nORDER BY profit DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:35:00'
+  updated_at: '2026-05-08T13:35:00'
+- id: marko.013
+  text: How much did we spend on marketing campaigns in each month of 2025? Sum the daily campaign spend
+    amounts at face value (do not convert currencies). For each calendar month return the month number
+    (1 through 12) and the total spend rounded to 2 decimals. Order chronologically from January through
+    December.
+  difficulty: easy
+  min_schema_size: 24
+  expected_sql:
+  - "SELECT EXTRACT(MONTH FROM spend_date) AS month_num,\n       ROUND(SUM(spend_amount)::DOUBLE, 2) AS\
+    \ total_spend\nFROM campaign_daily_spend\nWHERE EXTRACT(YEAR FROM spend_date) = 2025\nGROUP BY EXTRACT(MONTH\
+    \ FROM spend_date)\nORDER BY month_num"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:40:00'
+  updated_at: '2026-05-08T13:40:00'
+- id: marko.014
+  text: For each industry of our leads, compare the total annual revenue estimate of leads that converted
+    against those that did not (any status other than 'converted'). For each industry return the industry
+    label, the number of converted leads, the total annual revenue estimate of converted leads rounded
+    to 2 decimals, the number of non-converted leads, and the total annual revenue estimate of non-converted
+    leads rounded to 2 decimals. Order alphabetically by industry.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - "SELECT industry,\n       SUM(CASE WHEN status = 'converted' THEN 1 ELSE 0 END) AS n_converted,\n\
+    \       ROUND(SUM(CASE WHEN status = 'converted' THEN annual_revenue_estimate ELSE 0 END)::DOUBLE,\
+    \ 2) AS converted_revenue_est,\n       SUM(CASE WHEN status != 'converted' THEN 1 ELSE 0 END) AS n_not_converted,\n\
+    \       ROUND(SUM(CASE WHEN status != 'converted' THEN annual_revenue_estimate ELSE 0 END)::DOUBLE,\
+    \ 2) AS not_converted_revenue_est\nFROM crm_leads\nGROUP BY industry\nORDER BY industry"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:50:00'
+  updated_at: '2026-05-08T13:50:00'
+- id: marko.015
+  text: Show how the number of loyalty points a member has earned relates to their purchase frequency.
+    Split all loyalty members into four equal-sized groups by lifetime points earned (quartiles, where
+    Q1 is the lowest 25% and Q4 the highest 25%). For each quartile return the quartile rank (1 means
+    lowest, 4 means highest), the number of members in that quartile, the minimum and maximum lifetime
+    points earned within the quartile, and the average number of distinct non-cancelled orders per member
+    in that quartile rounded to 2 decimals. Order from quartile 1 to quartile 4.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - "WITH per_member AS (\n    SELECT lm.customer_id, lm.lifetime_points_earned,\n           COUNT(DISTINCT\
+    \ o.order_id) AS n_orders,\n           NTILE(4) OVER (ORDER BY lm.lifetime_points_earned ASC) AS pts_quartile\n\
+    \    FROM loyalty_members lm\n    LEFT JOIN g_orders o\n        ON o.customer_id = lm.customer_id\n\
+    \       AND o.is_cancelled = FALSE\n    GROUP BY lm.customer_id, lm.lifetime_points_earned\n)\nSELECT\
+    \ pts_quartile,\n       COUNT(*) AS n_members,\n       MIN(lifetime_points_earned) AS min_pts,\n \
+    \      MAX(lifetime_points_earned) AS max_pts,\n       ROUND(AVG(n_orders)::DOUBLE, 2) AS avg_orders\n\
+    FROM per_member\nGROUP BY pts_quartile\nORDER BY pts_quartile"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T13:55:00'
+  updated_at: '2026-05-08T13:55:00'
+- id: marko.016
+  text: How many distinct customers have lost more than 100 loyalty points to expiration? Loyalty points
+    expire when a customer has not redeemed them within the programme's expiration window. Add up the
+    total points expired per customer and count customers for whom that total exceeds 100.
+  difficulty: easy
+  min_schema_size: 32
+  expected_sql:
+  - "SELECT COUNT(DISTINCT customer_id) AS n_customers\nFROM (\n    SELECT customer_id, SUM(ABS(points_amount))\
+    \ AS total_expired\n    FROM loyalty_transactions\n    WHERE transaction_type = 'expire'\n    GROUP\
+    \ BY customer_id\n    HAVING SUM(ABS(points_amount)) > 100\n) t"
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T14:00:00'
+  updated_at: '2026-05-08T14:08:00'
+- id: marko.017
+  text: Find product sub-categories where the colour Black strictly outsells every other colour — meaning
+    Black has more units sold (from non-cancelled orders) than any other single colour in that sub-category,
+    with no ties. Exclude products that have no defined colour. Return the top 3 such sub-categories ranked
+    by the number of units sold of Black products, breaking ties on units by sub-category name alphabetically
+    ascending. For each return the sub-category name, the colour label (which will be Black), and the
+    total units of Black products sold in that sub-category.
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH cat_color_units AS (\n    SELECT p.sub_category_label AS sub_category,\n           p.color,\n\
+    \           SUM(oi.product_quantity) AS units\n    FROM g_order_items oi\n    JOIN g_orders o ON o.order_id\
+    \ = oi.order_id\n    JOIN g_products p ON p.sku = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n\
+    \      AND p.color IS NOT NULL\n      AND p.color <> ''\n    GROUP BY p.sub_category_label, p.color\n\
+    ),\nblack AS (\n    SELECT sub_category, units AS units_black\n    FROM cat_color_units\n    WHERE\
+    \ color = 'Black'\n),\nother_max AS (\n    SELECT sub_category, MAX(units) AS units_max_other\n  \
+    \  FROM cat_color_units\n    WHERE color <> 'Black'\n    GROUP BY sub_category\n)\nSELECT b.sub_category,\
+    \ 'Black' AS color, b.units_black AS units\nFROM black b\nLEFT JOIN other_max om ON om.sub_category\
+    \ = b.sub_category\nWHERE b.units_black > COALESCE(om.units_max_other, -1e18)\nORDER BY units DESC,\
+    \ b.sub_category ASC\nLIMIT 3"
+  - "WITH cat_color_units AS (\n    SELECT p.sub_category_label AS sub_category,\n           p.color,\n\
+    \           SUM(oi.product_quantity) AS units\n    FROM g_order_items oi\n    JOIN g_orders o ON o.order_id\
+    \ = oi.order_id\n    JOIN g_products p ON p.sku = oi.product_sku\n    WHERE o.is_cancelled = FALSE\n\
+    \      AND oi.product_quantity > 0\n      AND p.color IS NOT NULL\n      AND p.color <> ''\n    GROUP\
+    \ BY p.sub_category_label, p.color\n),\nblack AS (\n    SELECT sub_category, units AS units_black\n\
+    \    FROM cat_color_units\n    WHERE color = 'Black'\n),\nother_max AS (\n    SELECT sub_category,\
+    \ MAX(units) AS units_max_other\n    FROM cat_color_units\n    WHERE color <> 'Black'\n    GROUP BY\
+    \ sub_category\n)\nSELECT b.sub_category, 'Black' AS color, b.units_black AS units\nFROM black b\n\
+    LEFT JOIN other_max om ON om.sub_category = b.sub_category\nWHERE b.units_black > COALESCE(om.units_max_other,\
+    \ -1e18)\nORDER BY units DESC, b.sub_category ASC\nLIMIT 3"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T14:15:00'
+  updated_at: '2026-05-08T14:25:00'
+- id: marko.018
+  text: Looking at non-cancelled orders, how many of them had a complete return — meaning every item in
+    the order was returned — processed at least 10 days after the original order was placed?
+  difficulty: easy
+  min_schema_size: 14
+  expected_sql:
+  - "SELECT COUNT(*) AS n_late_full_returns\nFROM g_orders\nWHERE is_cancelled = FALSE\n  AND has_return\
+    \ = TRUE\n  AND return_type = 'full'\n  AND last_return_date IS NOT NULL\n  AND DATE_DIFF('day', order_date,\
+    \ last_return_date) >= 10"
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.019
+  text: How many GDPR data subject requests did we receive in 2025?
+  difficulty: easy
+  min_schema_size: 24
+  expected_sql:
+  - 'SELECT COUNT(*) AS n_requests
+
+    FROM data_subject_requests
+
+    WHERE EXTRACT(YEAR FROM submitted_at) = 2025'
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.020
+  text: How many warehouse supervisors do we have?
+  difficulty: easy
+  min_schema_size: 24
+  expected_sql:
+  - SELECT COUNT(*) AS n_supervisors FROM employees WHERE role = 'warehouse_supervisor'
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.021
+  text: Provide an age-group breakdown of customers whose registered city is Martigny, restricted to age
+    groups that actually generated revenue from non-cancelled orders. Group these customers into four
+    age buckets — 20-30, 30-50, 50-70, and 70+ years (computed as of 2026-05-07) — using half-open intervals
+    (20-30 means age ≥ 20 and age < 30; 30-50 means age ≥ 30 and age < 50; 50-70 means age ≥ 50 and age
+    < 70; 70+ means age ≥ 70). For each populated group return the age group label, the number of distinct
+    customers contributing orders, the total gross revenue from non-cancelled orders, and the total gross
+    margin from non-cancelled orders. Round monetary values to 2 decimals. Order by age group ascending.
+  difficulty: hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH martigny_customers AS (\n    SELECT customer_id,\n           DATE_DIFF('year', date_of_birth,\
+    \ DATE '2026-05-07') AS age\n    FROM g_customer_analytics\n    WHERE city = 'Martigny'\n      AND\
+    \ date_of_birth IS NOT NULL\n),\nbucketed AS (\n    SELECT customer_id,\n           CASE\n       \
+    \        WHEN age >= 20 AND age < 30 THEN '20-30'\n               WHEN age >= 30 AND age < 50 THEN\
+    \ '30-50'\n               WHEN age >= 50 AND age < 70 THEN '50-70'\n               WHEN age >= 70\
+    \             THEN '70+'\n           END AS age_group\n    FROM martigny_customers\n    WHERE age\
+    \ >= 20\n)\nSELECT b.age_group,\n       COUNT(DISTINCT b.customer_id) AS n_customers,\n       ROUND(SUM(o.total_amount)::DOUBLE,\
+    \ 2)        AS revenue_gross,\n       ROUND(SUM(o.total_margin_gross)::DOUBLE, 2)  AS margin_gross\n\
+    FROM bucketed b\nJOIN g_orders o\n    ON o.customer_id = b.customer_id\n   AND o.is_cancelled = FALSE\n\
+    GROUP BY b.age_group\nORDER BY b.age_group"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.022
+  text: Looking at general-ledger entries posted during 2025, return the top 5 accounts with the largest
+    absolute net balance, where net balance is the total of debit amounts minus the total of credit amounts
+    on that account. Show the account name, total debit, total credit, and net balance, all rounded to
+    2 decimals. Order by absolute net balance descending.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - "SELECT account_name,\n       ROUND(SUM(debit_amount)::DOUBLE, 2)  AS total_debit,\n       ROUND(SUM(credit_amount)::DOUBLE,\
+    \ 2) AS total_credit,\n       ROUND((SUM(debit_amount) - SUM(credit_amount))::DOUBLE, 2) AS net_balance\n\
+    FROM gl_entries\nWHERE EXTRACT(YEAR FROM entry_date) = 2025\nGROUP BY account_name\nORDER BY ABS(SUM(debit_amount)\
+    \ - SUM(credit_amount)) DESC\nLIMIT 5"
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.023
+  text: What is the average number of items picked per warehouse shift, broken down by shift type? Return
+    the shift type, the number of shifts, and the average items picked rounded to 2 decimals. Order by
+    average items picked descending.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - "SELECT shift_type,\n       COUNT(*) AS n_shifts,\n       ROUND(AVG(items_picked)::DOUBLE, 2) AS avg_items_picked\n\
+    FROM warehouse_shifts\nGROUP BY shift_type\nORDER BY avg_items_picked DESC"
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.024
+  text: How many warehouse workers at the Bern warehouse worked only morning shifts (and no other shift
+    type) during 2025?
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - "SELECT COUNT(*) AS n_morning_only\nFROM (\n    SELECT employee_id\n    FROM warehouse_shifts\n  \
+    \  WHERE warehouse_location = 'WH-BERN'\n      AND EXTRACT(YEAR FROM shift_date) = 2025\n    GROUP\
+    \ BY employee_id\n    HAVING COUNT(DISTINCT shift_type) = 1\n       AND MAX(shift_type) = 'morning'\n\
+    )"
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.025
+  text: For data subject requests we received during 2025, break down our SLA performance by request type.
+    For each type of request return the request type label, the total number of requests received, the
+    number of requests we completed by their deadline, and the on-time completion rate as a percentage
+    on a 0-100 scale rounded to 2 decimals (so 90% appears as 90.00, not 0.90). A request counts as completed
+    on time if it has a recorded completion date and that date is on or before its deadline. Order from
+    highest total request count to lowest.
+  difficulty: hard
+  min_schema_size: 24
+  expected_sql:
+  - "SELECT request_type,\n       COUNT(*) AS n_total,\n       SUM(CASE WHEN completed_at IS NOT NULL\
+    \ AND completed_at <= due_date THEN 1 ELSE 0 END) AS n_on_time,\n       ROUND((100.0 * SUM(CASE WHEN\
+    \ completed_at IS NOT NULL AND completed_at <= due_date THEN 1 ELSE 0 END)\n              / NULLIF(COUNT(*),\
+    \ 0))::DOUBLE, 2) AS on_time_pct\nFROM data_subject_requests\nWHERE EXTRACT(YEAR FROM submitted_at)\
+    \ = 2025\nGROUP BY request_type\nORDER BY n_total DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.026
+  text: Compute the sales win rate per lead source for opportunities created in 2025. The win rate is
+    expressed as a percentage on a 0-100 scale (so 50% appears as 50.0, not 0.5) and is defined as 100
+    times the count of opportunities reaching closed_won divided by the count of opportunities reaching
+    either closed_won or closed_lost. Restrict to lead sources with at least 30 opportunities created
+    in 2025 (counting all opportunities regardless of stage). Return the lead source, the total opportunity
+    count (all opportunities created in 2025 from that source, open or closed), the won count, and the
+    win rate rounded to 4 decimals. Order by win rate descending.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - "SELECT lead_source,\n       COUNT(*) AS total_opps,\n       COUNT(CASE WHEN stage = 'closed_won'\
+    \ THEN 1 END) AS won_count,\n       ROUND((100.0 * COUNT(CASE WHEN stage = 'closed_won' THEN 1 END)\n\
+    \              / NULLIF(COUNT(CASE WHEN stage IN ('closed_won','closed_lost') THEN 1 END), 0))::DOUBLE,\
+    \ 4) AS win_rate_pct\nFROM crm_opportunities\nWHERE EXTRACT(YEAR FROM created_date) = 2025\nGROUP\
+    \ BY lead_source\nHAVING COUNT(*) >= 30\nORDER BY win_rate_pct DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.027
+  text: For each loyalty tier, compute the loyalty redemption ratio — the sum of lifetime points redeemed
+    divided by the sum of lifetime points earned — restricted to active members only. Return the tier,
+    the number of active members, the average lifetime points earned per member rounded to 2 decimals,
+    the average lifetime points redeemed per member rounded to 2 decimals, and the redemption ratio rounded
+    to 4 decimals. Order alphabetically by tier.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - "SELECT tier,\n       COUNT(*) AS n_active,\n       ROUND(AVG(lifetime_points_earned)::DOUBLE, 2)\
+    \ AS avg_earned,\n       ROUND(AVG(lifetime_points_redeemed)::DOUBLE, 2) AS avg_redeemed,\n      \
+    \ ROUND((SUM(lifetime_points_redeemed)::DOUBLE\n              / NULLIF(SUM(lifetime_points_earned),\
+    \ 0))::DOUBLE, 4) AS redemption_ratio\nFROM loyalty_members\nWHERE status = 'active'\nGROUP BY tier\n\
+    ORDER BY tier ASC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.028
+  text: For each pipeline from_stage observed in stage transitions during 2025, return the from_stage,
+    the number of transitions, and the average days opportunities spent in that stage before moving on
+    rounded to 2 decimals. Exclude transitions with no recorded from_stage (NULL). Restrict to from_stages
+    with at least 50 transitions in 2025. Order from longest average dwell time to shortest.
+  difficulty: hard
+  min_schema_size: 32
+  expected_sql:
+  - "SELECT from_stage,\n       COUNT(*) AS n_transitions,\n       ROUND(AVG(days_in_previous_stage)::DOUBLE,\
+    \ 2) AS avg_days\nFROM crm_pipeline_history\nWHERE EXTRACT(YEAR FROM changed_date) = 2025\n  AND from_stage\
+    \ IS NOT NULL\nGROUP BY from_stage\nHAVING COUNT(*) >= 50\nORDER BY avg_days DESC"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.029
+  text: Identify the three brands with the worst year-over-year sales decline between 2024 and 2025, measured
+    as the ratio of 2025 net revenue to 2024 net revenue (using only non-cancelled orders). Return the
+    brand name and the ratio rounded to 2 decimals, restricted to brands with sales in both 2024 and 2025,
+    ordered from lowest ratio (largest decline) to highest.
+  difficulty: very_hard
+  min_schema_size: 14
+  expected_sql:
+  - "WITH brand_sales AS (\n    SELECT p.brand,\n           EXTRACT(YEAR FROM o.order_date) AS yr,\n \
+    \          SUM(oi.revenue_net) AS sales\n    FROM g_order_items oi\n    JOIN g_orders   o ON o.order_id\
+    \ = oi.order_id\n    JOIN g_products p ON p.sku      = oi.product_sku\n    WHERE o.is_cancelled =\
+    \ FALSE\n      AND EXTRACT(YEAR FROM o.order_date) IN (2024, 2025)\n      AND oi.product_sku IS NOT\
+    \ NULL\n    GROUP BY p.brand, EXTRACT(YEAR FROM o.order_date)\n),\npivoted AS (\n    SELECT brand,\n\
+    \           SUM(CASE WHEN yr = 2024 THEN sales ELSE 0 END) AS sales_2024,\n           SUM(CASE WHEN\
+    \ yr = 2025 THEN sales ELSE 0 END) AS sales_2025\n    FROM brand_sales\n    GROUP BY brand\n)\nSELECT\
+    \ brand,\n       ROUND((sales_2025 / sales_2024)::DOUBLE, 2) AS yoy_ratio\nFROM pivoted\nWHERE sales_2024\
+    \ > 0 AND sales_2025 > 0\nORDER BY yoy_ratio ASC\nLIMIT 3"
+  ordered: true
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'
+- id: marko.030
+  text: For each lead industry with at least 5 closed CRM opportunities in 2025 (closed_won and closed_lost
+    combined), what is the median pipeline velocity in days? Show the industry, the number of closed opportunities,
+    and the median pipeline velocity rounded to 2 decimals. Order from fastest median velocity to slowest.
+  difficulty: very_hard
+  min_schema_size: 32
+  expected_sql:
+  - "SELECT cl.industry,\n       COUNT(*) AS n_closed,\n       ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP\n\
+    \             (ORDER BY JULIAN(co.actual_close_date) - JULIAN(co.created_date))::DOUBLE, 2)\n    \
+    \     AS median_velocity_days\nFROM crm_opportunities co\nJOIN crm_leads cl ON co.lead_id = cl.lead_id\n\
+    WHERE co.stage IN ('closed_won', 'closed_lost')\n  AND co.actual_close_date IS NOT NULL\n  AND EXTRACT(YEAR\
+    \ FROM co.actual_close_date) = 2025\n  AND cl.industry IS NOT NULL\nGROUP BY cl.industry\nHAVING COUNT(*)\
+    \ >= 5\nORDER BY median_velocity_days ASC"
+  ordered: false
+  notes: ''
+  author: marko
+  status: draft
+  created_at: '2026-05-08T15:00:00'
+  updated_at: '2026-05-08T15:00:00'

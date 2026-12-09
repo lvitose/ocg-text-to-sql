@@ -1,0 +1,74 @@
+{
+ "key": "filip.002__ocg32__agent__iter3",
+ "qid": "filip.002",
+ "tier": 32,
+ "system": "agent",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing role='executive' restriction",
+    "confidence": 0.93,
+    "reason": "The agent never restricted employees to role='executive' (the seed's value-match block explicitly surfaced \"executive\" -> employees.role), so non-executives such as Haris Roth and Bradley Johnson outranked the true top-3 executives; every other computation matches gold."
+   },
+   "raw": "{\"key\": \"filip.002__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing role='executive' restriction\", \"confidence\": 0.93, \"reason\": \"The agent never restricted employees to role='executive' (the seed's value-match block explicitly surfaced \\\"executive\\\" -> employees.role), so non-executives such as Haris Roth and Bradley Johnson outranked the true top-3 executives; every other computation matches gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing role='executive' filter",
+    "confidence": 0.85,
+    "reason": "The system never filtered employees.role = 'executive', so its top 3 are ordinary employees (Haris Roth, Bradley Johnson) rather than executives; the seed's value matches explicitly exposed \"executive\" -> employees.role."
+   },
+   "raw": "{\"key\": \"filip.002__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing role='executive' filter\", \"confidence\": 0.85, \"reason\": \"The system never filtered employees.role = 'executive', so its top 3 are ordinary employees (Haris Roth, Bradley Johnson) rather than executives; the seed's value matches explicitly exposed \\\"executive\\\" -> employees.role.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing role='executive' filter on employees",
+    "confidence": 0.9,
+    "reason": "The system joined all employees instead of restricting to role='executive', so non-executives (Haris Roth, Bradley Johnson) displaced two of the three gold rows. employees.role was surfaced in the seed's value matches ('executive' -> employees.role), so this is a missing filter, not a schema-linking miss."
+   },
+   "raw": "{\"key\": \"filip.002__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing role='executive' filter on employees\", \"confidence\": 0.9, \"reason\": \"The system joined all employees instead of restricting to role='executive', so non-executives (Haris Roth, Bradley Johnson) displaced two of the three gold rows. employees.role was surfaced in the seed's value matches ('executive' -> employees.role), so this is a missing filter, not a schema-linking miss.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing role = 'executive' restriction",
+    "confidence": 0.88,
+    "reason": "The system selected from employees with no role filter, so non-executives (Haris Roth, Bradley Johnson) displaced two of the three gold rows. employees.role was visible in the seed's Value Matches ('executive' -> employees.role), so this is a dropped filter, not a schema-linking miss."
+   },
+   "raw": "{\"key\": \"filip.002__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing role = 'executive' restriction\", \"confidence\": 0.88, \"reason\": \"The system selected from employees with no role filter, so non-executives (Haris Roth, Bradley Johnson) displaced two of the three gold rows. employees.role was visible in the seed's Value Matches ('executive' -> employees.role), so this is a dropped filter, not a schema-linking miss.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_10/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing role = 'executive' restriction",
+    "confidence": 0.92,
+    "reason": "The system selected from employees with no role filter, so non-executives (Haris Roth, Bradley Johnson) displaced two of the three gold executives. The seed even exposed the value match 'executive' -> employees.role, so the column was available and only the filter was omitted."
+   },
+   "raw": "{\"key\": \"filip.002__ocg32__agent__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing role = 'executive' restriction\", \"confidence\": 0.92, \"reason\": \"The system selected from employees with no role filter, so non-executives (Haris Roth, Bradley Johnson) displaced two of the three gold executives. The seed even exposed the value match 'executive' -> employees.role, so the column was available and only the filter was omitted.\"}",
+   "usage": null
+  }
+ ]
+}

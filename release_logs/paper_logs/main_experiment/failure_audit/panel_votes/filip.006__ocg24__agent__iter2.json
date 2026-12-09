@@ -1,0 +1,74 @@
+{
+ "key": "filip.006__ocg24__agent__iter2",
+ "qid": "filip.006",
+ "tier": 24,
+ "system": "agent",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN + COALESCE keeps a cohort month the gold's INNER JOIN drops",
+    "confidence": 0.7,
+    "reason": "The gold inner-joins cohort size, margin and CHF spend, so a 2024 month with no CHF-booked spend disappears, whereas the system LEFT JOINs and COALESCEs spend to 0, yielding 12 rows against the gold's 11; the extra row shifts every later row by one position, which is why only the first five rows match despite identical arithmetic."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN + COALESCE keeps a cohort month the gold's INNER JOIN drops\", \"confidence\": 0.7, \"reason\": \"The gold inner-joins cohort size, margin and CHF spend, so a 2024 month with no CHF-booked spend disappears, whereas the system LEFT JOINs and COALESCEs spend to 0, yielding 12 rows against the gold's 11; the extra row shifts every later row by one position, which is why only the first five rows match despite identical arithmetic.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_03/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold's INNER JOIN to cohort_spend drops a cohort month with no CHF spend",
+    "confidence": 0.55,
+    "reason": "Cohort sizes, CAC, margin and payback are computed identically and all shared rows match; the only difference is that the system returns 12 cohort months and gold 11, because gold's INNER JOIN onto CHF spend silently drops a month the question explicitly asks to return ('for each such monthly cohort'), whereas the system's LEFT JOIN applies the stated formula literally (spend of 0 / cohort size). The mechanical alternative reading is LOGIC_JOIN (LEFT vs INNER), but the system's output is the more faithful answer to the question as written."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__agent__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"gold's INNER JOIN to cohort_spend drops a cohort month with no CHF spend\", \"confidence\": 0.55, \"reason\": \"Cohort sizes, CAC, margin and payback are computed identically and all shared rows match; the only difference is that the system returns 12 cohort months and gold 11, because gold's INNER JOIN onto CHF spend silently drops a month the question explicitly asks to return ('for each such monthly cohort'), whereas the system's LEFT JOIN applies the stated formula literally (spend of 0 / cohort size). The mechanical alternative reading is LOGIC_JOIN (LEFT vs INNER), but the system's output is the more faithful answer to the question as written.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN on monthly spend where gold INNER JOINs",
+    "confidence": 0.55,
+    "reason": "5/11 positional matches with 12 rows vs 11 is a pure insertion at position 6: the system LEFT JOINs the CHF spend CTE (COALESCE 0) and so keeps a 2024 cohort month that has no CHF-booked spend, giving CAC 0 and a NULL payback, whereas gold's INNER JOIN drops that month; every other value agrees. Keeping the month is arguably defensible, but the divergence is the INNER-vs-LEFT choice."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN on monthly spend where gold INNER JOINs\", \"confidence\": 0.55, \"reason\": \"5/11 positional matches with 12 rows vs 11 is a pure insertion at position 6: the system LEFT JOINs the CHF spend CTE (COALESCE 0) and so keeps a 2024 cohort month that has no CHF-booked spend, giving CAC 0 and a NULL payback, whereas gold's INNER JOIN drops that month; every other value agrees. Keeping the month is arguably defensible, but the divergence is the INNER-vs-LEFT choice.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_03/answers.json",
+   "parsed": {
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold INNER JOIN drops a 2024 cohort month with no CHF-booked spend; system's LEFT JOIN keeps it",
+    "confidence": 0.55,
+    "reason": "The only divergence is one extra row: gold INNER JOINs cohort_size to cohort_spend and so silently drops a 2024 cohort month that has no spend booked in CHF, while the question says 'for each such monthly cohort' and the system returns all 12 with CAC 0.00 and NULL payback, the literal result of 'counting only daily spend records already booked in Swiss francs' (gold's own NULLIF on total spend shows zero spend was anticipated). LOGIC_JOIN (LEFT vs INNER) is the alternative if the drop is judged intentional; the first five rows are value-identical and the extra row only shifts later positions."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__agent__iter2\", \"category\": \"ANNOTATION_NOISE\", \"subtype\": \"gold INNER JOIN drops a 2024 cohort month with no CHF-booked spend; system's LEFT JOIN keeps it\", \"confidence\": 0.55, \"reason\": \"The only divergence is one extra row: gold INNER JOINs cohort_size to cohort_spend and so silently drops a 2024 cohort month that has no spend booked in CHF, while the question says 'for each such monthly cohort' and the system returns all 12 with CAC 0.00 and NULL payback, the literal result of 'counting only daily spend records already booked in Swiss francs' (gold's own NULLIF on total spend shows zero spend was anticipated). LOGIC_JOIN (LEFT vs INNER) is the alternative if the drop is judged intentional; the first five rows are value-identical and the extra row only shifts later positions.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_03/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN on spend where gold INNER JOINs, yielding a 12th cohort month",
+    "confidence": 0.7,
+    "reason": "Every shared cohort month matches to the cent; the system returns 12 rows against gold's 11 because it LEFT JOINs monthly CHF spend (COALESCE to 0) whereas gold INNER JOINs cohort_spend and silently drops the month with no CHF-booked spend, and the extra row shifts all later positions. The gold is arguably debatable here since the question asks for every 2024 cohort month, but the mechanical difference is the INNER-vs-LEFT choice."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN on spend where gold INNER JOINs, yielding a 12th cohort month\", \"confidence\": 0.7, \"reason\": \"Every shared cohort month matches to the cent; the system returns 12 rows against gold's 11 because it LEFT JOINs monthly CHF spend (COALESCE to 0) whereas gold INNER JOINs cohort_spend and silently drops the month with no CHF-booked spend, and the extra row shifts all later positions. The gold is arguably debatable here since the question asks for every 2024 cohort month, but the mechanical difference is the INNER-vs-LEFT choice.\"}",
+   "usage": null
+  }
+ ]
+}

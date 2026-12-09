@@ -1,0 +1,74 @@
+{
+ "key": "filip.014__ocg24__baseline__iter3",
+ "qid": "filip.014",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "extra group_id fallback join adds and duplicates reviews",
+    "confidence": 0.8,
+    "reason": "Beyond gold's product_reviews.sku to g_products.sku join the system added a COALESCE fallback through a DISTINCT group_id-to-category mapping, which pulls in reviews whose SKU has no product row and fans out any group spanning several top categories, dragging every category average below gold and scrambling the ranking; the question explicitly asks for the specific product's category."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"extra group_id fallback join adds and duplicates reviews\", \"confidence\": 0.8, \"reason\": \"Beyond gold's product_reviews.sku to g_products.sku join the system added a COALESCE fallback through a DISTINCT group_id-to-category mapping, which pulls in reviews whose SKU has no product row and fans out any group spanning several top categories, dragging every category average below gold and scrambling the ranking; the question explicitly asks for the specific product's category.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "extra group_id fallback join duplicates review rows",
+    "confidence": 0.7,
+    "reason": "The question states each review is about one specific product, yet the system adds a second LEFT JOIN on group_id to a DISTINCT (group_id, top_category_label) mapping; groups spanning more than one top category duplicate review rows, so the averages become duplication-weighted and drop across the board (Electronics 3.69 vs 3.77), changing the ranking."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"extra group_id fallback join duplicates review rows\", \"confidence\": 0.7, \"reason\": \"The question states each review is about one specific product, yet the system adds a second LEFT JOIN on group_id to a DISTINCT (group_id, top_category_label) mapping; groups spanning more than one top category duplicate review rows, so the averages become duplication-weighted and drop across the board (Electronics 3.69 vs 3.77), changing the ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "group_id fallback join fans out reviews across multiple categories",
+    "confidence": 0.72,
+    "reason": "The question says to use the review's specific product, but the system added a LEFT JOIN to a DISTINCT (group_id, top_category_label) mapping; since a group can carry more than one top category, reviews are duplicated across categories, which is why every average drops slightly and the ordering collapses."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"group_id fallback join fans out reviews across multiple categories\", \"confidence\": 0.72, \"reason\": \"The question says to use the review's specific product, but the system added a LEFT JOIN to a DISTINCT (group_id, top_category_label) mapping; since a group can carry more than one top category, reviews are duplicated across categories, which is why every average drops slightly and the ordering collapses.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "extra group_id fallback admits reviews with no SKU match that the gold's INNER JOIN excludes",
+    "confidence": 0.75,
+    "reason": "The gold INNER JOINs product_reviews.sku to g_products.sku, whereas the system LEFT JOINed on sku and COALESCEd to a group_id-derived category ('fall back to the product group ID ... for unverified reviews'), folding reviews with no matching SKU into the averages and shifting every category (Electronics 3.69 vs 3.77) and the ranking. The question explicitly preempts this by stating each review is about one specific product."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"extra group_id fallback admits reviews with no SKU match that the gold's INNER JOIN excludes\", \"confidence\": 0.75, \"reason\": \"The gold INNER JOINs product_reviews.sku to g_products.sku, whereas the system LEFT JOINed on sku and COALESCEd to a group_id-derived category ('fall back to the product group ID ... for unverified reviews'), folding reviews with no matching SKU into the averages and shifting every category (Electronics 3.69 vs 3.77) and the ranking. The question explicitly preempts this by stating each review is about one specific product.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_06/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "extra group_id category fallback join",
+    "confidence": 0.8,
+    "reason": "The question ties each review to its specific product's SKU, but the system added a LEFT JOIN to a DISTINCT (group_id, top_category_label) mapping as a fallback, which both reassigns reviews whose SKU does not resolve and fans out reviews whose group spans several top categories, shifting every category average and the ranking."
+   },
+   "raw": "{\"key\": \"filip.014__ocg24__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"extra group_id category fallback join\", \"confidence\": 0.8, \"reason\": \"The question ties each review to its specific product's SKU, but the system added a LEFT JOIN to a DISTINCT (group_id, top_category_label) mapping as a fallback, which both reassigns reviews whose SKU does not resolve and fans out reviews whose group spans several top categories, shifting every category average and the ranking.\"}",
+   "usage": null
+  }
+ ]
+}

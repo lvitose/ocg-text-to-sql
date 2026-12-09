@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg32__baseline__iter1",
+ "qid": "luka.013",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order plus float32 cast print artefact",
+    "confidence": 0.75,
+    "reason": "Cohort, rate and median are all identical (219, 0.5479, 11.0); the only differences are that the rate column is emitted before the count and that CAST(... AS FLOAT) produces a float32 that prints as 0.5479000210762024, both comparison artefacts rather than a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order plus float32 cast print artefact\", \"confidence\": 0.75, \"reason\": \"Cohort, rate and median are all identical (219, 0.5479, 11.0); the only differences are that the rate column is emitted before the count and that CAST(... AS FLOAT) produces a float32 that prints as 0.5479000210762024, both comparison artefacts rather than a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order plus float32 rounding artefact",
+    "confidence": 0.78,
+    "reason": "Filters, join and all three values are identical to gold (219, 0.5479, 11.0); the system emitted the columns in the order the question names them (rate, count, median) and its CAST(... AS FLOAT) left 0.5479000210762024, so the 1/3 positional match is a comparison artefact rather than a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order plus float32 rounding artefact\", \"confidence\": 0.78, \"reason\": \"Filters, join and all three values are identical to gold (219, 0.5479, 11.0); the system emitted the columns in the order the question names them (rate, count, median) and its CAST(... AS FLOAT) left 0.5479000210762024, so the 1/3 positional match is a comparison artefact rather than a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order swapped plus FLOAT32 representation of the rate",
+    "confidence": 0.9,
+    "reason": "Filters, join, count (219), rate (0.5479) and median (11.0) are all identical to gold; the comparator scores 1/3 only because the baseline returned the rate before the count (following the question's own phrasing) and CAST(... AS FLOAT) printed 0.5479000210762024. This is a comparison artefact, not a different answer."
+   },
+   "raw": "{\"key\": \"luka.013__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order swapped plus FLOAT32 representation of the rate\", \"confidence\": 0.9, \"reason\": \"Filters, join, count (219), rate (0.5479) and median (11.0) are all identical to gold; the comparator scores 1/3 only because the baseline returned the rate before the count (following the question's own phrasing) and CAST(... AS FLOAT) printed 0.5479000210762024. This is a comparison artefact, not a different answer.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "float32 cast artefact plus column order",
+    "confidence": 0.8,
+    "reason": "Count (219) and median lead time (11.0) are identical and the rate is the same number: CAST(... AS FLOAT) made ROUND emit 0.5479000210762024 instead of 0.5479. The SQL is functionally equivalent; the mismatch is a single-precision formatting artefact plus a column order the question never pinned."
+   },
+   "raw": "{\"key\": \"luka.013__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"float32 cast artefact plus column order\", \"confidence\": 0.8, \"reason\": \"Count (219) and median lead time (11.0) are identical and the rate is the same number: CAST(... AS FLOAT) made ROUND emit 0.5479000210762024 instead of 0.5479. The SQL is functionally equivalent; the mismatch is a single-precision formatting artefact plus a column order the question never pinned.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs; single-precision FLOAT cast artefact in the rate",
+    "confidence": 0.8,
+    "reason": "All three quantities agree (219 orders, rate 0.5479, median 11.0); the comparator fails only because the system emits the rate before the count and because CAST(... AS FLOAT) leaves 0.5479000210762024 after rounding. The logic, filters and join are equivalent to gold."
+   },
+   "raw": "{\"key\": \"luka.013__ocg32__baseline__iter1\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs; single-precision FLOAT cast artefact in the rate\", \"confidence\": 0.8, \"reason\": \"All three quantities agree (219 orders, rate 0.5479, median 11.0); the comparator fails only because the system emits the rate before the count and because CAST(... AS FLOAT) leaves 0.5479000210762024 after rounding. The logic, filters and join are equivalent to gold.\"}",
+   "usage": null
+  }
+ ]
+}

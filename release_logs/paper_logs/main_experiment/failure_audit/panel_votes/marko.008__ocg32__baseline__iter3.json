@@ -1,0 +1,74 @@
+{
+ "key": "marko.008__ocg32__baseline__iter3",
+ "qid": "marko.008",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "double rounding: gap = ROUND(worst,2) - ROUND(best,2) instead of ROUND(worst-best,2)",
+    "confidence": 0.55,
+    "reason": "The system rounds each average to 2 decimals before subtracting, so its gap can differ from gold's by 0.01 and flip adjacent brands in the top-10 ordering, which matches the 8/10 positional result. The system also joins suppliers on g_products.supplier_id rather than the purchase order's supplier_id, but all ten avg_days values in the visible rows match gold exactly, indicating that join is benign on this data."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"double rounding: gap = ROUND(worst,2) - ROUND(best,2) instead of ROUND(worst-best,2)\", \"confidence\": 0.55, \"reason\": \"The system rounds each average to 2 decimals before subtracting, so its gap can differ from gold's by 0.01 and flip adjacent brands in the top-10 ordering, which matches the 8/10 positional result. The system also joins suppliers on g_products.supplier_id rather than the purchase order's supplier_id, but all ten avg_days values in the visible rows match gold exactly, indicating that join is benign on this data.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "gap computed from pre-rounded averages instead of raw values",
+    "confidence": 0.6,
+    "reason": "The system rounds each supplier average to 2 decimals before subtracting, so its gap can differ from gold's ROUND(worst-best) by 0.01, which is enough to swap adjacent brands under ORDER BY gap DESC or move the top-10 cut (exactly 2 positional mismatches). Its suppliers join uses g_products.supplier_id rather than the purchase order's supplier_id, but that looks inert here since all ten averages and supplier names in the visible rows match gold exactly."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"gap computed from pre-rounded averages instead of raw values\", \"confidence\": 0.6, \"reason\": \"The system rounds each supplier average to 2 decimals before subtracting, so its gap can differ from gold's ROUND(worst-best) by 0.01, which is enough to swap adjacent brands under ORDER BY gap DESC or move the top-10 cut (exactly 2 positional mismatches). Its suppliers join uses g_products.supplier_id rather than the purchase order's supplier_id, but that looks inert here since all ten averages and supplier names in the visible rows match gold exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "gap computed from already-rounded averages",
+    "confidence": 0.5,
+    "reason": "The system computes gap as ROUND(ROUND(worst,2) - ROUND(best,2), 2) while the gold rounds the raw difference, which can shift a gap by 0.01; with the gaps clustered within ~0.15 of each other that is enough to swap two adjacent brands in the tail of the top 10, matching the clean 8/10 verdict. The join-key deviation (suppliers joined via p.supplier_id instead of spo.supplier_id) is present but appears inert on this data, since all ten numeric values and both supplier names in the top five rows agree exactly with the gold."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"gap computed from already-rounded averages\", \"confidence\": 0.5, \"reason\": \"The system computes gap as ROUND(ROUND(worst,2) - ROUND(best,2), 2) while the gold rounds the raw difference, which can shift a gap by 0.01; with the gaps clustered within ~0.15 of each other that is enough to swap two adjacent brands in the tail of the top 10, matching the clean 8/10 verdict. The join-key deviation (suppliers joined via p.supplier_id instead of spo.supplier_id) is present but appears inert on this data, since all ten numeric values and both supplier names in the top five rows agree exactly with the gold.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "suppliers joined on g_products.supplier_id instead of supplier_purchase_orders.supplier_id",
+    "confidence": 0.8,
+    "reason": "The system attached the supplier through the product's default supplier_id (p.supplier_id = s.supplier_id) rather than through the purchase order that was actually delivered (spo.supplier_id), so average shipping days are attributed to the wrong supplier whenever a brand's product was bought from another supplier. This shifts some brand/supplier averages and changes the gap ranking (8/10 positional matches)."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__baseline__iter3\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"suppliers joined on g_products.supplier_id instead of supplier_purchase_orders.supplier_id\", \"confidence\": 0.8, \"reason\": \"The system attached the supplier through the product's default supplier_id (p.supplier_id = s.supplier_id) rather than through the purchase order that was actually delivered (spo.supplier_id), so average shipping days are attributed to the wrong supplier whenever a brand's product was bought from another supplier. This shifts some brand/supplier averages and changes the gap ranking (8/10 positional matches).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_14/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "gap computed from already-rounded averages",
+    "confidence": 0.55,
+    "reason": "The system takes ROUND(worst,2) - ROUND(best,2) instead of rounding the raw difference, which can move a gap by 0.01 and reshuffle near-tied brands or the LIMIT 10 boundary - matching the 8/10 positional result. Its other deviation (joining suppliers on p.supplier_id rather than spo.supplier_id) appears inert here, since all ten visible best/worst averages agree to the cent."
+   },
+   "raw": "{\"key\": \"marko.008__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"gap computed from already-rounded averages\", \"confidence\": 0.55, \"reason\": \"The system takes ROUND(worst,2) - ROUND(best,2) instead of rounding the raw difference, which can move a gap by 0.01 and reshuffle near-tied brands or the LIMIT 10 boundary - matching the 8/10 positional result. Its other deviation (joining suppliers on p.supplier_id rather than spo.supplier_id) appears inert here, since all ten visible best/worst averages agree to the cent.\"}",
+   "usage": null
+  }
+ ]
+}

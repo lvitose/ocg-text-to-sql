@@ -1,0 +1,112 @@
+{
+  "name": "seedonly",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "3193475cf3bfe922dfebf9e63f5a2f2d4740b271",
+  "started": "2026-11-15T13:51:34.444316",
+  "iters": 1,
+  "workers": 4,
+  "family": "gemini",
+  "model": null,
+  "runs": [
+    {
+      "label": "p3_seedonly_ocg14_iter1",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 14,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_135601_p3_seedonly_ocg14_iter1.json",
+      "finished": "2026-11-15T13:56:05.300463"
+    },
+    {
+      "label": "p3_seedonly_ocg24_iter1",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 24,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_140257_p3_seedonly_ocg24_iter1.json",
+      "finished": "2026-11-15T14:03:00.652484"
+    },
+    {
+      "label": "p3_seedonly_ocg32_iter1",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 32,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_141252_p3_seedonly_ocg32_iter1.json",
+      "finished": "2026-11-15T14:12:55.496844"
+    },
+    {
+      "label": "p3_seedonly_ocg14_iter2",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 14,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_141748_p3_seedonly_ocg14_iter2.json",
+      "finished": "2026-11-15T14:17:50.567345"
+    },
+    {
+      "label": "p3_seedonly_ocg24_iter2",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 24,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_142510_p3_seedonly_ocg24_iter2.json",
+      "finished": "2026-11-15T14:25:13.538956"
+    },
+    {
+      "label": "p3_seedonly_ocg32_iter2",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 32,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_143448_p3_seedonly_ocg32_iter2.json",
+      "finished": "2026-11-15T14:34:50.825977"
+    },
+    {
+      "label": "p3_seedonly_ocg14_iter3",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 14,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_143820_p3_seedonly_ocg14_iter3.json",
+      "finished": "2026-11-15T14:38:22.698543"
+    },
+    {
+      "label": "p3_seedonly_ocg24_iter3",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 24,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_144516_p3_seedonly_ocg24_iter3.json",
+      "finished": "2026-11-15T14:45:18.663657"
+    },
+    {
+      "label": "p3_seedonly_ocg32_iter3",
+      "part": "3",
+      "system": "seedonly",
+      "tier": 32,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_seedonly/run_20261115_145418_p3_seedonly_ocg32_iter3.json",
+      "finished": "2026-11-15T14:54:20.761420"
+    }
+  ],
+  "resumed": "2026-11-15T14:45:26.697140"
+}

@@ -1,0 +1,74 @@
+{
+ "key": "filip.004__ocg24__agent__iter1",
+ "qid": "filip.004",
+ "tier": 24,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE (plus customer_id equality in the attribution join)",
+    "confidence": 0.6,
+    "reason": "The first CTE adds a self-declared is_cancelled = FALSE restriction on first orders that gold does not apply, and the attribution join adds AND ca.customer_id = nco.customer_id where gold only requires ca.customer_id IS NOT NULL; both shrink the acquired-customer counts (6 to 4, 4 to 2, 7 to 5) while spend stays identical, changing the CAC ranking."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE (plus customer_id equality in the attribution join)\", \"confidence\": 0.6, \"reason\": \"The first CTE adds a self-declared is_cancelled = FALSE restriction on first orders that gold does not apply, and the attribution join adds AND ca.customer_id = nco.customer_id where gold only requires ca.customer_id IS NOT NULL; both shrink the acquired-customer counts (6 to 4, 4 to 2, 7 to 5) while spend stays identical, changing the CAC ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on nth_order = 1 acquisition orders",
+    "confidence": 0.62,
+    "reason": "The agent restricted first orders to non-cancelled ones ('Assuming we only care about non-cancelled first orders'), while gold counts every nth_order = 1 order in 2025, which systematically lowers the acquired-customer counts (26 vs 19 over the five rows) and hence every CAC and the ranking; the extra ca.customer_id equality in the join is the alternative (LOGIC_JOIN) explanation but is largely a no-op since gold also excludes NULL attribution customers."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE on nth_order = 1 acquisition orders\", \"confidence\": 0.62, \"reason\": \"The agent restricted first orders to non-cancelled ones ('Assuming we only care about non-cancelled first orders'), while gold counts every nth_order = 1 order in 2025, which systematically lowers the acquired-customer counts (26 vs 19 over the five rows) and hence every CAC and the ranking; the extra ca.customer_id equality in the join is the alternative (LOGIC_JOIN) explanation but is largely a no-op since gold also excludes NULL attribution customers.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled=FALSE plus a customer_id equality join predicate on the attributions",
+    "confidence": 0.6,
+    "reason": "The spend figures match gold exactly, but the newly-acquired-customer counts are systematically lower (26 vs 19 across the five campaigns) because the system restricted first orders to non-cancelled ones and additionally required ca.customer_id = order customer_id, neither of which the gold applies; the deflated denominators then inflate every CAC and reshuffle the top-5 ordering."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled=FALSE plus a customer_id equality join predicate on the attributions\", \"confidence\": 0.6, \"reason\": \"The spend figures match gold exactly, but the newly-acquired-customer counts are systematically lower (26 vs 19 across the five campaigns) because the system restricted first orders to non-cancelled ones and additionally required ca.customer_id = order customer_id, neither of which the gold applies; the deflated denominators then inflate every CAC and reshuffle the top-5 ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on first orders plus extra customer_id join predicate",
+    "confidence": 0.6,
+    "reason": "Spend figures match gold exactly, but every acquired-customer count is lower (4 vs 6, 6 vs 7, 2 vs 4, 5 vs 7) because the system restricted first orders with is_cancelled = FALSE and additionally required ca.customer_id = g_orders.customer_id in the join, neither of which the question or the seeded CAC metric asks for. Those extra restrictions shrink the denominator and change every CAC and the ranking."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE on first orders plus extra customer_id join predicate\", \"confidence\": 0.6, \"reason\": \"Spend figures match gold exactly, but every acquired-customer count is lower (4 vs 6, 6 vs 7, 2 vs 4, 5 vs 7) because the system restricted first orders with is_cancelled = FALSE and additionally required ca.customer_id = g_orders.customer_id in the join, neither of which the question or the seeded CAC metric asks for. Those extra restrictions shrink the denominator and change every CAC and the ranking.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on first orders (plus extra ca.customer_id = order customer_id join predicate)",
+    "confidence": 0.6,
+    "reason": "The spend figures match gold exactly, so the divergence is entirely in the acquired-customer counts (6->4, 4->2, 7->6, 7->5); the system restricted first orders with an unrequested is_cancelled = FALSE filter, which I take to be load-bearing, and additionally narrowed the attribution join with ca.customer_id = nco.customer_id."
+   },
+   "raw": "{\"key\": \"filip.004__ocg24__agent__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra is_cancelled = FALSE on first orders (plus extra ca.customer_id = order customer_id join predicate)\", \"confidence\": 0.6, \"reason\": \"The spend figures match gold exactly, so the divergence is entirely in the acquired-customer counts (6->4, 4->2, 7->6, 7->5); the system restricted first orders with an unrequested is_cancelled = FALSE filter, which I take to be load-bearing, and additionally narrowed the attribution join with ca.customer_id = nco.customer_id.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "key": "filip.016__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra touchpoint_date restriction on attribution rows",
+    "confidence": 0.6,
+    "reason": "The revenue CTE adds ca.touchpoint_date BETWEEN 2025-10-01 AND 2025-12-31, a predicate the question never asks for, which drops last-touch credit for orders placed in Q4 whose touchpoint fell earlier and lowers google_ads ROAS from 0.11 to 0.08. A secondary error compounds it (the campaign-level INNER JOIN to CHF spend also narrows revenue to campaigns that had CHF spend), but the extra touchpoint filter is first in the chain."
+  },
+  {
+    "key": "luka.002__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between Swiss Post and DPD",
+    "confidence": 0.8,
+    "reason": "All five carriers and all ten percentile values are identical to gold; only Swiss Post and DPD, which tie on both p90 (3.0) and p50 (-2.0), are emitted in the opposite order. The question specifies no tie-break, so the date-subtraction query is functionally equivalent and the mismatch is a comparison artefact."
+  },
+  {
+    "key": "marko.008__ocg32__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "double rounding: gap = ROUND(worst,2) - ROUND(best,2) instead of ROUND(worst-best,2)",
+    "confidence": 0.55,
+    "reason": "The system rounds each average to 2 decimals before subtracting, so its gap can differ from gold's by 0.01 and flip adjacent brands in the top-10 ordering, which matches the 8/10 positional result. The system also joins suppliers on g_products.supplier_id rather than the purchase order's supplier_id, but all ten avg_days values in the visible rows match gold exactly, indicating that join is benign on this data."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break among departments with equal headcount change",
+    "confidence": 0.6,
+    "reason": "Every shared department carries identical headcounts, change, rate and projection; finance and marketing both have change = 1 and the question defines no tie-break, so their order (and a further permutation among tied rows) is arbitrary. This holds assuming no department has a zero 2024 headcount - if one does, the system's CASE returning 100.00 where gold returns NULL would be a genuine value difference rather than an ordering artefact."
+  },
+  {
+    "key": "marko.012__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "year filter linked to ca.touchpoint_date instead of g_orders.order_date",
+    "confidence": 0.6,
+    "reason": "The question scopes margin to non-cancelled orders placed during 2025, but the system filters EXTRACT(YEAR FROM ca.touchpoint_date) = 2025 and never constrains order_date, substituting the touchpoint date column for the order date column that was fully visible in the schema dump. Every audience's attributed margin therefore shifts (some up, some down) while the spend column matches gold exactly."
+  },
+  {
+    "key": "marko.015__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary NTILE assignment of members tied at lifetime_points_earned = 0",
+    "confidence": 0.8,
+    "reason": "Counts (90 per quartile), min and max are identical and Q3/Q4 averages match exactly; only Q1 and Q2 differ, and the implied order totals are conserved across the boundary (gold 93+185 = system 90+188 = 278), the signature of members tied at 0 points landing on either side of the Q1/Q2 cut. NTILE gives no deterministic tie order, so the query is functionally equivalent to gold."
+  },
+  {
+    "key": "marko.019__ocg32__baseline__iter3",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "restricted to legal_basis LIKE 'gdpr_art_%' where gold counts every data subject request",
+    "confidence": 0.5,
+    "reason": "The question asks for GDPR data subject requests and the table carries a legal_basis column with gdpr_art_* values, so excluding the 2 rows on a non-GDPR basis (plausible in this Swiss dataset, e.g. FADP) is a defensible reading that gold's unfiltered COUNT(*) ignores. If those 2 rows instead have a NULL legal_basis, the LIKE wrongly drops genuine GDPR requests and this becomes LOGIC_FILTER."
+  },
+  {
+    "key": "marko.021__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels suffixed with ' years'",
+    "confidence": 0.9,
+    "reason": "Both rows carry identical customer counts, revenue and margin; the only difference is the label text ('30-50 years' vs '30-50'), a formatting choice the question's phrasing ('20-30, 30-50, 50-70, and 70+ years') invites. The query is otherwise functionally identical to gold."
+  },
+  {
+    "key": "ratko.007__ocg32__baseline__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "boolean rendered as 'Verified'/'Unverified' labels",
+    "confidence": 0.9,
+    "reason": "Counts (2400/600) and averages (3.7104/3.6217) match gold exactly and the group order is the requested verified-first, but the system maps verified_purchase to a CASE label so the first column compares as text rather than True/False. Pure presentation artefact."
+  },
+  {
+    "key": "ratko.018__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency = 'CHF' restriction; non-CHF spend FX-converted instead",
+    "confidence": 0.65,
+    "reason": "Instead of restricting to CHF-denominated daily spend records the system sums all 2025 records, converting non-CHF ones via currency_exchange_rates, which admits CMP-2025-006 (5701.0) above the 5000 threshold and pushes it to rank 1, shifting every position. A downstream FX multiplier on revenue (0 where no rate matches) further lowers the attributed revenue of the campaigns that are shared with gold."
+  },
+  {
+    "key": "ratko.020__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped by campaign_attributions.utm_source instead of marketing_campaigns.channel",
+    "confidence": 0.9,
+    "reason": "The system never joins marketing_campaigns and uses ca.utm_source as the channel, so labels come out as 'display_network', 'facebook' and 'google' rather than 'display', 'meta_ads' and 'google_ads', breaking the alphabetical alignment even where the revenue sums are identical. The correct channel column was fully visible in the baseline schema dump."
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.002__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "missing role='executive' restriction",
+    "confidence": 0.93,
+    "reason": "The agent never restricted employees to role='executive' (the seed's value-match block explicitly surfaced \"executive\" -> employees.role), so non-executives such as Haris Roth and Bradley Johnson outranked the true top-3 executives; every other computation matches gold."
+  },
+  {
+    "key": "filip.005__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN driven from spend side instead of INNER JOIN",
+    "confidence": 0.7,
+    "reason": "Gold inner-joins new-customer counts to channel spend, while the system drove the query from channel spend with a LEFT JOIN, adding two channels (affiliate, direct_mail) that acquired zero customers and reporting their CAC as 0.00. The shared channels' CAC values are identical, so the join type is the only defect."
+  },
+  {
+    "key": "filip.006__ocg32__agent__iter3",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.98,
+    "reason": "The system produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'; nothing about the seed or the query logic can be blamed."
+  },
+  {
+    "key": "filip.012__ocg32__agent__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.93,
+    "reason": "The system computed the resolution time with DATE_DIFF('hour', ...), which truncates each interval to whole hours, instead of gold's fractional (JULIAN diff * 24); the incident count is right (4) but median (2.5 vs 2.6) and average (3.5 vs 3.4) are off by the truncation."
+  },
+  {
+    "key": "filip.014__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id instead of sku (fan-out over variants)",
+    "confidence": 0.9,
+    "reason": "The question says to look up the category of the specific reviewed product, and gold joins product_reviews.sku = g_products.sku; joining on group_id instead multiplies every review across all SKU variants of its product group, which reweights all seven category averages."
+  },
+  {
+    "key": "filip.016__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "INNER JOIN to per-campaign CHF spend dropped attributed revenue",
+    "confidence": 0.78,
+    "reason": "By aggregating per campaign and INNER JOINing to the Q4 CHF-spend CTE, the system discarded last-touch revenue from channel campaigns that had no CHF spend record, shrinking the google_ads numerator (ROAS 0.08 vs gold 0.11); the seed's ROAS metric note ('computed per-campaign then aggregated', 'match windows to the same campaign_id') likely pushed it to that grain, but the question asks for channel-level ROAS."
+  },
+  {
+    "key": "luka.002__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break between FedEx and UPS",
+    "confidence": 0.88,
+    "reason": "All five carriers and both percentile values are identical to gold; only the order of FedEx and UPS differs, and both rows have the same p90 (0.0) and p50 (-2.0), so the ordering is an arbitrary tie the gold's ORDER BY does not resolve either."
+  },
+  {
+    "key": "luka.004__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN from g_products kept SKUs with no 2025 sales in the count",
+    "confidence": 0.65,
+    "reason": "The system built brand SKUs from the full catalogue and LEFT JOINed 2025 revenue, so FashionFirst counted 11 SKUs instead of gold's 10 SKUs that actually sold in 2025; revenue and share values are otherwise identical."
+  },
+  {
+    "key": "luka.009__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra sort_order helper column projected",
+    "confidence": 0.92,
+    "reason": "All three requested values (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) and the row order match gold exactly; the system merely left its sort_order helper column in the SELECT list, which the positional comparator counts as a mismatch."
+  },
+  {
+    "key": "luka.011__ocg32__agent__iter3",
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literals miscased ('Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech')",
+    "confidence": 0.97,
+    "reason": "The system filtered gp.brand IN ('Digitaledge','Smarttech'), copying the question's casing instead of the stored 'DigitalEdge'/'SmartTech', so the query returned zero rows — even though the seed's value-match block showed \"DigitalEdge\" -> g_products.brand and the agent never called get_distinct_values on brand."
+  },
+  {
+    "key": "luka.013__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order (rate before count) vs gold's count-first order",
+    "confidence": 0.88,
+    "reason": "Every value matches gold (219 orders, 0.5479 on-time rate, 11.0 median lead time); only the projection order differs, and the system's rate-then-count order follows the question's own wording, so the mismatch is a positional-comparison artefact."
+  },
+  {
+    "key": "marko.008__ocg32__agent__iter3",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold fans out one row per matching line item; system averaged per purchase order",
+    "confidence": 0.75,
+    "reason": "The question defines the average over 'purchase orders that contain at least one product of the given brand', which is what the system's SELECT DISTINCT purchase-order grain computes, whereas gold joins supplier_purchase_order_items (grain purchase_order_id + line_item_number) without dedup and so weights a PO by how many of its line items carry that brand; both readings are defensible and the small per-brand deltas come entirely from that weighting."
+  },
+  {
+    "key": "marko.012__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 predicate",
+    "confidence": 0.82,
+    "reason": "The system added a touchpoint-year filter gold does not have, dropping attribution rows whose touchpoint fell in 2024 for orders placed in 2025, which lowers every attributed-margin figure (e.g. geo_de 57550.17 vs 59339.68) while the spend column matches exactly."
+  },
+  {
+    "key": "marko.015__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "non-deterministic NTILE tie-break across the block of zero-point members",
+    "confidence": 0.7,
+    "reason": "The system's NTILE(4) OVER (ORDER BY lifetime_points_earned) is identical to gold's, and quartile sizes plus min/max points match exactly; the Q1/Q2 boundary falls inside a large tie of members with 0 points, so which of them land in Q1 vs Q2 is arbitrary and only shifts avg_orders (1.03/2.06 vs 1.06/2.03)."
+  },
+  {
+    "key": "ratko.005__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra gop.store <> 'online' exclusion",
+    "confidence": 0.88,
+    "reason": "The system added a filter excluding the 'online' store, so the largest store row (1222 orders, 745.35) is missing; the four physical-store rows match gold exactly, confirming the spurious predicate is the only defect."
+  }
+]

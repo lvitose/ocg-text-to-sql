@@ -1,0 +1,74 @@
+{
+ "key": "filip.012__ocg32__baseline__iter3",
+ "qid": "filip.012",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncation instead of fractional hours",
+    "confidence": 0.85,
+    "reason": "The system measures time-to-resolve with DATE_DIFF('hour', detected_at, resolved_at), which counts whole hour boundaries, while gold uses fractional (JULIAN diff * 24); on the same 4 incidents this gives median 2.5 / avg 3.5 instead of 2.6 / 3.4. The differing column order compounds the positional mismatch but the values are wrong regardless."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') truncation instead of fractional hours\", \"confidence\": 0.85, \"reason\": \"The system measures time-to-resolve with DATE_DIFF('hour', detected_at, resolved_at), which counts whole hour boundaries, while gold uses fractional (JULIAN diff * 24); on the same 4 incidents this gives median 2.5 / avg 3.5 instead of 2.6 / 3.4. The differing column order compounds the positional mismatch but the values are wrong regardless.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') integer boundary count instead of fractional hours",
+    "confidence": 0.8,
+    "reason": "Gold measures resolution time as (JULIAN(resolved_at)-JULIAN(detected_at))*24, a continuous value, while DATE_DIFF('hour', ...) counts whole hour boundaries, so the median and mean are off (2.5 vs 2.6, 3.5 vs 3.4) even though the incident filter and count (4) are right; the reversed column order compounds the mismatch."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') integer boundary count instead of fractional hours\", \"confidence\": 0.8, \"reason\": \"Gold measures resolution time as (JULIAN(resolved_at)-JULIAN(detected_at))*24, a continuous value, while DATE_DIFF('hour', ...) counts whole hour boundaries, so the median and mean are off (2.5 vs 2.6, 3.5 vs 3.4) even though the incident filter and count (4) are right; the reversed column order compounds the mismatch.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour', ...) truncates to whole hours",
+    "confidence": 0.85,
+    "reason": "The incident set is identical (4 incidents, same filters), but the system measured duration with DATE_DIFF('hour', ...), which counts whole-hour boundaries instead of gold's fractional (JULIAN difference * 24), giving median 2.5 vs 2.6 and average 3.5 vs 3.4. The values would still differ even if the columns were emitted in gold's order."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour', ...) truncates to whole hours\", \"confidence\": 0.85, \"reason\": \"The incident set is identical (4 incidents, same filters), but the system measured duration with DATE_DIFF('hour', ...), which counts whole-hour boundaries instead of gold's fractional (JULIAN difference * 24), giving median 2.5 vs 2.6 and average 3.5 vs 3.4. The values would still differ even if the columns were emitted in gold's order.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour', ...) truncates to whole hour boundaries instead of fractional hours",
+    "confidence": 0.8,
+    "reason": "The filters and the incident count (4) are right, but the system measured resolution time with DATE_DIFF('hour', ...), which counts hour boundaries crossed rather than the gold's fractional (JULIAN(resolved)-JULIAN(detected))*24, giving median 2.5 vs 2.6 and average 3.5 vs 3.4. The output column order (median, avg, count vs gold's count, median, avg) compounds the positional mismatch."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour', ...) truncates to whole hour boundaries instead of fractional hours\", \"confidence\": 0.8, \"reason\": \"The filters and the incident count (4) are right, but the system measured resolution time with DATE_DIFF('hour', ...), which counts hour boundaries crossed rather than the gold's fractional (JULIAN(resolved)-JULIAN(detected))*24, giving median 2.5 vs 2.6 and average 3.5 vs 3.4. The output column order (median, avg, count vs gold's count, median, avg) compounds the positional mismatch.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole hours",
+    "confidence": 0.85,
+    "reason": "The same four incidents are selected, but time-to-resolve was computed with integer hour DATE_DIFF instead of gold's fractional (JULIAN(resolved_at)-JULIAN(detected_at))*24, giving median 2.5 vs 2.6 and average 3.5 vs 3.4. The column order also differs from the requested count/median/average."
+   },
+   "raw": "{\"key\": \"filip.012__ocg32__baseline__iter3\", \"category\": \"LOGIC_ARITHMETIC\", \"subtype\": \"DATE_DIFF('hour') truncates to whole hours\", \"confidence\": 0.85, \"reason\": \"The same four incidents are selected, but time-to-resolve was computed with integer hour DATE_DIFF instead of gold's fractional (JULIAN(resolved_at)-JULIAN(detected_at))*24, giving median 2.5 vs 2.6 and average 3.5 vs 3.4. The column order also differs from the requested count/median/average.\"}",
+   "usage": null
+  }
+ ]
+}

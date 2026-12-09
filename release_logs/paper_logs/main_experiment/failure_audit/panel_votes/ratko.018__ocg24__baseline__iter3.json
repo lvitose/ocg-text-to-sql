@@ -1,0 +1,74 @@
+{
+ "key": "ratko.018__ocg24__baseline__iter3",
+ "qid": "ratko.018",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "dropped spend_currency = 'CHF' restriction and converted EUR spend; also converted order revenue to CHF",
+    "confidence": 0.6,
+    "reason": "Instead of restricting spend to CHF-denominated daily records, the system converted EUR spend through currency_exchange_rates, which changes the >= 5000 qualifying set and injects CMP-2025-006 (5701.00 CHF-equivalent) at rank 1, shifting every position. A second deviation, converting order total_amount by currency when the question says each touchpoint contributes its weight times the order's gross total, also perturbs the revenue column."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"dropped spend_currency = 'CHF' restriction and converted EUR spend; also converted order revenue to CHF\", \"confidence\": 0.6, \"reason\": \"Instead of restricting spend to CHF-denominated daily records, the system converted EUR spend through currency_exchange_rates, which changes the >= 5000 qualifying set and injects CMP-2025-006 (5701.00 CHF-equivalent) at rank 1, shifting every position. A second deviation, converting order total_amount by currency when the question says each touchpoint contributes its weight times the order's gross total, also perturbs the revenue column.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency='CHF' restriction; non-CHF spend converted instead",
+    "confidence": 0.72,
+    "reason": "The question restricts spend to daily records already booked in CHF, but the system dropped that predicate and converted EUR spend via currency_exchange_rates, which changes which campaigns clear the 5000 threshold - CMP-2025-006 enters the result at 5701.00 and takes the top rank, a campaign gold excludes. A secondary deviation (converting order revenue through g_order_properties.currency_code) shifts the attributed-revenue figures slightly, but the spend filter is first in the chain because it alters set membership."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing spend_currency='CHF' restriction; non-CHF spend converted instead\", \"confidence\": 0.72, \"reason\": \"The question restricts spend to daily records already booked in CHF, but the system dropped that predicate and converted EUR spend via currency_exchange_rates, which changes which campaigns clear the 5000 threshold - CMP-2025-006 enters the result at 5701.00 and takes the top rank, a campaign gold excludes. A secondary deviation (converting order revenue through g_order_properties.currency_code) shifts the attributed-revenue figures slightly, but the spend filter is first in the chain because it alters set membership.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "dropped spend_currency='CHF' restriction, converted EUR spend instead",
+    "confidence": 0.6,
+    "reason": "The system summed all 2025 spend converted to CHF instead of restricting to CHF-booked records, which pushed CMP-2025-006 (5701.0) over the 5,000 threshold and displaced gold's top row. Its independent, unrequested FX conversion of order revenue via g_order_properties with an ELSE 0 fallback also shifts every attributed-revenue value, so the answer is wrong under either reading of 'total CHF spend' and this is not merely gold ambiguity."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"dropped spend_currency='CHF' restriction, converted EUR spend instead\", \"confidence\": 0.6, \"reason\": \"The system summed all 2025 spend converted to CHF instead of restricting to CHF-booked records, which pushed CMP-2025-006 (5701.0) over the 5,000 threshold and displaced gold's top row. Its independent, unrequested FX conversion of order revenue via g_order_properties with an ELSE 0 fallback also shifts every attributed-revenue value, so the answer is wrong under either reading of 'total CHF spend' and this is not merely gold ambiguity.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "missing spend_currency='CHF' restriction; converted non-CHF spend instead",
+    "confidence": 0.6,
+    "reason": "The system dropped gold's CHF-only spend restriction and instead converted other currencies, which let CMP-2025-006 clear the 5,000 threshold and displace the true top-5 set. A second independent error (FX-converting order totals with an ELSE 0 fallback, where the question asks for the order's gross total) also shifted every revenue figure, so this is not merely a defensible alternative reading."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"missing spend_currency='CHF' restriction; converted non-CHF spend instead\", \"confidence\": 0.6, \"reason\": \"The system dropped gold's CHF-only spend restriction and instead converted other currencies, which let CMP-2025-006 clear the 5,000 threshold and displace the true top-5 set. A second independent error (FX-converting order totals with an ELSE 0 fallback, where the question asks for the order's gross total) also shifted every revenue figure, so this is not merely a defensible alternative reading.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "no spend_currency='CHF' restriction; EUR spend converted in",
+    "confidence": 0.55,
+    "reason": "Instead of restricting to CHF-denominated daily records the system converted EUR spend to CHF, which lifts CMP-2025-006 over the 5,000 threshold and puts a campaign in the top 5 that gold never qualifies; it also FX-converted order totals via g_order_properties, which shifts every attributed-revenue value downward."
+   },
+   "raw": "{\"key\": \"ratko.018__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"no spend_currency='CHF' restriction; EUR spend converted in\", \"confidence\": 0.55, \"reason\": \"Instead of restricting to CHF-denominated daily records the system converted EUR spend to CHF, which lifts CMP-2025-006 over the 5,000 threshold and puts a campaign in the top 5 that gold never qualifies; it also FX-converted order totals via g_order_properties, which shifts every attributed-revenue value downward.\"}",
+   "usage": null
+  }
+ ]
+}

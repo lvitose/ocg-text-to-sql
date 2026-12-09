@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg24__baseline__iter2",
+ "qid": "filip.001",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and employees.role='warehouse_picker' predicates",
+    "confidence": 0.7,
+    "reason": "Shift and worker counts match gold, but the system restricts revenue line items to item_type = 'product' (the question only excludes cancelled orders and returns) and averages items picked over warehouse_picker employees only, inflating that column from 93/78/74 to about 139 for every warehouse."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and employees.role='warehouse_picker' predicates\", \"confidence\": 0.7, \"reason\": \"Shift and worker counts match gold, but the system restricts revenue line items to item_type = 'product' (the question only excludes cancelled orders and returns) and averages items picked over warehouse_picker employees only, inflating that column from 93/78/74 to about 139 for every warehouse.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and employees.role='warehouse_picker' restrictions",
+    "confidence": 0.7,
+    "reason": "Shift and worker counts match gold exactly, but the system adds an item_type = 'product' predicate that lowers net revenue at every warehouse (650844.20 vs 684805.22 at WH-ZURICH) and restricts the items-picked average to warehouse_picker employees, which the question does not ask for (139.84 vs 93.14)."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and employees.role='warehouse_picker' restrictions\", \"confidence\": 0.7, \"reason\": \"Shift and worker counts match gold exactly, but the system adds an item_type = 'product' predicate that lowers net revenue at every warehouse (650844.20 vs 684805.22 at WH-ZURICH) and restricts the items-picked average to warehouse_picker employees, which the question does not ask for (139.84 vs 93.14).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and employees.role='warehouse_picker' filters",
+    "confidence": 0.7,
+    "reason": "Shift and worker counts match gold exactly; the two wrong columns both come from restrictions the question never states - goi.item_type = 'product' cuts net revenue (650844.20 vs 684805.22) and the join to employees with role = 'warehouse_picker' changes average items picked per shift (139.84 vs 93.14). The system's DISTINCT order/warehouse dedup versus gold's shipment fan-out is a secondary contributor to the revenue gap."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and employees.role='warehouse_picker' filters\", \"confidence\": 0.7, \"reason\": \"Shift and worker counts match gold exactly; the two wrong columns both come from restrictions the question never states - goi.item_type = 'product' cuts net revenue (650844.20 vs 684805.22) and the join to employees with role = 'warehouse_picker' changes average items picked per shift (139.84 vs 93.14). The system's DISTINCT order/warehouse dedup versus gold's shipment fan-out is a secondary contributor to the revenue gap.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra role = 'warehouse_picker' and item_type = 'product' restrictions",
+    "confidence": 0.72,
+    "reason": "Shift and worker counts match gold, but average items picked is computed only over shifts of employees with role = 'warehouse_picker' (139.84 vs 93.14), an extra restriction the question never states; revenue is likewise narrowed by an extra goi.item_type = 'product' filter (plus a DISTINCT order/warehouse dedup instead of gold's shipment fan-out), so all three revenue values fall short."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra role = 'warehouse_picker' and item_type = 'product' restrictions\", \"confidence\": 0.72, \"reason\": \"Shift and worker counts match gold, but average items picked is computed only over shifts of employees with role = 'warehouse_picker' (139.84 vs 93.14), an extra restriction the question never states; revenue is likewise narrowed by an extra goi.item_type = 'product' filter (plus a DISTINCT order/warehouse dedup instead of gold's shipment fan-out), so all three revenue values fall short.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and role='warehouse_picker' filters",
+    "confidence": 0.8,
+    "reason": "Shift and worker counts match gold exactly; revenue is understated because an unrequested goi.item_type = 'product' filter drops non-product line items, and average items picked (about 139 for every warehouse vs gold's 73-93) is distorted because the shift average was restricted to employees with role = 'warehouse_picker'."
+   },
+   "raw": "{\"key\": \"filip.001__ocg24__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' and role='warehouse_picker' filters\", \"confidence\": 0.8, \"reason\": \"Shift and worker counts match gold exactly; revenue is understated because an unrequested goi.item_type = 'product' filter drops non-product line items, and average items picked (about 139 for every warehouse vs gold's 73-93) is distorted because the shift average was restricted to employees with role = 'warehouse_picker'.\"}",
+   "usage": null
+  }
+ ]
+}

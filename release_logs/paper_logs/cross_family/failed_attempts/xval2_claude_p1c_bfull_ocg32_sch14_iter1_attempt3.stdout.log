@@ -1,0 +1,552 @@
+/Users/lukavitosevic/ocg-text-to-sql-original/.venv/lib/python3.14/site-packages/google/auth/transport/grpc.py:44: FutureWarning: grpcio < 1.83.0 does not support Post-Quantum Cryptography (PQC). Support for non-PQC environments is deprecated. In October 2026, google-auth will raise its minimum requirements to enforce grpcio >= 1.83.0. For more details on Google Cloud's post-quantum security migration, visit: https://cloud.google.com/security/resources/post-quantum-cryptography
+  warnings.warn(
+<repo>/eval_exec.py:23: FutureWarning: 
+
+All support for the `google.generativeai` package has ended. It will no longer be receiving 
+updates or bug fixes. Please switch to the `google.genai` package as soon as possible.
+See README for more details:
+
+https://github.com/google-gemini/deprecated-generative-ai-python/blob/main/README.md
+
+  import google.generativeai as genai
+[eval] loaded 120 questions from config/ocg120_benchmark.yaml
+Filtered questions by schema size 32: 49 -> 49
+Questions: 49
+Models: agent=claude-sonnet-5-5, baseline=claude-sonnet-5-5, embedding=minilm, seed=v3
+DuckDB loaded (schema_size=32)
+Knowledge graph: /Users/lukavitosevic/ocg-paper-rerun/output/knowledge_graph_32.json  (616 nodes)
+Validation-only tools ready (baseline retry loop)
+Baseline schema (full): ~45,329 tokens (4 chars/token estimate); system prompt sha256 9a191b9c132d
+
+[1/49] Qluka.002: For each carrier, looking only at shipments that were s...
+  Baseline: FAIL (5.4s) Ordered mismatch: 0/5 positional matches
+
+[2/49] Qluka.001: What are the top 5 brands by net revenue from non-cance...
+  Baseline: PASS (5.6s) All 5 rows matched in order
+
+[3/49] Qluka.003: For customers whose first non-cancelled order was place...
+  Baseline: PASS (7.2s) All expected values found (column-flattened)
+
+[4/49] Qluka.004: For brands with at least 8 SKUs that generated any sale...
+  Baseline: PASS (10.2s) All 10 rows matched in order
+
+[5/49] Qluka.013: Looking at all delivered purchase orders placed in 2025...
+  Baseline: FAIL (3.6s) Values differ: 1/3 matched
+
+[6/49] Qluka.011: Compare Digitaledge and Smarttech head-to-head on their...
+  Baseline: PASS (8.5s) All 2 rows matched in order
+
+[7/49] Qluka.012: Compare TechSource GmbH, Dragon Electronics Ltd, and Sm...
+  Baseline: PASS (6.9s) All 3 rows matched in order
+
+[8/49] Qluka.005: Which product has the highest average review rating, co...
+  Baseline: PASS (10.3s) Column-by-column match
+
+[9/49] Qluka.016: What is the total CHF-denominated value of non-cancelle...
+  Baseline: PASS (3.7s) Column-by-column match
+
+[10/49] Qluka.015: Compare on-time delivery performance between Chinese su...
+  Baseline: PASS (4.1s) All 2 rows matched in order
+
+[11/49] Qluka.014: For HomeGoods Europe GmbH, considering only purchase or...
+  Baseline: PASS (7.0s) Column-by-column match
+
+[12/49] Qluka.019: What is the gross margin we made on the supplier Milano...
+  Baseline: PASS (5.0s) Column-by-column match
+
+[13/49] Qluka.020: How many products does the brand DigitalEdge have in th...
+  Baseline: PASS (2.2s) Column-by-column match
+
+[14/49] Qmarko.001: For each month of 2025, what was the month-over-month c...
+  Baseline: PASS (4.8s) All 12 rows matched in order
+
+[15/49] Qmarko.004: For web sessions during 2025, what is the cart abandonm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[16/49] Qmarko.002: Identify the top 10 brands with the largest absolute ga...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[17/49] Qmarko.005: How many distinct customers first added a product to th...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[18/49] Qmarko.003: Identify customers who placed more than 10 non-cancelle...
+  Baseline: PASS (5.3s) All 7 rows matched in order
+
+[19/49] Qmarko.006: Which suppliers have an average shipping time greater t...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[20/49] Qmarko.007: Find suppliers whose stock takes more than a full year ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[21/49] Qmarko.008: For each product brand that is supplied by at least two...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[22/49] Qmarko.017: Find product sub-categories where the colour Black stri...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[23/49] Qmarko.018: Looking at non-cancelled orders, how many of them are m...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[24/49] Qmarko.021: Provide an age-group breakdown of customers whose regis...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[25/49] Qmarko.029: Identify the three brands with the worst year-over-year...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[26/49] Qratko.001: How many product reviews were submitted during 2025?...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[27/49] Qratko.002: Among non-cancelled orders, how many had at least one v...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[28/49] Qratko.003: For each device category in 2025, what share of browsin...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[29/49] Qratko.004: For each shipping carrier, return — in this exact colum...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[30/49] Qratko.005: For each store where customers placed non-cancelled ord...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[31/49] Qratko.006: For each customer-facing order language during 2025, co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[32/49] Qratko.007: Compare verified product reviews against unverified one...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[33/49] Qratko.008: For each top-level product category, how many distinct ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[34/49] Qratko.009: For each top-level product category, how many verified ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[35/49] Qratko.010: Take the cohort of customers whose earliest non-cancell...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[36/49] Qratko.011: For non-cancelled orders placed during 2025, which 5 br...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[37/49] Qratko.012: For non-cancelled orders placed during 2025, compare or...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[38/49] Qfilip.013: Among brands with at least 100 product units originally...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[39/49] Qfilip.014: Each product review is written about one specific produ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[40/49] Qfilip.015: Group customers into acquisition cohorts by the calenda...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[41/49] Qfilip.019: Of all non-cancelled orders placed in 2025, what percen...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[42/49] Qfilip.020: What was the overall average order value across all non...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[43/49] Qfilip.021: Which five carriers handled the highest number of shipm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[44/49] Qfilip.022: Consider the inventory snapshot taken on 2025-12-01. Fo...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[45/49] Qfilip.023: For each top-level product category, what percentage of...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[46/49] Qfilip.024: For shipments created in 2025, what was the total shipp...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[47/49] Qfilip.025: Among suppliers with at least 5 delivered purchase orde...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[48/49] Qfilip.026: Take the cohort of customers whose very first ever orde...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[49/49] Qfilip.027: For each device category, what was the session-level co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+======================================================================
+EXECUTION ACCURACY
+======================================================================
+
+Baseline (claude-sonnet-5-5):
+  Execution accuracy: 13/49 (27%)
+  Soft accuracy: 27.2% (partial credit)
+  Avg time: 1.8s
+  Total tokens: 1,159,583
+  Avg tokens/question: 23,665
+  easy: 2/7
+  hard: 7/27
+  very_hard: 4/15
+
+Saved to /Users/lukavitosevic/ocg-paper-rerun/output/eval_exec_results.json
+Run archived to /Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260929_101839_xval2_claude_p1c_bfull_ocg32_sch14_iter1.json
+Baseline system prompt archived to /Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260929_101839_xval2_claude_p1c_bfull_ocg32_sch14_iter1_baseline_prompt.txt
+/Users/lukavitosevic/ocg-text-to-sql-original/.venv/lib/python3.14/site-packages/google/auth/transport/grpc.py:44: FutureWarning: grpcio < 1.83.0 does not support Post-Quantum Cryptography (PQC). Support for non-PQC environments is deprecated. In October 2026, google-auth will raise its minimum requirements to enforce grpcio >= 1.83.0. For more details on Google Cloud's post-quantum security migration, visit: https://cloud.google.com/security/resources/post-quantum-cryptography
+  warnings.warn(
+<repo>/eval_exec.py:23: FutureWarning: 
+
+All support for the `google.generativeai` package has ended. It will no longer be receiving 
+updates or bug fixes. Please switch to the `google.genai` package as soon as possible.
+See README for more details:
+
+https://github.com/google-gemini/deprecated-generative-ai-python/blob/main/README.md
+
+  import google.generativeai as genai
+[eval] loaded 120 questions from config/ocg120_benchmark.yaml
+Filtered questions by schema size 32: 49 -> 49
+Questions: 49
+Models: agent=claude-sonnet-5-5, baseline=claude-sonnet-5-5, embedding=minilm, seed=v3
+DuckDB loaded (schema_size=32)
+Knowledge graph: /Users/lukavitosevic/ocg-paper-rerun/output/knowledge_graph_32.json  (616 nodes)
+Validation-only tools ready (baseline retry loop)
+Baseline schema (full): ~45,329 tokens (4 chars/token estimate); system prompt sha256 9a191b9c132d
+
+[1/49] Qluka.004: For brands with at least 8 SKUs that generated any sale...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[2/49] Qluka.003: For customers whose first non-cancelled order was place...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[3/49] Qluka.001: What are the top 5 brands by net revenue from non-cance...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[4/49] Qluka.002: For each carrier, looking only at shipments that were s...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[5/49] Qluka.011: Compare Digitaledge and Smarttech head-to-head on their...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[6/49] Qluka.005: Which product has the highest average review rating, co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[7/49] Qluka.013: Looking at all delivered purchase orders placed in 2025...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[8/49] Qluka.012: Compare TechSource GmbH, Dragon Electronics Ltd, and Sm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[9/49] Qluka.014: For HomeGoods Europe GmbH, considering only purchase or...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[10/49] Qluka.015: Compare on-time delivery performance between Chinese su...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[11/49] Qluka.016: What is the total CHF-denominated value of non-cancelle...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[12/49] Qluka.019: What is the gross margin we made on the supplier Milano...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[13/49] Qluka.020: How many products does the brand DigitalEdge have in th...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[14/49] Qmarko.002: Identify the top 10 brands with the largest absolute ga...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[15/49] Qmarko.001: For each month of 2025, what was the month-over-month c...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[16/49] Qmarko.003: Identify customers who placed more than 10 non-cancelle...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[17/49] Qmarko.004: For web sessions during 2025, what is the cart abandonm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[18/49] Qmarko.005: How many distinct customers first added a product to th...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[19/49] Qmarko.006: Which suppliers have an average shipping time greater t...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[20/49] Qmarko.007: Find suppliers whose stock takes more than a full year ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[21/49] Qmarko.008: For each product brand that is supplied by at least two...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[22/49] Qmarko.017: Find product sub-categories where the colour Black stri...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[23/49] Qmarko.018: Looking at non-cancelled orders, how many of them are m...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[24/49] Qmarko.021: Provide an age-group breakdown of customers whose regis...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[25/49] Qmarko.029: Identify the three brands with the worst year-over-year...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[26/49] Qratko.001: How many product reviews were submitted during 2025?...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[27/49] Qratko.002: Among non-cancelled orders, how many had at least one v...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[28/49] Qratko.003: For each device category in 2025, what share of browsin...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[29/49] Qratko.005: For each store where customers placed non-cancelled ord...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[30/49] Qratko.004: For each shipping carrier, return — in this exact colum...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[31/49] Qratko.006: For each customer-facing order language during 2025, co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[32/49] Qratko.007: Compare verified product reviews against unverified one...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[33/49] Qratko.008: For each top-level product category, how many distinct ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[34/49] Qratko.009: For each top-level product category, how many verified ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[35/49] Qratko.010: Take the cohort of customers whose earliest non-cancell...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[36/49] Qratko.011: For non-cancelled orders placed during 2025, which 5 br...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[37/49] Qratko.012: For non-cancelled orders placed during 2025, compare or...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[38/49] Qfilip.014: Each product review is written about one specific produ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[39/49] Qfilip.013: Among brands with at least 100 product units originally...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[40/49] Qfilip.015: Group customers into acquisition cohorts by the calenda...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[41/49] Qfilip.020: What was the overall average order value across all non...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[42/49] Qfilip.021: Which five carriers handled the highest number of shipm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[43/49] Qfilip.019: Of all non-cancelled orders placed in 2025, what percen...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[44/49] Qfilip.022: Consider the inventory snapshot taken on 2025-12-01. Fo...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[45/49] Qfilip.023: For each top-level product category, what percentage of...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[46/49] Qfilip.025: Among suppliers with at least 5 delivered purchase orde...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[47/49] Qfilip.026: Take the cohort of customers whose very first ever orde...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[48/49] Qfilip.024: For shipments created in 2025, what was the total shipp...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[49/49] Qfilip.027: For each device category, what was the session-level co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+======================================================================
+EXECUTION ACCURACY
+======================================================================
+
+Baseline (claude-sonnet-5-5):
+  Execution accuracy: 0/49 (0%)
+  Soft accuracy: 0.0% (partial credit)
+  Avg time: 0.0s
+  Total tokens: 0
+  Avg tokens/question: 0
+  easy: 0/7
+  hard: 0/27
+  very_hard: 0/15
+
+Saved to /Users/lukavitosevic/ocg-paper-rerun/output/eval_exec_results.json
+Run archived to /Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260929_102031_xval2_claude_p1c_bfull_ocg32_sch14_iter1.json
+Baseline system prompt archived to /Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260929_102031_xval2_claude_p1c_bfull_ocg32_sch14_iter1_baseline_prompt.txt
+/Users/lukavitosevic/ocg-text-to-sql-original/.venv/lib/python3.14/site-packages/google/auth/transport/grpc.py:44: FutureWarning: grpcio < 1.83.0 does not support Post-Quantum Cryptography (PQC). Support for non-PQC environments is deprecated. In October 2026, google-auth will raise its minimum requirements to enforce grpcio >= 1.83.0. For more details on Google Cloud's post-quantum security migration, visit: https://cloud.google.com/security/resources/post-quantum-cryptography
+  warnings.warn(
+<repo>/eval_exec.py:23: FutureWarning: 
+
+All support for the `google.generativeai` package has ended. It will no longer be receiving 
+updates or bug fixes. Please switch to the `google.genai` package as soon as possible.
+See README for more details:
+
+https://github.com/google-gemini/deprecated-generative-ai-python/blob/main/README.md
+
+  import google.generativeai as genai
+[eval] loaded 120 questions from config/ocg120_benchmark.yaml
+Filtered questions by schema size 32: 49 -> 49
+Questions: 49
+Models: agent=claude-sonnet-5-5, baseline=claude-sonnet-5-5, embedding=minilm, seed=v3
+DuckDB loaded (schema_size=32)
+Knowledge graph: /Users/lukavitosevic/ocg-paper-rerun/output/knowledge_graph_32.json  (616 nodes)
+Validation-only tools ready (baseline retry loop)
+Baseline schema (full): ~45,329 tokens (4 chars/token estimate); system prompt sha256 9a191b9c132d
+
+[1/49] Qluka.001: What are the top 5 brands by net revenue from non-cance...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[2/49] Qluka.003: For customers whose first non-cancelled order was place...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[3/49] Qluka.004: For brands with at least 8 SKUs that generated any sale...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[4/49] Qluka.002: For each carrier, looking only at shipments that were s...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[5/49] Qluka.005: Which product has the highest average review rating, co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[6/49] Qluka.012: Compare TechSource GmbH, Dragon Electronics Ltd, and Sm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[7/49] Qluka.011: Compare Digitaledge and Smarttech head-to-head on their...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[8/49] Qluka.013: Looking at all delivered purchase orders placed in 2025...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[9/49] Qluka.019: What is the gross margin we made on the supplier Milano...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[10/49] Qluka.015: Compare on-time delivery performance between Chinese su...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[11/49] Qluka.016: What is the total CHF-denominated value of non-cancelle...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[12/49] Qluka.014: For HomeGoods Europe GmbH, considering only purchase or...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[13/49] Qmarko.001: For each month of 2025, what was the month-over-month c...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[14/49] Qluka.020: How many products does the brand DigitalEdge have in th...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[15/49] Qmarko.002: Identify the top 10 brands with the largest absolute ga...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[16/49] Qmarko.003: Identify customers who placed more than 10 non-cancelle...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[17/49] Qmarko.005: How many distinct customers first added a product to th...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[18/49] Qmarko.004: For web sessions during 2025, what is the cart abandonm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[19/49] Qmarko.006: Which suppliers have an average shipping time greater t...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[20/49] Qmarko.007: Find suppliers whose stock takes more than a full year ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[21/49] Qmarko.017: Find product sub-categories where the colour Black stri...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[22/49] Qmarko.008: For each product brand that is supplied by at least two...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[23/49] Qmarko.018: Looking at non-cancelled orders, how many of them are m...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[24/49] Qmarko.021: Provide an age-group breakdown of customers whose regis...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[25/49] Qmarko.029: Identify the three brands with the worst year-over-year...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[26/49] Qratko.001: How many product reviews were submitted during 2025?...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[27/49] Qratko.002: Among non-cancelled orders, how many had at least one v...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[28/49] Qratko.003: For each device category in 2025, what share of browsin...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[29/49] Qratko.006: For each customer-facing order language during 2025, co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[30/49] Qratko.004: For each shipping carrier, return — in this exact colum...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[31/49] Qratko.005: For each store where customers placed non-cancelled ord...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[32/49] Qratko.007: Compare verified product reviews against unverified one...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[33/49] Qratko.009: For each top-level product category, how many verified ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[34/49] Qratko.010: Take the cohort of customers whose earliest non-cancell...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[35/49] Qratko.008: For each top-level product category, how many distinct ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[36/49] Qratko.011: For non-cancelled orders placed during 2025, which 5 br...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[37/49] Qratko.012: For non-cancelled orders placed during 2025, compare or...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[38/49] Qfilip.013: Among brands with at least 100 product units originally...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[39/49] Qfilip.014: Each product review is written about one specific produ...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[40/49] Qfilip.015: Group customers into acquisition cohorts by the calenda...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[41/49] Qfilip.020: What was the overall average order value across all non...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[42/49] Qfilip.019: Of all non-cancelled orders placed in 2025, what percen...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[43/49] Qfilip.021: Which five carriers handled the highest number of shipm...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[44/49] Qfilip.022: Consider the inventory snapshot taken on 2025-12-01. Fo...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[45/49] Qfilip.023: For each top-level product category, what percentage of...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[46/49] Qfilip.024: For shipments created in 2025, what was the total shipp...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[47/49] Qfilip.025: Among suppliers with at least 5 delivered purchase orde...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[48/49] Qfilip.026: Take the cohort of customers whose very first ever orde...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+[49/49] Qfilip.027: For each device category, what was the session-level co...
+  Baseline: FAIL (0.0s) Crash: Error code: 400 - {'type': 'error', 'error': {'type': 'inval
+
+======================================================================
+EXECUTION ACCURACY
+======================================================================
+
+Baseline (claude-sonnet-5-5):
+  Execution accuracy: 0/49 (0%)
+  Soft accuracy: 0.0% (partial credit)
+  Avg time: 0.0s
+  Total tokens: 0
+  Avg tokens/question: 0
+  easy: 0/7
+  hard: 0/27
+  very_hard: 0/15
+
+Saved to /Users/lukavitosevic/ocg-paper-rerun/output/eval_exec_results.json
+Run archived to /Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260929_102324_xval2_claude_p1c_bfull_ocg32_sch14_iter1.json
+Baseline system prompt archived to /Users/lukavitosevic/ocg-paper-rerun/output/runs/run_20260929_102324_xval2_claude_p1c_bfull_ocg32_sch14_iter1_baseline_prompt.txt

@@ -1,0 +1,74 @@
+{
+ "key": "luka.027__ocg24__baseline__iter3",
+ "qid": "luka.027",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 3,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date; plus unrequested FX conversion of spend via currency_exchange_rates",
+    "confidence": 0.55,
+    "reason": "Revenue for 2025 is scoped by ca.touchpoint_date instead of o.order_date, shifting attributed revenue (117078.64 -> 115843.31 and 161773.17 -> 166553.30). A second deviation, converting non-CHF spend to CHF when the gold sums spend_amount at face value, also moves the spend figures slightly, but the date-column pick is the larger and less defensible of the two."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"year/period filter applied to campaign_attributions.touchpoint_date instead of g_orders.order_date; plus unrequested FX conversion of spend via currency_exchange_rates\", \"confidence\": 0.55, \"reason\": \"Revenue for 2025 is scoped by ca.touchpoint_date instead of o.order_date, shifting attributed revenue (117078.64 -> 115843.31 and 161773.17 -> 166553.30). A second deviation, converting non-CHF spend to CHF when the gold sums spend_amount at face value, also moves the spend figures slightly, but the date-column pick is the larger and less defensible of the two.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "revenue anchored on touchpoint_date; also unrequested FX conversion of spend",
+    "confidence": 0.5,
+    "reason": "Revenue was scoped by EXTRACT(YEAR FROM ca.touchpoint_date) rather than by the order's own order_date as gold does, shifting attributed revenue for both channels (meta_ads 166553.30 vs 161773.17). A second, smaller deviation compounds it: the system converted non-CHF daily spend at currency_exchange_rates instead of summing spend_amount at face value, moving spend by ~0.4%."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"revenue anchored on touchpoint_date; also unrequested FX conversion of spend\", \"confidence\": 0.5, \"reason\": \"Revenue was scoped by EXTRACT(YEAR FROM ca.touchpoint_date) rather than by the order's own order_date as gold does, shifting attributed revenue for both channels (meta_ads 166553.30 vs 161773.17). A second, smaller deviation compounds it: the system converted non-CHF daily spend at currency_exchange_rates instead of summing spend_amount at face value, moving spend by ~0.4%.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "revenue windowed on touchpoint_date; spend also FX-converted",
+    "confidence": 0.55,
+    "reason": "The system dated 2025 attributed revenue by ca.touchpoint_date instead of go.order_date, an unambiguous deviation from 'revenue from non-cancelled orders' in 2025, which alone changes both channels' revenue and ROAS. Gold's raw mixed-currency spend sum is debatable and the system's extra CHF conversion (which also drops rows with no matching rate) is a second, independent error."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter3\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"revenue windowed on touchpoint_date; spend also FX-converted\", \"confidence\": 0.55, \"reason\": \"The system dated 2025 attributed revenue by ca.touchpoint_date instead of go.order_date, an unambiguous deviation from 'revenue from non-cancelled orders' in 2025, which alone changes both channels' revenue and ROAS. Gold's raw mixed-currency spend sum is debatable and the system's extra CHF conversion (which also drops rows with no matching rate) is a second, independent error.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window anchored to ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.55,
+    "reason": "Revenue was scoped by the attribution touchpoint year rather than the order year, changing attributed revenue for both channels; a second, independent deviation (an unrequested FX conversion of non-CHF spend via currency_exchange_rates) also shifted the spend totals, so the two parallel CTE errors cannot be fully separated."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 window anchored to ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.55, \"reason\": \"Revenue was scoped by the attribution touchpoint year rather than the order year, changing attributed revenue for both channels; a second, independent deviation (an unrequested FX conversion of non-CHF spend via currency_exchange_rates) also shifted the spend totals, so the two parallel CTE errors cannot be fully separated.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "revenue year taken from ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.5,
+    "reason": "Attributed revenue is filtered on ca.touchpoint_date rather than the order date, which is the larger divergence (meta_ads 166553.3 vs 161773.17); the system additionally FX-converted non-CHF spend that gold sums at face value, but that reading is defensible for an underspecified question while the date anchor is not."
+   },
+   "raw": "{\"key\": \"luka.027__ocg24__baseline__iter3\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"revenue year taken from ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.5, \"reason\": \"Attributed revenue is filtered on ca.touchpoint_date rather than the order date, which is the larger divergence (meta_ads 166553.3 vs 161773.17); the system additionally FX-converted non-CHF spend that gold sums at face value, but that reading is defensible for an underspecified question while the date anchor is not.\"}",
+   "usage": null
+  }
+ ]
+}

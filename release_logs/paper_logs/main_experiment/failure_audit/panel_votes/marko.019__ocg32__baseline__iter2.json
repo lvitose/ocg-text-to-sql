@@ -1,0 +1,74 @@
+{
+ "key": "marko.019__ocg32__baseline__iter2",
+ "qid": "marko.019",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' filter",
+    "confidence": 0.55,
+    "reason": "Same table and same year predicate as gold, but the system adds legal_basis LIKE 'gdpr_art_%', excluding 2 of the 56 requests. Not scored as annotation noise because nothing in the evidence shows the two excluded rows are genuinely non-GDPR requests."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' filter\", \"confidence\": 0.55, \"reason\": \"Same table and same year predicate as gold, but the system adds legal_basis LIKE 'gdpr_art_%', excluding 2 of the 56 requests. Not scored as annotation noise because nothing in the evidence shows the two excluded rows are genuinely non-GDPR requests.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' predicate",
+    "confidence": 0.85,
+    "reason": "Right table and right date filter, but the system added a legal_basis predicate that excludes 2 of the 56 requests (54 vs 56); the question simply asks how many data subject requests were received in 2025."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' predicate\", \"confidence\": 0.85, \"reason\": \"Right table and right date filter, but the system added a legal_basis predicate that excludes 2 of the 56 requests (54 vs 56); the question simply asks how many data subject requests were received in 2025.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' filter",
+    "confidence": 0.55,
+    "reason": "Same table and same date filter as gold, but the system added a legal_basis restriction that removed 2 of the 56 rows (54 vs 56). The gold treats every row of data_subject_requests as a GDPR request, so the extra filter is an over-literal but not unreasonable reading of 'GDPR data subject requests'."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' filter\", \"confidence\": 0.55, \"reason\": \"Same table and same date filter as gold, but the system added a legal_basis restriction that removed 2 of the 56 rows (54 vs 56). The gold treats every row of data_subject_requests as a GDPR request, so the extra filter is an over-literal but not unreasonable reading of 'GDPR data subject requests'.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' filter",
+    "confidence": 0.6,
+    "reason": "Right table and right date filter, but the system added a legal_basis LIKE 'gdpr_art_%' restriction that drops 2 of the 56 data subject requests (54 vs 56). ANNOTATION_NOISE is the runner-up: the presence of non-gdpr_art legal bases means 'GDPR data subject requests' can defensibly be read as a qualifier, so the gold's count-everything reading is somewhat debatable."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' filter\", \"confidence\": 0.6, \"reason\": \"Right table and right date filter, but the system added a legal_basis LIKE 'gdpr_art_%' restriction that drops 2 of the 56 data subject requests (54 vs 56). ANNOTATION_NOISE is the runner-up: the presence of non-gdpr_art legal bases means 'GDPR data subject requests' can defensibly be read as a qualifier, so the gold's count-everything reading is somewhat debatable.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_13/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' restriction",
+    "confidence": 0.55,
+    "reason": "Right table and right date filter, but the system added a legal_basis predicate that excludes 2 of the 56 2025 requests (56 -> 54). Reading 'GDPR requests' as a legal-basis filter is a literal alternative, yet on an easy question the data_subject_requests table itself is plainly the intended population."
+   },
+   "raw": "{\"key\": \"marko.019__ocg32__baseline__iter2\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra legal_basis LIKE 'gdpr_art_%' restriction\", \"confidence\": 0.55, \"reason\": \"Right table and right date filter, but the system added a legal_basis predicate that excludes 2 of the 56 2025 requests (56 -> 54). Reading 'GDPR requests' as a legal-basis filter is a literal alternative, yet on an easy question the data_subject_requests table itself is plainly the intended population.\"}",
+   "usage": null
+  }
+ ]
+}

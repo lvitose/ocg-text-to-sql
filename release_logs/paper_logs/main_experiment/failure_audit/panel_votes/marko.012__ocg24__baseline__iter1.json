@@ -1,0 +1,74 @@
+{
+ "key": "marko.012__ocg24__baseline__iter1",
+ "qid": "marko.012",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "2025 window on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.75,
+    "reason": "Spend per target audience matches gold exactly; only the attributed margin differs, because the system applies the 2025 restriction to ca.touchpoint_date while the question scopes it to non-cancelled orders during 2025 (o.order_date), swapping margin in and out of each audience."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"2025 window on ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.75, \"reason\": \"Spend per target audience matches gold exactly; only the attributed margin differs, because the system applies the 2025 restriction to ca.touchpoint_date while the question scopes it to non-cancelled orders during 2025 (o.order_date), swapping margin in and out of each audience.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "year filter on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.7,
+    "reason": "Spend matches gold exactly for every audience, and the only divergence is the attributed margin, because the system restricts to 2025 on ca.touchpoint_date while the question asks for margin from non-cancelled orders during 2025 (gold uses o.order_date)."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"year filter on ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.7, \"reason\": \"Spend matches gold exactly for every audience, and the only divergence is the attributed margin, because the system restricts to 2025 on ca.touchpoint_date while the question asks for margin from non-cancelled orders during 2025 (gold uses o.order_date).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 window on ca.touchpoint_date instead of o.order_date",
+    "confidence": 0.85,
+    "reason": "Spend matches gold exactly for every audience, and only the attributed margin differs, because the system restricts to strftime('%Y', ca.touchpoint_date) = '2025' while the question scopes 2025 to the non-cancelled orders (gold uses o.order_date). Wrong rows of margin enter and leave each audience, changing profit and the ordering."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 window on ca.touchpoint_date instead of o.order_date\", \"confidence\": 0.85, \"reason\": \"Spend matches gold exactly for every audience, and only the attributed margin differs, because the system restricts to strftime('%Y', ca.touchpoint_date) = '2025' while the question scopes 2025 to the non-cancelled orders (gold uses o.order_date). Wrong rows of margin enter and leave each audience, changing profit and the ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "2025 filter on touchpoint_date instead of order_date",
+    "confidence": 0.8,
+    "reason": "Spend matches gold exactly for every audience, but the attributed margin is scoped with strftime('%Y', ca.touchpoint_date) = '2025' instead of the order's own year, so margin from 2025 orders with 2024 touchpoints (and vice versa) is mis-scoped and every margin/profit value drifts."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"2025 filter on touchpoint_date instead of order_date\", \"confidence\": 0.8, \"reason\": \"Spend matches gold exactly for every audience, but the attributed margin is scoped with strftime('%Y', ca.touchpoint_date) = '2025' instead of the order's own year, so margin from 2025 orders with 2024 touchpoints (and vice versa) is mis-scoped and every margin/profit value drifts.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "touchpoint_date year instead of order_date year",
+    "confidence": 0.8,
+    "reason": "Spend matches gold exactly for every audience; the attributed margin was filtered with strftime('%Y', ca.touchpoint_date) = '2025' instead of the order's 2025 date, so margins and profits move in both directions and the ordering breaks."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"touchpoint_date year instead of order_date year\", \"confidence\": 0.8, \"reason\": \"Spend matches gold exactly for every audience; the attributed margin was filtered with strftime('%Y', ca.touchpoint_date) = '2025' instead of the order's 2025 date, so margins and profits move in both directions and the ordering breaks.\"}",
+   "usage": null
+  }
+ ]
+}

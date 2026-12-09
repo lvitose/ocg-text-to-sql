@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.013__ocg32__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE restriction (joined g_orders)",
+    "confidence": 0.6,
+    "reason": "System added a join to g_orders with is_cancelled = FALSE that the gold (and the question, which only speaks of units ordered in 2025) does not apply, shifting every brand's ratio and the top-10 ranking. Note the tension: the seed metric card for return_rate explicitly prescribes that cancellation filter, so the agent followed documented KG guidance."
+  },
+  {
+    "key": "filip.014__ocg32__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The question states each review is about one specific product and asks for that product's top category, which the gold resolves via r.sku = p.sku; the system joined on group_id through a DISTINCT (group_id, top_category_label) CTE, which maps reviews at group grain and fans out when a group spans variants, changing every average."
+  },
+  {
+    "key": "filip.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "The agent produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL' — an upstream runtime/API failure rather than a reasoning error."
+  },
+  {
+    "key": "filip.025__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra column (total_delivered_pos) + FLOAT32 cast artefact",
+    "confidence": 0.8,
+    "reason": "Supplier set, ranking and OTIF values are identical to the gold (63.08, 61.64, 61.04, 60.0, 57.89); the only differences are one extra projected column and CAST(... AS FLOAT) producing 63.08000183105469 instead of 63.08, both comparison artefacts."
+  },
+  {
+    "key": "luka.002__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order on equal p90; neither gold nor system specifies a tie-break",
+    "confidence": 0.7,
+    "reason": "MEDIAN/PERCENTILE_CONT and date subtraction reproduce the gold values exactly for all five carriers; the mismatch is only that DPD/Swiss Post (both p90 = 3.0) and UPS/FedEx (both 0.0) come out in the other order, and the ORDER BY is identical to the gold's with no tie-break in either."
+  },
+  {
+    "key": "luka.011__ocg32__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "missing ABS on negative return quantities + net-quantity denominator",
+    "confidence": 0.8,
+    "reason": "Return lines carry negative product_quantity, so summing them without ABS yields -31 / -26 units returned instead of 31 / 26, and the ratio was then divided by SUM(product_quantity) (net of returns) rather than units sold, giving negative rates (-0.1703) where the question explicitly asks for a positive proportion."
+  },
+  {
+    "key": "luka.013__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs; all three values identical",
+    "confidence": 0.95,
+    "reason": "System returns exactly the gold's numbers (219, 0.5479, 11.0) but projects rate before count, so the positional comparator scored 1/3; the system's order (rate, count, median) actually follows the question's wording while the gold deviates."
+  },
+  {
+    "key": "luka.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "No SQL was produced and no tool calls were made, so the run failed upstream before any query reasoning could be judged."
+  },
+  {
+    "key": "marko.008__ocg32__agent__iter2",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "PO-grain average (system) vs gold's PO x line-item fan-out",
+    "confidence": 0.68,
+    "reason": "The question asks for the average 'across all of that supplier's delivered purchase orders that contain at least one product of the given brand', which is the system's reading (DISTINCT purchase_order_id before AVG); the gold averages over the spo x spoi x products join, so a PO with three lines of the brand is weighted three times, making the gold the debatable side of this small ranking difference."
+  },
+  {
+    "key": "marko.011__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "tie order on equal change; neither gold nor system specifies a tie-break",
+    "confidence": 0.8,
+    "reason": "All headcounts, rates and projections match the gold; the 6/8 positional score is exactly the hr/marketing swap at change_24_to_25 = 1, and both queries order only by that column with no tie-break."
+  },
+  {
+    "key": "marko.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "The agent emitted no SQL and made no tool calls; the comparator verdict is 'Empty or invalid SQL', i.e. an upstream failure."
+  },
+  {
+    "key": "marko.030__ocg32__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "fiscal_year = 2025 instead of EXTRACT(YEAR FROM actual_close_date); dropped actual_close_date IS NOT NULL",
+    "confidence": 0.65,
+    "reason": "The system scoped 'closed in 2025' with crm_opportunities.fiscal_year rather than the close date's year and also dropped the actual_close_date IS NOT NULL guard, so COUNT(opportunity_id) still counts unclosed rows; both filter differences change the per-industry counts (Media 19 vs 21, Financial Services 16 vs 19) and the medians."
+  },
+  {
+    "key": "ratko.020__ocg32__agent__iter2",
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "grouped at campaign grain, never rolled up to channel",
+    "confidence": 0.9,
+    "reason": "Both CTEs group by campaign_id and the final SELECT projects mc.channel without any GROUP BY, so the query returns one row per campaign (36 rows) instead of one aggregated row per channel (8), e.g. two separate direct_mail rows."
+  },
+  {
+    "key": "ratko.021__ocg32__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out: multiple campaign_attributions rows per order inflate the AVG",
+    "confidence": 0.75,
+    "reason": "The LEFT JOIN to campaign_attributions duplicates an earliest order once per touchpoint; COUNT(DISTINCT ...) absorbed that for the two counts (68, 162 both match) but AVG(total_amount) was taken over the duplicated rows, weighting multi-touch orders and giving 593.51 instead of the gold's 586.79, which dedupes to DISTINCT order_id first."
+  },
+  {
+    "key": "filip.001__ocg32__agent__iter3",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "No SQL and no tool calls were produced on this iteration, so the answer failed as 'Empty or invalid SQL' before any schema or logic decision was made."
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "key": "luka.013__ocg14__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + float32 rounding",
+    "confidence": 0.88,
+    "reason": "All three values are the same as gold (219 POs, 0.5479 on-time, 11.0 median); the only differences are that the count and the rate are emitted in the opposite column order and the rate carries CAST(... AS REAL) noise (0.5479000210762024). The comparator's 1/3 match is a positional/precision artefact, not a different answer."
+  },
+  {
+    "key": "luka.019__ocg14__agent__iter3",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, no tool calls",
+    "confidence": 0.95,
+    "reason": "The system produced no SQL at all and made zero tool calls, so the comparator reported 'Empty or invalid SQL'. No reasoning error can be assessed; this is an upstream runtime/API failure."
+  },
+  {
+    "key": "luka.004__ocg14__baseline__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra HAVING SUM(revenue_net) > 0 on the SKU count",
+    "confidence": 0.6,
+    "reason": "The system added HAVING SUM(revenue_net) > 0 in the per-SKU CTE, so SKUs whose 2025 net revenue nets to zero are dropped from the SKU count (InnovateTech 11 vs 12, ElectroMax 11 vs 12) while the brand totals and shares still match gold to the cent, proving the excluded SKUs contributed 0 revenue. 'At least 8 SKUs that generated any sales' means any order line, so the positivity restriction is an extra filter rather than a defensible re-reading."
+  },
+  {
+    "key": "luka.013__ocg14__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order only",
+    "confidence": 0.9,
+    "reason": "The query is functionally identical to gold and returns exactly the same three values (0.5479, 219, 11.0); only the order of the count and rate columns differs from gold's. The 1/3 verdict comes from positional comparison, not from a different answer."
+  },
+  {
+    "key": "marko.021__ocg14__baseline__iter1",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "bucket label text ('30-50 years' vs '30-50')",
+    "confidence": 0.8,
+    "reason": "Both rows carry identical customer counts, revenue and margin (1/11104.05/4664.33 and 1/15391.94/5823.07) and the same bucket boundaries and ordering; the only difference is the ' years' suffix the system appended to the age-group labels, which the question's own wording invites. The mismatch is a label-formatting artefact, not a different answer."
+  },
+  {
+    "key": "luka.013__ocg14__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + float32 rounding",
+    "confidence": 0.87,
+    "reason": "Same filters, same grain and the same three values as gold (219, 0.5479, 11.0); the count and rate are returned in the opposite order and CAST(... AS FLOAT) leaves single-precision noise on the rate (0.5479000210762024). Both are comparison artefacts rather than a wrong result."
+  },
+  {
+    "key": "filip.014__ocg14__baseline__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id = g_products.group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The question states each review is about one specific product and gold joins product_reviews.sku = g_products.sku; the system joined on group_id, which fans each review out across every variant in the product group and reweights the per-category averages (Electronics 3.72 vs 3.77, whole ranking shifted). The wrong join key/grain is the first error in the chain."
+  },
+  {
+    "key": "luka.011__ocg14__baseline__iter3",
+    "category": "VALUE_LITERAL",
+    "subtype": "'Digitaledge' instead of 'DigitalEdge'",
+    "confidence": 0.93,
+    "reason": "The system filtered gp.brand IN ('Digitaledge', 'SmartTech'), copying the question's casing instead of the stored brand value 'DigitalEdge', so the DigitalEdge row disappeared entirely and only 1 of the 2 expected rows was returned. The SmartTech row matches gold exactly, confirming the rest of the logic is right and only the literal is wrong."
+  },
+  {
+    "key": "luka.013__ocg14__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "rate scaled by 100 (percent instead of share)",
+    "confidence": 0.85,
+    "reason": "The system multiplied the on-time ratio by 100.0 and returned 54.7945 where the question asked for the share (gold 0.5479); count and median lead time are correct. The error is the unit/scale of the computed ratio."
+  },
+  {
+    "key": "filip.004__ocg24__agent__iter1",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE on first orders plus extra customer_id join predicate",
+    "confidence": 0.6,
+    "reason": "Spend figures match gold exactly, but every acquired-customer count is lower (4 vs 6, 6 vs 7, 2 vs 4, 5 vs 7) because the system restricted first orders with is_cancelled = FALSE and additionally required ca.customer_id = g_orders.customer_id in the join, neither of which the question or the seeded CAC metric asks for. Those extra restrictions shrink the denominator and change every CAC and the ranking."
+  },
+  {
+    "key": "filip.006__ocg24__agent__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "re-derived MIN(order_date) instead of g_customer_analytics.first_order_date; also products_margin_gross instead of total_margin_gross",
+    "confidence": 0.65,
+    "reason": "g_customer_analytics.first_order_date was in the seed, but the system defined the cohort from MIN(g_orders.order_date) over non-cancelled orders, moving customers between cohorts (84 vs 88, 57 vs 59, 47 vs 46) and thus changing cohort size, CAC and payback; it also summed products_margin_gross rather than total_margin_gross for the margin column. The LEFT JOINs additionally kept a 12th month with no CHF spend, but the substituted first-order column is the first error in the chain."
+  },
+  {
+    "key": "filip.012__ocg24__agent__iter1",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') truncates to whole-hour boundaries",
+    "confidence": 0.88,
+    "reason": "Counts agree (4 incidents) but median 2.5 vs 2.6 and average 3.5 vs 3.4 because DATE_DIFF('hour', detected_at, resolved_at) counts hour boundaries instead of the fractional elapsed hours; the seed's mean_time_to_resolve metric spelled out (JULIAN(resolved_at) - JULIAN(detected_at)) * 24 and the agent overrode it. Pure date-arithmetic precision issue with identical filters."
+  },
+  {
+    "key": "filip.014__ocg24__agent__iter1",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined product_reviews.group_id = g_products.group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "product_reviews.sku (FK to g_products.sku) was in the seed at 0.997, but the system joined on group_id, fanning each review out over all variants in the group and reweighting every category average (Electronics 3.72 vs 3.77, only 1/7 positions matched) even though the question explicitly says each review is about one specific product."
+  },
+  {
+    "key": "filip.015__ocg24__agent__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "re-derived MIN(order_date) over non-cancelled orders instead of g_customer_analytics.first_order_date",
+    "confidence": 0.65,
+    "reason": "g_customer_analytics.first_order_date was the top seed hit (1.0), yet the system re-derived each customer's first-ever order as MIN(order_date) over non-cancelled orders only, which reassigns customers across cohorts and shifts the monthly margins (Jan 289551.18 vs 308623.16, Feb 162302.75 vs 149734.74) while unaffected months such as April match exactly. The margin aggregation itself is correct, so the substituted cohort-date column is the root cause."
+  },
+  {
+    "key": "filip.022__ocg24__agent__iter1",
+    "category": "WRONG_COLUMN",
+    "subtype": "grouped/labelled by warehouse_zipcode instead of warehouse_location",
+    "confidence": 0.75,
+    "reason": "The days-of-cover arithmetic and filters are right — the three averages (1158.2, 1247.1, 1315.8) and their ordering match gold exactly — but the system grouped on and returned inventory_snapshots.warehouse_zipcode (8005, 4057, 3014) although warehouse_location was listed in the seed's column list and the question asks for each warehouse location. The identifier column is wrong, so no row matches."
+  }
+]

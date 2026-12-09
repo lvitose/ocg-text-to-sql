@@ -1,0 +1,74 @@
+{
+ "key": "filip.006__ocg24__baseline__iter2",
+ "qid": "filip.006",
+ "tier": 24,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN instead of INNER on monthly CHF spend",
+    "confidence": 0.6,
+    "reason": "As in iteration 1, the cohort sizes, CAC, margin and payback values match gold on the shared rows; the system LEFT JOINs monthly CHF spend and cohort margin and keeps a 12th 2024 cohort month that gold's INNER JOINs exclude, so the row counts differ (12 vs 11)."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN instead of INNER on monthly CHF spend\", \"confidence\": 0.6, \"reason\": \"As in iteration 1, the cohort sizes, CAC, margin and payback values match gold on the shared rows; the system LEFT JOINs monthly CHF spend and cohort margin and keeps a 12th 2024 cohort month that gold's INNER JOINs exclude, so the row counts differ (12 vs 11).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT vs INNER join keeps a cohort month with no CHF spend",
+    "confidence": 0.6,
+    "reason": "Same failure as iteration 1: cohort sizes and metrics agree for the matching months, but LEFT JOINing monthly CHF spend with COALESCE(spend, 0) retains a 12th cohort month that gold's INNER JOIN drops because it has no CHF-booked spend records, shifting the remaining rows out of position."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT vs INNER join keeps a cohort month with no CHF spend\", \"confidence\": 0.6, \"reason\": \"Same failure as iteration 1: cohort sizes and metrics agree for the matching months, but LEFT JOINing monthly CHF spend with COALESCE(spend, 0) retains a 12th cohort month that gold's INNER JOIN drops because it has no CHF-booked spend records, shifting the remaining rows out of position.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT vs INNER join on monthly CHF ad spend",
+    "confidence": 0.65,
+    "reason": "As in iteration 1, gold's INNER join to the CHF spend CTE removes the 2024 month with no CHF-booked spend while the system LEFT-joins it in, producing 12 cohort rows against gold's 11 with the first five identical. Here the COALESCE also reports that month's CAC as 0.00, which is not a defensible output, so this is the system's join error rather than gold noise."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT vs INNER join on monthly CHF ad spend\", \"confidence\": 0.65, \"reason\": \"As in iteration 1, gold's INNER join to the CHF spend CTE removes the 2024 month with no CHF-booked spend while the system LEFT-joins it in, producing 12 cohort rows against gold's 11 with the first five identical. Here the COALESCE also reports that month's CAC as 0.00, which is not a defensible output, so this is the system's join error rather than gold noise.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN instead of INNER on monthly CHF spend/margin",
+    "confidence": 0.7,
+    "reason": "As in iteration 1, all shared cohort months reproduce gold's size, CAC, margin and payback exactly, but the LEFT JOINs to the monthly CHF-spend and cohort-margin CTEs keep a 2024 month gold's INNER JOINs drop, producing 12 rows instead of 11 and misaligning the later positions."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT JOIN instead of INNER on monthly CHF spend/margin\", \"confidence\": 0.7, \"reason\": \"As in iteration 1, all shared cohort months reproduce gold's size, CAC, margin and payback exactly, but the LEFT JOINs to the monthly CHF-spend and cohort-margin CTEs keep a 2024 month gold's INNER JOINs drop, producing 12 rows instead of 11 and misaligning the later positions.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_05/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT instead of INNER join keeps an extra cohort month",
+    "confidence": 0.6,
+    "reason": "Same defect as iteration 1: the months shared with gold agree exactly, but LEFT JOINs to monthly CHF spend and cohort margin retain a twelfth cohort month (spend COALESCEd to 0, so CAC 0.00) that gold's INNER JOINs drop, shifting all later rows."
+   },
+   "raw": "{\"key\": \"filip.006__ocg24__baseline__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"LEFT instead of INNER join keeps an extra cohort month\", \"confidence\": 0.6, \"reason\": \"Same defect as iteration 1: the months shared with gold agree exactly, but LEFT JOINs to monthly CHF spend and cohort margin retain a twelfth cohort month (spend COALESCEd to 0, so CAC 0.00) that gold's INNER JOINs drop, shifting all later rows.\"}",
+   "usage": null
+  }
+ ]
+}

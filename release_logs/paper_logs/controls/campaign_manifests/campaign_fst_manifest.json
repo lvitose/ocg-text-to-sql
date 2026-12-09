@@ -1,0 +1,112 @@
+{
+  "name": "fst",
+  "dataset": "/Users/lukavitosevic/ocg-paper-rerun",
+  "code_commit": "3193475cf3bfe922dfebf9e63f5a2f2d4740b271",
+  "started": "2026-11-17T09:22:04.653365",
+  "iters": 1,
+  "workers": 4,
+  "family": "gemini",
+  "model": null,
+  "runs": [
+    {
+      "label": "p4_fullschematools_ocg14_iter1",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 14,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_092455_p4_fullschematools_ocg14_iter1.json",
+      "finished": "2026-11-17T09:24:59.268001"
+    },
+    {
+      "label": "p4_fullschematools_ocg14_iter2",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 14,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_092805_p4_fullschematools_ocg14_iter2.json",
+      "finished": "2026-11-17T09:28:09.151489"
+    },
+    {
+      "label": "p4_fullschematools_ocg24_iter1",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 24,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_093656_p4_fullschematools_ocg24_iter1.json",
+      "finished": "2026-11-17T09:37:00.644087"
+    },
+    {
+      "label": "p4_fullschematools_ocg32_iter1",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 32,
+      "iter": 1,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_094530_p4_fullschematools_ocg32_iter1.json",
+      "finished": "2026-11-17T09:45:34.590329"
+    },
+    {
+      "label": "p4_fullschematools_ocg14_iter3",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 14,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_122822_p4_fullschematools_ocg14_iter3.json",
+      "finished": "2026-11-17T12:28:27.982732"
+    },
+    {
+      "label": "p4_fullschematools_ocg24_iter2",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 24,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_123636_p4_fullschematools_ocg24_iter2.json",
+      "finished": "2026-11-17T12:36:43.721175"
+    },
+    {
+      "label": "p4_fullschematools_ocg24_iter3",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 24,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_124347_p4_fullschematools_ocg24_iter3.json",
+      "finished": "2026-11-17T12:43:52.435303"
+    },
+    {
+      "label": "p4_fullschematools_ocg32_iter2",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 32,
+      "iter": 2,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_125421_p4_fullschematools_ocg32_iter2.json",
+      "finished": "2026-11-17T12:54:26.831552"
+    },
+    {
+      "label": "p4_fullschematools_ocg32_iter3",
+      "part": "4",
+      "system": "fullschematools",
+      "tier": 32,
+      "iter": 3,
+      "status": "ok",
+      "attempts": 1,
+      "path": "/Users/lukavitosevic/ocg-paper-rerun/output/runs_fullschematools/run_20261117_130548_p4_fullschematools_ocg32_iter3.json",
+      "finished": "2026-11-17T13:05:56.383151"
+    }
+  ],
+  "resumed": "2026-11-17T12:54:41.771434"
+}

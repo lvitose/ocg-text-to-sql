@@ -1,0 +1,74 @@
+{
+ "key": "filip.001__ocg32__baseline__iter1",
+ "qid": "filip.001",
+ "tier": 32,
+ "system": "baseline",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' filter on line items",
+    "confidence": 0.55,
+    "reason": "The system added an unrequested item_type='product' restriction, dropping shipping and voucher lines that the gold's 'non-cancelled, non-returned line items' sum includes; its DISTINCT (warehouse, order) step also removes the multi-shipment fan-out gold has, and from the results alone one cannot tell which of the two dominates the ~5% revenue gap."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' filter on line items\", \"confidence\": 0.55, \"reason\": \"The system added an unrequested item_type='product' restriction, dropping shipping and voucher lines that the gold's 'non-cancelled, non-returned line items' sum includes; its DISTINCT (warehouse, order) step also removes the multi-shipment fan-out gold has, and from the results alone one cannot tell which of the two dominates the ~5% revenue gap.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' filter",
+    "confidence": 0.8,
+    "reason": "The system added goi.item_type = 'product' to the revenue CTE, dropping shipping and voucher line items that the gold includes, so every warehouse's revenue is understated (650844 vs 684805) while shifts, workers and avg picked all match exactly."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type='product' filter\", \"confidence\": 0.8, \"reason\": \"The system added goi.item_type = 'product' to the revenue CTE, dropping shipping and voucher line items that the gold includes, so every warehouse's revenue is understated (650844 vs 684805) while shifts, workers and avg picked all match exactly.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' restriction on line items",
+    "confidence": 0.55,
+    "reason": "The question names exactly two line-item restrictions (non-cancelled order, non-returned item) and gold sums revenue_net over all line items, but the baseline added item_type = 'product', dropping voucher and shipping lines, so revenue is wrong for all three warehouses while the shift columns match exactly. The baseline's extra DISTINCT (warehouse, order) dedupe is a secondary confound versus gold's un-deduped shipment join, but the added filter makes the answer wrong regardless."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' restriction on line items\", \"confidence\": 0.55, \"reason\": \"The question names exactly two line-item restrictions (non-cancelled order, non-returned item) and gold sums revenue_net over all line items, but the baseline added item_type = 'product', dropping voucher and shipping lines, so revenue is wrong for all three warehouses while the shift columns match exactly. The baseline's extra DISTINCT (warehouse, order) dedupe is a secondary confound versus gold's un-deduped shipment join, but the added filter makes the answer wrong regardless.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' filter on line items",
+    "confidence": 0.5,
+    "reason": "The question restricts only to non-cancelled orders and non-returned line items, but the system added item_type = 'product', dropping shipping and voucher lines and lowering revenue for all three warehouses (shift columns match exactly). Part of the gap may also come from gold's un-deduplicated shipment fan-out, which the system avoided with DISTINCT."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' filter on line items\", \"confidence\": 0.5, \"reason\": \"The question restricts only to non-cancelled orders and non-returned line items, but the system added item_type = 'product', dropping shipping and voucher lines and lowering revenue for all three warehouses (shift columns match exactly). Part of the gap may also come from gold's un-deduplicated shipment fan-out, which the system avoided with DISTINCT.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_11/answers.json",
+   "parsed": {
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type = 'product' restriction on line items",
+    "confidence": 0.6,
+    "reason": "Shift, worker and items-picked figures match exactly; only revenue is low in all three warehouses, and the system added an unrequested item_type = 'product' filter although the question asked for all non-cancelled, non-returned line items. Without executing SQL I cannot fully separate this from the system's DISTINCT (warehouse, order_id) dedup, which also suppresses the split-shipment fan-out that gold's direct shipments-orders-items join would produce; both push in the same direction."
+   },
+   "raw": "{\"key\": \"filip.001__ocg32__baseline__iter1\", \"category\": \"LOGIC_FILTER\", \"subtype\": \"extra item_type = 'product' restriction on line items\", \"confidence\": 0.6, \"reason\": \"Shift, worker and items-picked figures match exactly; only revenue is low in all three warehouses, and the system added an unrequested item_type = 'product' filter although the question asked for all non-cancelled, non-returned line items. Without executing SQL I cannot fully separate this from the system's DISTINCT (warehouse, order_id) dedup, which also suppresses the split-shipment fan-out that gold's direct shipments-orders-items join would produce; both push in the same direction.\"}",
+   "usage": null
+  }
+ ]
+}

@@ -1,0 +1,278 @@
+[
+ {
+  "batch": "batch_01",
+  "keys": [
+   "filip.013__ocg14__agent__iter1",
+   "filip.014__ocg14__agent__iter1",
+   "luka.002__ocg14__agent__iter1",
+   "luka.005__ocg14__agent__iter1",
+   "luka.011__ocg14__agent__iter1",
+   "luka.013__ocg14__agent__iter1",
+   "filip.013__ocg14__agent__iter2",
+   "filip.014__ocg14__agent__iter2",
+   "luka.002__ocg14__agent__iter2",
+   "luka.011__ocg14__agent__iter2",
+   "luka.013__ocg14__agent__iter2",
+   "marko.008__ocg14__agent__iter2",
+   "filip.014__ocg14__agent__iter3",
+   "filip.025__ocg14__agent__iter3",
+   "luka.011__ocg14__agent__iter3"
+  ]
+ },
+ {
+  "batch": "batch_02",
+  "keys": [
+   "luka.013__ocg14__agent__iter3",
+   "luka.019__ocg14__agent__iter3",
+   "luka.004__ocg14__baseline__iter1",
+   "luka.013__ocg14__baseline__iter1",
+   "marko.021__ocg14__baseline__iter1",
+   "luka.013__ocg14__baseline__iter2",
+   "filip.014__ocg14__baseline__iter3",
+   "luka.011__ocg14__baseline__iter3",
+   "luka.013__ocg14__baseline__iter3",
+   "filip.004__ocg24__agent__iter1",
+   "filip.006__ocg24__agent__iter1",
+   "filip.012__ocg24__agent__iter1",
+   "filip.014__ocg24__agent__iter1",
+   "filip.015__ocg24__agent__iter1",
+   "filip.022__ocg24__agent__iter1"
+  ]
+ },
+ {
+  "batch": "batch_03",
+  "keys": [
+   "filip.025__ocg24__agent__iter1",
+   "filip.027__ocg24__agent__iter1",
+   "luka.002__ocg24__agent__iter1",
+   "luka.003__ocg24__agent__iter1",
+   "luka.011__ocg24__agent__iter1",
+   "luka.013__ocg24__agent__iter1",
+   "marko.011__ocg24__agent__iter1",
+   "filip.001__ocg24__agent__iter2",
+   "filip.006__ocg24__agent__iter2",
+   "filip.013__ocg24__agent__iter2",
+   "filip.014__ocg24__agent__iter2",
+   "luka.002__ocg24__agent__iter2",
+   "luka.004__ocg24__agent__iter2",
+   "luka.013__ocg24__agent__iter2",
+   "marko.011__ocg24__agent__iter2"
+  ]
+ },
+ {
+  "batch": "batch_04",
+  "keys": [
+   "marko.012__ocg24__agent__iter2",
+   "ratko.005__ocg24__agent__iter2",
+   "ratko.021__ocg24__agent__iter2",
+   "filip.001__ocg24__agent__iter3",
+   "filip.005__ocg24__agent__iter3",
+   "filip.006__ocg24__agent__iter3",
+   "filip.012__ocg24__agent__iter3",
+   "filip.013__ocg24__agent__iter3",
+   "filip.016__ocg24__agent__iter3",
+   "luka.002__ocg24__agent__iter3",
+   "luka.013__ocg24__agent__iter3",
+   "luka.027__ocg24__agent__iter3",
+   "marko.011__ocg24__agent__iter3",
+   "filip.001__ocg24__baseline__iter1",
+   "filip.004__ocg24__baseline__iter1"
+  ]
+ },
+ {
+  "batch": "batch_05",
+  "keys": [
+   "filip.006__ocg24__baseline__iter1",
+   "filip.013__ocg24__baseline__iter1",
+   "filip.016__ocg24__baseline__iter1",
+   "luka.002__ocg24__baseline__iter1",
+   "luka.013__ocg24__baseline__iter1",
+   "luka.027__ocg24__baseline__iter1",
+   "marko.008__ocg24__baseline__iter1",
+   "marko.012__ocg24__baseline__iter1",
+   "marko.019__ocg24__baseline__iter1",
+   "ratko.018__ocg24__baseline__iter1",
+   "ratko.020__ocg24__baseline__iter1",
+   "filip.001__ocg24__baseline__iter2",
+   "filip.004__ocg24__baseline__iter2",
+   "filip.005__ocg24__baseline__iter2",
+   "filip.006__ocg24__baseline__iter2"
+  ]
+ },
+ {
+  "batch": "batch_06",
+  "keys": [
+   "filip.012__ocg24__baseline__iter2",
+   "filip.013__ocg24__baseline__iter2",
+   "luka.002__ocg24__baseline__iter2",
+   "luka.013__ocg24__baseline__iter2",
+   "luka.027__ocg24__baseline__iter2",
+   "marko.011__ocg24__baseline__iter2",
+   "marko.012__ocg24__baseline__iter2",
+   "marko.019__ocg24__baseline__iter2",
+   "ratko.021__ocg24__baseline__iter2",
+   "filip.001__ocg24__baseline__iter3",
+   "filip.004__ocg24__baseline__iter3",
+   "filip.005__ocg24__baseline__iter3",
+   "filip.006__ocg24__baseline__iter3",
+   "filip.013__ocg24__baseline__iter3",
+   "filip.014__ocg24__baseline__iter3"
+  ]
+ },
+ {
+  "batch": "batch_07",
+  "keys": [
+   "filip.016__ocg24__baseline__iter3",
+   "luka.002__ocg24__baseline__iter3",
+   "luka.013__ocg24__baseline__iter3",
+   "luka.027__ocg24__baseline__iter3",
+   "marko.008__ocg24__baseline__iter3",
+   "marko.011__ocg24__baseline__iter3",
+   "marko.012__ocg24__baseline__iter3",
+   "marko.019__ocg24__baseline__iter3",
+   "marko.021__ocg24__baseline__iter3",
+   "ratko.018__ocg24__baseline__iter3",
+   "ratko.020__ocg24__baseline__iter3",
+   "filip.001__ocg32__agent__iter1",
+   "filip.003__ocg32__agent__iter1",
+   "filip.005__ocg32__agent__iter1",
+   "filip.006__ocg32__agent__iter1"
+  ]
+ },
+ {
+  "batch": "batch_08",
+  "keys": [
+   "filip.013__ocg32__agent__iter1",
+   "filip.027__ocg32__agent__iter1",
+   "luka.002__ocg32__agent__iter1",
+   "luka.008__ocg32__agent__iter1",
+   "luka.013__ocg32__agent__iter1",
+   "luka.027__ocg32__agent__iter1",
+   "marko.011__ocg32__agent__iter1",
+   "marko.015__ocg32__agent__iter1",
+   "ratko.021__ocg32__agent__iter1",
+   "ratko.030__ocg32__agent__iter1",
+   "filip.001__ocg32__agent__iter2",
+   "filip.003__ocg32__agent__iter2",
+   "filip.006__ocg32__agent__iter2",
+   "filip.008__ocg32__agent__iter2",
+   "filip.012__ocg32__agent__iter2"
+  ]
+ },
+ {
+  "batch": "batch_09",
+  "keys": [
+   "filip.013__ocg32__agent__iter2",
+   "filip.014__ocg32__agent__iter2",
+   "filip.015__ocg32__agent__iter2",
+   "filip.025__ocg32__agent__iter2",
+   "luka.002__ocg32__agent__iter2",
+   "luka.011__ocg32__agent__iter2",
+   "luka.013__ocg32__agent__iter2",
+   "luka.015__ocg32__agent__iter2",
+   "marko.008__ocg32__agent__iter2",
+   "marko.011__ocg32__agent__iter2",
+   "marko.015__ocg32__agent__iter2",
+   "marko.030__ocg32__agent__iter2",
+   "ratko.020__ocg32__agent__iter2",
+   "ratko.021__ocg32__agent__iter2",
+   "filip.001__ocg32__agent__iter3"
+  ]
+ },
+ {
+  "batch": "batch_10",
+  "keys": [
+   "filip.002__ocg32__agent__iter3",
+   "filip.005__ocg32__agent__iter3",
+   "filip.006__ocg32__agent__iter3",
+   "filip.012__ocg32__agent__iter3",
+   "filip.014__ocg32__agent__iter3",
+   "filip.016__ocg32__agent__iter3",
+   "luka.002__ocg32__agent__iter3",
+   "luka.004__ocg32__agent__iter3",
+   "luka.009__ocg32__agent__iter3",
+   "luka.011__ocg32__agent__iter3",
+   "luka.013__ocg32__agent__iter3",
+   "marko.008__ocg32__agent__iter3",
+   "marko.012__ocg32__agent__iter3",
+   "marko.015__ocg32__agent__iter3",
+   "ratko.005__ocg32__agent__iter3"
+  ]
+ },
+ {
+  "batch": "batch_11",
+  "keys": [
+   "ratko.021__ocg32__agent__iter3",
+   "ratko.027__ocg32__agent__iter3",
+   "ratko.030__ocg32__agent__iter3",
+   "filip.001__ocg32__baseline__iter1",
+   "filip.003__ocg32__baseline__iter1",
+   "filip.004__ocg32__baseline__iter1",
+   "filip.005__ocg32__baseline__iter1",
+   "filip.012__ocg32__baseline__iter1",
+   "filip.014__ocg32__baseline__iter1",
+   "filip.016__ocg32__baseline__iter1",
+   "luka.013__ocg32__baseline__iter1",
+   "luka.022__ocg32__baseline__iter1",
+   "luka.027__ocg32__baseline__iter1",
+   "luka.028__ocg32__baseline__iter1",
+   "marko.011__ocg32__baseline__iter1"
+  ]
+ },
+ {
+  "batch": "batch_12",
+  "keys": [
+   "marko.012__ocg32__baseline__iter1",
+   "marko.015__ocg32__baseline__iter1",
+   "marko.019__ocg32__baseline__iter1",
+   "marko.021__ocg32__baseline__iter1",
+   "ratko.018__ocg32__baseline__iter1",
+   "filip.001__ocg32__baseline__iter2",
+   "filip.003__ocg32__baseline__iter2",
+   "filip.004__ocg32__baseline__iter2",
+   "filip.005__ocg32__baseline__iter2",
+   "filip.006__ocg32__baseline__iter2",
+   "filip.009__ocg32__baseline__iter2",
+   "filip.011__ocg32__baseline__iter2",
+   "filip.013__ocg32__baseline__iter2",
+   "luka.002__ocg32__baseline__iter2",
+   "luka.013__ocg32__baseline__iter2"
+  ]
+ },
+ {
+  "batch": "batch_13",
+  "keys": [
+   "luka.022__ocg32__baseline__iter2",
+   "luka.027__ocg32__baseline__iter2",
+   "marko.011__ocg32__baseline__iter2",
+   "marko.012__ocg32__baseline__iter2",
+   "marko.019__ocg32__baseline__iter2",
+   "marko.021__ocg32__baseline__iter2",
+   "marko.029__ocg32__baseline__iter2",
+   "ratko.018__ocg32__baseline__iter2",
+   "filip.002__ocg32__baseline__iter3",
+   "filip.003__ocg32__baseline__iter3",
+   "filip.004__ocg32__baseline__iter3",
+   "filip.005__ocg32__baseline__iter3",
+   "filip.006__ocg32__baseline__iter3",
+   "filip.012__ocg32__baseline__iter3",
+   "filip.013__ocg32__baseline__iter3"
+  ]
+ },
+ {
+  "batch": "batch_14",
+  "keys": [
+   "filip.016__ocg32__baseline__iter3",
+   "luka.002__ocg32__baseline__iter3",
+   "marko.008__ocg32__baseline__iter3",
+   "marko.011__ocg32__baseline__iter3",
+   "marko.012__ocg32__baseline__iter3",
+   "marko.015__ocg32__baseline__iter3",
+   "marko.019__ocg32__baseline__iter3",
+   "marko.021__ocg32__baseline__iter3",
+   "ratko.007__ocg32__baseline__iter3",
+   "ratko.018__ocg32__baseline__iter3",
+   "ratko.020__ocg32__baseline__iter3"
+  ]
+ }
+]

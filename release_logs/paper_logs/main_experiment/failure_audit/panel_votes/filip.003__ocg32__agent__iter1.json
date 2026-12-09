@@ -1,0 +1,74 @@
+{
+ "key": "filip.003__ocg32__agent__iter1",
+ "qid": "filip.003",
+ "tier": 32,
+ "system": "agent",
+ "iter": 1,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_07/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return absent from seed and never surfaced (get_table_columns called with only_keys=true)",
+    "confidence": 0.55,
+    "reason": "The item-level net-revenue columns were not in the seed and the agent's only probe of g_order_items requested keys only, so it fell back to the seeded metric revenue_net = SUM(g_orders.total_amount_net) with has_return = FALSE, excluding whole orders that contained any return and dropping LM-000221 out of the top 10 entirely. A defensible alternative label is ANNOTATION_NOISE, since the question says 'non-returned orders' (order grain) while the gold excludes returned line items, but the retrieval mis-steer to order grain is the first link in the chain."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net / is_return absent from seed and never surfaced (get_table_columns called with only_keys=true)\", \"confidence\": 0.55, \"reason\": \"The item-level net-revenue columns were not in the seed and the agent's only probe of g_order_items requested keys only, so it fell back to the seeded metric revenue_net = SUM(g_orders.total_amount_net) with has_return = FALSE, excluding whole orders that contained any return and dropping LM-000221 out of the top 10 entirely. A defensible alternative label is ANNOTATION_NOISE, since the question says 'non-returned orders' (order grain) while the gold excludes returned line items, but the retrieval mis-steer to order grain is the first link in the chain.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_07/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "item-level revenue_net/is_return never surfaced; fell back to order-level metric",
+    "confidence": 0.68,
+    "reason": "g_order_items does not appear in the seed's Exact Column Names block and the agent only probed it with get_table_columns(only_keys=true) and find_join_path, so g_order_items.revenue_net and is_return were never surfaced; it instead used the seeded metric revenue_net = SUM(g_orders.total_amount_net). The downstream consequence is that has_return = FALSE discards whole orders that contained any return instead of only the return lines, lowering every member's revenue and reshuffling the top-10 (LM-000221 dropped, LM-000101 added)."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"item-level revenue_net/is_return never surfaced; fell back to order-level metric\", \"confidence\": 0.68, \"reason\": \"g_order_items does not appear in the seed's Exact Column Names block and the agent only probed it with get_table_columns(only_keys=true) and find_join_path, so g_order_items.revenue_net and is_return were never surfaced; it instead used the seeded metric revenue_net = SUM(g_orders.total_amount_net). The downstream consequence is that has_return = FALSE discards whole orders that contained any return instead of only the return lines, lowering every member's revenue and reshuffling the top-10 (LM-000221 dropped, LM-000101 added).\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_07/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return never surfaced; order-level proxy used",
+    "confidence": 0.6,
+    "reason": "The seed listed no g_order_items columns and the agent's only probe of that table used only_keys=true (PK/FK only), so revenue_net and is_return were never visible; it fell back to g_orders.total_amount_net with has_return=FALSE, which excludes whole orders and changes both the revenue values and the top-10 membership. The seed's revenue_net = SUM(g_orders.total_amount_net) metric actively steered it to the order-level proxy; suggest_query_plan output is not shown, so a small chance remains that item columns were surfaced there."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net / is_return never surfaced; order-level proxy used\", \"confidence\": 0.6, \"reason\": \"The seed listed no g_order_items columns and the agent's only probe of that table used only_keys=true (PK/FK only), so revenue_net and is_return were never visible; it fell back to g_orders.total_amount_net with has_return=FALSE, which excludes whole orders and changes both the revenue values and the top-10 membership. The seed's revenue_net = SUM(g_orders.total_amount_net) metric actively steered it to the order-level proxy; suggest_query_plan output is not shown, so a small chance remains that item columns were surfaced there.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_07/answers.json",
+   "parsed": {
+    "category": "SCHEMA_LINKING_FAIL",
+    "subtype": "g_order_items.revenue_net / is_return never surfaced; fell back to order-level total_amount_net + has_return",
+    "confidence": 0.7,
+    "reason": "The item-level revenue columns are listed as absent from the seed and the agent's only g_order_items lookup used only_keys=true, which would not surface revenue_net or is_return, while the seed's revenue_net metric card points at g_orders.total_amount_net. Lacking the line-item grain it excluded whole orders with any return and summed order totals, producing lower revenues and a different top-10 ordering."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__agent__iter1\", \"category\": \"SCHEMA_LINKING_FAIL\", \"subtype\": \"g_order_items.revenue_net / is_return never surfaced; fell back to order-level total_amount_net + has_return\", \"confidence\": 0.7, \"reason\": \"The item-level revenue columns are listed as absent from the seed and the agent's only g_order_items lookup used only_keys=true, which would not surface revenue_net or is_return, while the seed's revenue_net metric card points at g_orders.total_amount_net. Lacking the line-item grain it excluded whole orders with any return and summed order totals, producing lower revenues and a different top-10 ordering.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_07/answers.json",
+   "parsed": {
+    "category": "WRONG_COLUMN",
+    "subtype": "followed seed metric to order-level g_orders.total_amount_net/has_return instead of item-level revenue_net/is_return",
+    "confidence": 0.5,
+    "reason": "The agent took revenue from the seeded metric revenue_net = SUM(g_orders.total_amount_net) with has_return = FALSE, dropping whole orders that had any return, instead of summing g_order_items.revenue_net over non-return line items, which changes the revenue and the top-10 membership. Its knowledge of g_order_items went beyond keys (it filtered on the non-key item_type, which is in neither the seed nor the only_keys probe), so the item-level columns were most likely visible rather than unretrieved, though a retrieval contribution cannot be ruled out from the logged calls."
+   },
+   "raw": "{\"key\": \"filip.003__ocg32__agent__iter1\", \"category\": \"WRONG_COLUMN\", \"subtype\": \"followed seed metric to order-level g_orders.total_amount_net/has_return instead of item-level revenue_net/is_return\", \"confidence\": 0.5, \"reason\": \"The agent took revenue from the seeded metric revenue_net = SUM(g_orders.total_amount_net) with has_return = FALSE, dropping whole orders that had any return, instead of summing g_order_items.revenue_net over non-return line items, which changes the revenue and the top-10 membership. Its knowledge of g_order_items went beyond keys (it filtered on the non-key item_type, which is in neither the seed nor the only_keys probe), so the item-level columns were most likely visible rather than unretrieved, though a retrieval contribution cannot be ruled out from the logged calls.\"}",
+   "usage": null
+  }
+ ]
+}

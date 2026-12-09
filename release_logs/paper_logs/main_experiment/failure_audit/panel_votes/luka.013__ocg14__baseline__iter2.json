@@ -1,0 +1,74 @@
+{
+ "key": "luka.013__ocg14__baseline__iter2",
+ "qid": "luka.013",
+ "tier": 14,
+ "system": "baseline",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + FLOAT cast rounding artefact",
+    "confidence": 0.88,
+    "reason": "The logic matches gold and all three values agree; the mismatch comes from the swapped rate/count column order plus CAST(... AS FLOAT), which renders the rounded 0.5479 as 0.5479000210762024 in single precision."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + FLOAT cast rounding artefact\", \"confidence\": 0.88, \"reason\": \"The logic matches gold and all three values agree; the mismatch comes from the swapped rate/count column order plus CAST(... AS FLOAT), which renders the rounded 0.5479 as 0.5479000210762024 in single precision.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + FLOAT cast rounding artefact",
+    "confidence": 0.92,
+    "reason": "Same three values as gold (219, 11.0 and a rate that is 0.5479 to the requested 4 decimals, printed as 0.5479000210762024 after a FLOAT cast); only column order and float width differ."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + FLOAT cast rounding artefact\", \"confidence\": 0.92, \"reason\": \"Same three values as gold (219, 11.0 and a rate that is 0.5479 to the requested 4 decimals, printed as 0.5479000210762024 after a FLOAT cast); only column order and float width differ.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order differs; FLOAT cast float32 artefact",
+    "confidence": 0.85,
+    "reason": "Same three values as gold (219, 0.5479, 11.0) computed with equivalent logic; the mismatch is the rate-before-count column order plus a CAST(... AS FLOAT) single-precision artefact printing 0.5479000210762024."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order differs; FLOAT cast float32 artefact\", \"confidence\": 0.85, \"reason\": \"Same three values as gold (219, 0.5479, 11.0) computed with equivalent logic; the mismatch is the rate-before-count column order plus a CAST(... AS FLOAT) single-precision artefact printing 0.5479000210762024.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "column order + float32 rounding",
+    "confidence": 0.87,
+    "reason": "Same filters, same grain and the same three values as gold (219, 0.5479, 11.0); the count and rate are returned in the opposite order and CAST(... AS FLOAT) leaves single-precision noise on the rate (0.5479000210762024). Both are comparison artefacts rather than a wrong result."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"column order + float32 rounding\", \"confidence\": 0.87, \"reason\": \"Same filters, same grain and the same three values as gold (219, 0.5479, 11.0); the count and rate are returned in the opposite order and CAST(... AS FLOAT) leaves single-precision noise on the rate (0.5479000210762024). Both are comparison artefacts rather than a wrong result.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_02/answers.json",
+   "parsed": {
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order + float32 representation",
+    "confidence": 0.9,
+    "reason": "Same three gold values (219, 0.5479, 11.0) with the rate and the count swapped in position, plus a CAST(... AS FLOAT) that renders the rounded rate as 0.5479000210762024. The filters, join and median are all equivalent to the gold."
+   },
+   "raw": "{\"key\": \"luka.013__ocg14__baseline__iter2\", \"category\": \"SEMANTIC_EQUIVALENT\", \"subtype\": \"output column order + float32 representation\", \"confidence\": 0.9, \"reason\": \"Same three gold values (219, 0.5479, 11.0) with the rate and the count swapped in position, plus a CAST(... AS FLOAT) that renders the rounded rate as 0.5479000210762024. The filters, join and median are all equivalent to the gold.\"}",
+   "usage": null
+  }
+ ]
+}

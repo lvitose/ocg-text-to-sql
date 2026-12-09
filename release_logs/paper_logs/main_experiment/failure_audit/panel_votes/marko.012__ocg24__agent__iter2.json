@@ -1,0 +1,74 @@
+{
+ "key": "marko.012__ocg24__agent__iter2",
+ "qid": "marko.012",
+ "tier": 24,
+ "system": "agent",
+ "iter": 2,
+ "votes": [
+  {
+   "vote_index": 0,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_1/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "joined two un-aggregated CTEs, then summed (cartesian double-counting)",
+    "confidence": 0.85,
+    "reason": "The system kept both CTEs at row grain (one row per attribution touchpoint, one row per daily spend record) and joined them on target_audience before aggregating, so every margin row is multiplied by every spend row within an audience; margins and spend are inflated roughly 100x. Join key and type match the gold - the error is failing to reduce each side to the target_audience grain first."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__agent__iter2\", \"category\": \"LOGIC_AGGREGATION\", \"subtype\": \"joined two un-aggregated CTEs, then summed (cartesian double-counting)\", \"confidence\": 0.85, \"reason\": \"The system kept both CTEs at row grain (one row per attribution touchpoint, one row per daily spend record) and joined them on target_audience before aggregating, so every margin row is multiplied by every spend row within an audience; margins and spend are inflated roughly 100x. Join key and type match the gold - the error is failing to reduce each side to the target_audience grain first.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 1,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_2/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "fan-out (cartesian between two un-aggregated CTEs)",
+    "confidence": 0.85,
+    "reason": "The system joined two row-level CTEs (one row per attribution touchpoint, one row per daily spend record) on target_audience before aggregating, so every margin row paired with every spend row and both SUMs blew up by two orders of magnitude (e.g. geo_de margin 23.6M vs gold 59k). Gold aggregated each side to audience grain first, then joined 1:1."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"fan-out (cartesian between two un-aggregated CTEs)\", \"confidence\": 0.85, \"reason\": \"The system joined two row-level CTEs (one row per attribution touchpoint, one row per daily spend record) on target_audience before aggregating, so every margin row paired with every spend row and both SUMs blew up by two orders of magnitude (e.g. geo_de margin 23.6M vs gold 59k). Gold aggregated each side to audience grain first, then joined 1:1.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 2,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_3/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "many-to-many cartesian join of two un-aggregated CTEs on target_audience",
+    "confidence": 0.85,
+    "reason": "The agent joined row-level margin and spend CTEs on the non-key attribute target_audience before aggregating, so every attribution row was paired with every spend row (geo_de margin inflated ~398x, spend ~296x). The gold pre-aggregates each side and then joins, which is the join shape the agent should have used."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"many-to-many cartesian join of two un-aggregated CTEs on target_audience\", \"confidence\": 0.85, \"reason\": \"The agent joined row-level margin and spend CTEs on the non-key attribute target_audience before aggregating, so every attribution row was paired with every spend row (geo_de margin inflated ~398x, spend ~296x). The gold pre-aggregates each side and then joins, which is the join shape the agent should have used.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 3,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_4/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_JOIN",
+    "subtype": "cartesian fan-out: two row-grain CTEs joined on target_audience before aggregation",
+    "confidence": 0.8,
+    "reason": "The system joined the un-aggregated margin rows to the un-aggregated spend rows on target_audience, so every margin row was paired with every spend row of the same audience, inflating both sums by roughly two orders of magnitude. Gold aggregates each side to audience grain first and only then joins."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__agent__iter2\", \"category\": \"LOGIC_JOIN\", \"subtype\": \"cartesian fan-out: two row-grain CTEs joined on target_audience before aggregation\", \"confidence\": 0.8, \"reason\": \"The system joined the un-aggregated margin rows to the un-aggregated spend rows on target_audience, so every margin row was paired with every spend row of the same audience, inflating both sums by roughly two orders of magnitude. Gold aggregates each side to audience grain first and only then joins.\"}",
+   "usage": null
+  },
+  {
+   "vote_index": 4,
+   "model": "claude-opus-5 (Claude Code subagent sessions)",
+   "source": "round_5/batch_04/answers.json",
+   "parsed": {
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "joined two row-level CTEs before aggregating -> cartesian fan-out",
+    "confidence": 0.8,
+    "reason": "The agent built margin and spend CTEs at row grain and joined them on target_audience before summing, so every attribution row was multiplied by every spend row within an audience (margin 1.48M vs gold 10.8k for geo_ch). Gold pre-aggregates each side, so the fix is pre-aggregation/dedup rather than a different join."
+   },
+   "raw": "{\"key\": \"marko.012__ocg24__agent__iter2\", \"category\": \"LOGIC_AGGREGATION\", \"subtype\": \"joined two row-level CTEs before aggregating -> cartesian fan-out\", \"confidence\": 0.8, \"reason\": \"The agent built margin and spend CTEs at row grain and joined them on target_audience before summing, so every attribution row was multiplied by every spend row within an audience (margin 1.48M vs gold 10.8k for geo_ch). Gold pre-aggregates each side, so the fix is pre-aggregation/dedup rather than a different join.\"}",
+   "usage": null
+  }
+ ]
+}

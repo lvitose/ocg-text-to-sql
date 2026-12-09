@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.002__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "missing role='executive' filter",
+    "confidence": 0.85,
+    "reason": "The system never filtered employees.role = 'executive', so its top 3 are ordinary employees (Haris Roth, Bradley Johnson) rather than executives; the seed's value matches explicitly exposed \"executive\" -> employees.role."
+  },
+  {
+    "key": "filip.005__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT instead of INNER join between spend and new customers",
+    "confidence": 0.75,
+    "reason": "The system drove off channel_spend with a LEFT JOIN to new customers, so channels with zero newly-acquired customers survive with CAC coerced to 0.00 and sort to the top (8 rows vs the gold's 6); the gold's INNER JOIN keeps only channels that actually acquired customers."
+  },
+  {
+    "key": "filip.006__ocg32__agent__iter3",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, no tool calls",
+    "confidence": 1.0,
+    "reason": "The agent produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'."
+  },
+  {
+    "key": "filip.012__ocg32__agent__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour') integer boundary count instead of fractional hours",
+    "confidence": 0.8,
+    "reason": "The system measured time-to-resolve with DATE_DIFF('hour', ...), which counts whole hour boundaries crossed rather than the fractional elapsed hours the gold computes via JULIAN()*24, giving median 2.5 / avg 3.5 instead of 2.6 / 3.4 on the same 4 incidents."
+  },
+  {
+    "key": "filip.014__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined on group_id instead of sku, fanning reviews out over variants",
+    "confidence": 0.75,
+    "reason": "The question says each review is about one specific product, and the gold joins product_reviews.sku to g_products.sku; joining on group_id instead multiplies each review across every variant in the group, re-weighting all seven category averages."
+  },
+  {
+    "key": "filip.016__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "campaign-grain INNER JOIN to CHF spend dropped attributed revenue",
+    "confidence": 0.7,
+    "reason": "By INNER JOINing per-campaign revenue to per-campaign CHF spend the system discarded revenue from campaigns in a channel that had no CHF spend record, lowering google_ads ROAS to 0.08 vs the gold's channel-level 0.11 (the agent appears to have followed the seed metric note to match attribution and spend per campaign_id)."
+  },
+  {
+    "key": "luka.002__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "nondeterministic tie-break between FedEx and UPS",
+    "confidence": 0.85,
+    "reason": "Every carrier's p50 and p90 values match the gold exactly; only FedEx and UPS swap places, and both are tied at p90 = 0.0 with neither the question nor the gold specifying a tie-break, so the two queries are functionally identical."
+  },
+  {
+    "key": "luka.004__ocg32__agent__iter3",
+    "category": "LOGIC_JOIN",
+    "subtype": "LEFT JOIN to the full catalog counted SKUs with no 2025 sales",
+    "confidence": 0.65,
+    "reason": "The system built brand SKU lists from g_products LEFT JOINed to 2025 sales, so zero-sales SKUs still count, giving FashionFirst 11 SKUs instead of the gold's 10 SKUs that generated sales in 2025; a single LEFT->INNER change reproduces the gold."
+  },
+  {
+    "key": "luka.009__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra helper sort_order column in the projection",
+    "confidence": 0.85,
+    "reason": "All three rows (gold 10/198.8, platinum 12/203.33, OVERALL 22/201.27) match the gold exactly and are in the right order; the only difference is that the system leaked its sort_order helper as a fourth output column, which shifted the positional comparison."
+  },
+  {
+    "key": "luka.011__ocg32__agent__iter3",
+    "category": "VALUE_LITERAL",
+    "subtype": "brand literal casing 'Digitaledge'/'Smarttech' vs 'DigitalEdge'/'SmartTech'",
+    "confidence": 0.95,
+    "reason": "The system filtered g_products.brand IN ('Digitaledge', 'Smarttech'), copying the question's casing instead of the stored values 'DigitalEdge' and 'SmartTech' (the latter was shown verbatim in the seed's value matches), so the query returned zero rows."
+  },
+  {
+    "key": "luka.013__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs from the gold",
+    "confidence": 0.9,
+    "reason": "All three values are identical to the gold (219 orders, 0.5479 on-time rate, 11.0 median lead time); the system simply emitted the rate before the count, which actually follows the question's phrasing, so the mismatch is purely a positional comparison artefact."
+  },
+  {
+    "key": "marko.008__ocg32__agent__iter3",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold fans out per line item; question asks for an average over purchase orders",
+    "confidence": 0.8,
+    "reason": "The only substantive difference is the system's SELECT DISTINCT at the purchase-order grain, while the gold joins through supplier_purchase_order_items and therefore weights a PO by how many line items of the brand it contains; the question asks for an average 'across all of that supplier's delivered purchase orders that contain at least one product of the given brand', which is the system's reading."
+  },
+  {
+    "key": "marko.012__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM touchpoint_date) = 2025 condition",
+    "confidence": 0.85,
+    "reason": "The system added a filter requiring the attribution touchpoint itself to fall in 2025, which drops 2024 touchpoints on 2025 orders and shrinks every attributed margin (e.g. geo_de 57550.17 vs 59339.68) while the spend column, which lacks that extra condition, matches the gold exactly."
+  },
+  {
+    "key": "marko.015__ocg32__agent__iter3",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "nondeterministic NTILE tie-break at lifetime_points_earned = 0",
+    "confidence": 0.65,
+    "reason": "Both queries use the identical NTILE(4) OVER (ORDER BY lifetime_points_earned) with no tie-break, and the Q1/Q2 boundary sits inside a large block of members tied at 0 points (Q1 max = 0, Q2 min = 0), so which tied members land in Q1 vs Q2 is engine-dependent; only those two averages differ (1.03/2.06 vs 1.06/2.03) while Q3 and Q4 match exactly."
+  },
+  {
+    "key": "ratko.005__ocg32__agent__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra store <> 'online' exclusion",
+    "confidence": 0.9,
+    "reason": "The system added gop.store <> 'online', dropping the online store row that the gold returns first (1222 orders, 745.35); the four physical-store rows it does return match the gold exactly, so the extra filter is the sole cause."
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "key": "luka.022__ocg32__baseline__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested CHF currency conversion of spend",
+    "confidence": 0.7,
+    "reason": "The question asks only for total 2025 spend per channel, but the system multiplied spend_amount by currency_exchange_rates to convert everything to CHF, so the sums differ slightly from the gold face-value sums (316013.61 vs 317172.41 for google_ads). Channels and ordering are otherwise identical, so the unrequested conversion arithmetic is the sole cause."
+  },
+  {
+    "key": "luka.027__ocg32__baseline__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested CHF conversion of spend; also touchpoint_date year filter and relabeled channel values",
+    "confidence": 0.45,
+    "reason": "Three parallel deviations: the spend CTE converts to CHF via exchange rates (316013.61 vs 317172.41), the revenue CTE filters EXTRACT(YEAR FROM ca.touchpoint_date)=2025 instead of the order's order_date (meta_ads 166553.30 vs 161773.17), and the channel values are rewritten as 'Google Ads'/'Meta Ads'. The earliest deviation in the computation is the currency conversion; LOGIC_FILTER on the touchpoint_date is the close runner-up."
+  },
+  {
+    "key": "marko.011__ocg32__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "arbitrary tie order among equal headcount changes (plus float32 precision noise)",
+    "confidence": 0.6,
+    "reason": "The system's headcount logic, projection formula and ORDER BY are the same as gold, and the first four rows agree exactly (the FLOAT-cast noise like 22.2199993 vs 22.22 is evidently within comparator tolerance, since 5/8 rows still matched). The mismatches come from departments tied at the same absolute change (+1: finance vs hr) landing in a different arbitrary order, which the gold's ORDER BY does not pin down."
+  },
+  {
+    "key": "marko.012__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra EXTRACT(YEAR FROM ca.touchpoint_date)=2025 filter on attributions",
+    "confidence": 0.85,
+    "reason": "The spend column matches gold exactly for every audience, but the attributed margin is systematically lower (e.g. geo_de 57550.17 vs 59339.68) because the system added an extra year filter on ca.touchpoint_date, dropping touchpoints recorded outside 2025 for orders that were placed in 2025. The gold only constrains the order date."
+  },
+  {
+    "key": "marko.019__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra legal_basis LIKE 'gdpr_art_%' filter",
+    "confidence": 0.6,
+    "reason": "Right table and right date filter, but the system added a legal_basis LIKE 'gdpr_art_%' restriction that drops 2 of the 56 data subject requests (54 vs 56). ANNOTATION_NOISE is the runner-up: the presence of non-gdpr_art legal bases means 'GDPR data subject requests' can defensibly be read as a qualifier, so the gold's count-everything reading is somewhat debatable."
+  },
+  {
+    "key": "marko.021__ocg32__baseline__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "age-group labels carry a ' years' suffix",
+    "confidence": 0.85,
+    "reason": "Both rows carry identical customer counts, revenue and margin (11104.05/4664.33 and 15391.94/5823.07) and the same ascending order; the only difference is the bucket label text ('30-50 years' vs '30-50'), which the question's own phrasing ('70+ years') invites. The mismatch is a label-formatting artefact of the comparison, not a different answer."
+  },
+  {
+    "key": "marko.029__ocg32__baseline__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra item_type='product' and is_return=FALSE filters on line items",
+    "confidence": 0.8,
+    "reason": "The system restricted both year CTEs to item_type='product' AND is_return=FALSE, which the gold does not do (it only requires product_sku IS NOT NULL), so returns no longer offset net revenue and every ratio shifts upward (HealthPlus 0.78 vs 0.75), changing the top-3 membership and order. The join structure and the 2024/2025 pivot are otherwise equivalent."
+  },
+  {
+    "key": "ratko.018__ocg32__baseline__iter2",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "'total CHF spend' read as convert-to-CHF vs gold's CHF-denominated-records-only",
+    "confidence": 0.55,
+    "reason": "For every campaign both queries agree on (CMP-2025-003, -015, CMP-2024-005, -008 all identical to the cent), so the only difference is that the system converted non-CHF spend into CHF, which lets CMP-2025-006 clear the 5,000 threshold and shift the ranking. The question says 'total CHF spend ... summed across all daily-billed records for that year' without saying whether to convert, so the gold's silent spend_currency='CHF' restriction is debatable and the system's reading is defensible."
+  },
+  {
+    "key": "filip.002__ocg32__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "unrequested CHF conversion of contract value_total",
+    "confidence": 0.85,
+    "reason": "Names, contract counts, call counts and email counts all match gold exactly; only the signed value is off (546059.72 vs 579416.98) because the system multiplied value_total by currency_exchange_rates.rate, a conversion the question never asked for. Despite the exhausted validator retries in the log, the final SQL executed and returned three rows, so this is not an AGENT_CRASH."
+  },
+  {
+    "key": "filip.003__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "order-level g_orders.total_amount_net instead of item-level SUM(g_order_items.revenue_net) with is_return=FALSE",
+    "confidence": 0.7,
+    "reason": "The gold sums revenue_net over non-returned line items, while the system took g_orders.total_amount_net at order grain, which nets returns back in; revenues drift (22891.45 vs 22895.34) and LM-000221 drops out of the top 10 entirely. Both columns were visible in the full-schema dump, so this is a wrong-column choice rather than a missing filter."
+  },
+  {
+    "key": "filip.004__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra go.is_cancelled=FALSE on the new-customer count; also unrequested CHF spend conversion",
+    "confidence": 0.6,
+    "reason": "The system added is_cancelled=FALSE when counting customers whose first order fell in 2025, which the gold does not, shrinking the acquired counts in four of the five rows (6->4, 7->6, 4->2, 7->5) and reordering the ranking. A second, less pervasive deviation is the CHF conversion of spend, which changes only two of the five spend figures."
+  },
+  {
+    "key": "filip.005__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra attribution_weight=1.0 (and extra go.customer_id=ca.customer_id join predicate); LEFT JOIN also keeps channels with no acquisitions",
+    "confidence": 0.65,
+    "reason": "Beyond the gold's last_touch condition the system also required attribution_weight = 1.0 and matched customer_id on the order/attribution join, shrinking the acquired counts (tiktok_ads 1 vs 2, meta_ads 6 vs 8) and inflating those CACs. Driving the final SELECT off the spend side with a LEFT JOIN additionally returns 8 rows instead of the gold's 6, since channels with no attributed acquisitions are retained."
+  },
+  {
+    "key": "filip.006__ocg32__baseline__iter3",
+    "category": "WRONG_COLUMN",
+    "subtype": "recomputed MIN(order_date) over non-cancelled orders instead of g_customer_analytics.first_order_date",
+    "confidence": 0.6,
+    "reason": "The gold takes the cohort from the precomputed g_customer_analytics.first_order_date, whereas the system derived its own first order from g_orders while excluding cancelled orders, which moves customers between months (Jan 84 vs 88, Mar 47 vs 46) and shifts margins and CAC. The LEFT JOIN to monthly spend also yields 12 cohort months against the gold's 11."
+  },
+  {
+    "key": "filip.012__ocg32__baseline__iter3",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "DATE_DIFF('hour', ...) truncates to whole hour boundaries instead of fractional hours",
+    "confidence": 0.8,
+    "reason": "The filters and the incident count (4) are right, but the system measured resolution time with DATE_DIFF('hour', ...), which counts hour boundaries crossed rather than the gold's fractional (JULIAN(resolved)-JULIAN(detected))*24, giving median 2.5 vs 2.6 and average 3.5 vs 3.4. The output column order (median, avg, count vs gold's count, median, avg) compounds the positional mismatch."
+  },
+  {
+    "key": "filip.013__ocg32__baseline__iter3",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra o.is_cancelled=FALSE filter via the g_orders join",
+    "confidence": 0.7,
+    "reason": "The quantity arithmetic is equivalent (ABS of the negative return quantity matches gold's negation) and the item_type/year restrictions line up, but the system joined g_orders and excluded cancelled orders, which the gold does not, changing every rate (GardenPro 25.32 vs 25.63) and the top-10 membership and order. The eligibility threshold of 100 ordered units then falls on a different unit base as well."
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "key": "filip.013__ocg32__agent__iter2",
+    "category": "LOGIC_FILTER",
+    "subtype": "extra is_cancelled = FALSE filter",
+    "confidence": 0.6,
+    "reason": "The system's aggregation is otherwise identical to gold (ABS(qty) equals -qty on return lines), but it adds a join to g_orders with is_cancelled = FALSE, which the question never asks for and which shifts every brand's rate and the top-10 ranking. The filter was imported from the seed's order-level return_rate metric card, so it is an extra filter on the right columns rather than a debatable gold."
+  },
+  {
+    "key": "filip.014__ocg32__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "joined reviews on group_id instead of sku",
+    "confidence": 0.85,
+    "reason": "The question explicitly says each review is about one specific product and the category must come from that product, and gold joins product_reviews.sku to g_products.sku; the system instead joined on group_id via a DISTINCT (group_id, top_category_label) CTE, changing which reviews land in which category. The sku FK was present in the seed at 0.986, so this is a join-key choice, not a retrieval miss."
+  },
+  {
+    "key": "filip.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "The system produced no SQL at all and made no tool calls, so the comparator reported 'Empty or invalid SQL'. Every gold column was in the seed, so this is an upstream runtime/API failure rather than a reasoning error."
+  },
+  {
+    "key": "filip.025__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "extra output column + FLOAT32 cast artefact",
+    "confidence": 0.7,
+    "reason": "The OTIF rates match gold on every visible row (63.08, 61.64, 61.04, 60.0, 57.89) and the added actual/expected IS NOT NULL predicates are a no-op there; the 0/10 positional mismatch comes from the un-asked-for total_delivered_pos column and from CAST(... AS FLOAT) printing 63.08000183105469 instead of 63.08. Both are comparison artefacts, not a different answer."
+  },
+  {
+    "key": "luka.002__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break in ORDER BY p90",
+    "confidence": 0.8,
+    "reason": "MEDIAN and date subtraction are equivalent to gold's PERCENTILE_CONT(0.5) and JULIAN difference, and all five carriers return identical p50/p90 values; only the order of exact ties differs (DPD/Swiss Post at 3.0, UPS/FedEx at 0.0). Neither the question nor the gold specifies a tie-break, so the positional mismatch is a comparison artefact."
+  },
+  {
+    "key": "luka.011__ocg32__agent__iter2",
+    "category": "LOGIC_ARITHMETIC",
+    "subtype": "no ABS on negative return quantities plus wrong ratio denominator",
+    "confidence": 0.85,
+    "reason": "Return lines carry negative product_quantity, so summing them without ABS gives -31 and -26 where the question asks for a positive unit count, and the return rate is then divided by SUM(product_quantity) over all lines (net quantity) instead of units sold, yielding -0.1703 and -0.3095. Revenue, units sold and customer counts all match gold, so the sign/formula handling is the sole defect."
+  },
+  {
+    "key": "luka.013__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "output column order differs from gold",
+    "confidence": 0.85,
+    "reason": "All three values are identical to gold (219, 0.5479, 11.0); the system simply emitted the rate before the count, following the question's own phrasing, while gold puts the count first. The 'Values differ: 1/3 matched' verdict is a positional column-order artefact of the comparator, not a different answer."
+  },
+  {
+    "key": "luka.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "No SQL was produced and no tool calls were made, so the comparator failed with 'Empty or invalid SQL'. Although suppliers.country/supplier_id were not in the seed, the agent never issued a single tool call, so the failure is an upstream runtime failure, not a retrieval miss."
+  },
+  {
+    "key": "marko.008__ocg32__agent__iter2",
+    "category": "ANNOTATION_NOISE",
+    "subtype": "gold weights each PO by brand line-item count",
+    "confidence": 0.7,
+    "reason": "The question defines shipping time as averaged across the supplier's delivered purchase orders that contain at least one product of the brand, which is exactly the system's DISTINCT (brand, supplier, purchase_order_id) average; gold omits that DISTINCT, so a PO with several line items of the same brand is counted multiple times in its AVG. The two queries are otherwise structurally identical, making the gold the debatable side."
+  },
+  {
+    "key": "marko.011__ocg32__agent__iter2",
+    "category": "SEMANTIC_EQUIVALENT",
+    "subtype": "unspecified tie-break on absolute change",
+    "confidence": 0.75,
+    "reason": "The headcount definition, growth rate and projection reproduce gold exactly on the visible rows, and both results have 8 rows with 6 positional matches; the divergence is the order of departments tied at a change of +1 (hr vs marketing). Neither the question nor the gold ORDER BY defines a tie-break, so the residual mismatch is a comparison artefact."
+  },
+  {
+    "key": "marko.015__ocg32__agent__iter2",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "The system emitted no SQL and made no tool calls, giving the 'Empty or invalid SQL' verdict. All gold columns were present in the seed, so the failure is upstream of any reasoning about the quartile logic."
+  },
+  {
+    "key": "marko.030__ocg32__agent__iter2",
+    "category": "WRONG_COLUMN",
+    "subtype": "fiscal_year instead of EXTRACT(YEAR FROM actual_close_date)",
+    "confidence": 0.75,
+    "reason": "Gold scopes 'closed in 2025' by the year of actual_close_date (and requires it to be non-NULL), while the system filtered on crm_opportunities.fiscal_year, pulling a different set of opportunities into each industry (Financial Services 16 vs 19, Media 19 vs 21, medians 49 vs 69). The agent had explicitly inspected actual_close_date via get_column_details, so the right column was available and simply not used for the year scope."
+  },
+  {
+    "key": "ratko.020__ocg32__agent__iter2",
+    "category": "LOGIC_AGGREGATION",
+    "subtype": "grain left at campaign_id, never re-aggregated to channel",
+    "confidence": 0.9,
+    "reason": "Both CTEs group by campaign_id and the final SELECT joins marketing_campaigns without a GROUP BY mc.channel, so the result is one row per campaign (36 rows) instead of one per channel (8), e.g. direct_mail appearing twice with split revenue. The per-touchpoint arithmetic itself matches gold where a channel happens to have a single campaign (affiliate, display)."
+  },
+  {
+    "key": "ratko.021__ocg32__agent__iter2",
+    "category": "LOGIC_JOIN",
+    "subtype": "touchpoint fan-out; DISTINCT applied to counts but AVG not deduplicated",
+    "confidence": 0.75,
+    "reason": "Gold deduplicates campaign_attributions to DISTINCT order_id before the LEFT JOIN, while the system joins the raw table, so an order with several touchpoints is repeated and AVG(total_amount) becomes touchpoint-weighted (593.51 vs 586.79). The counts match because the system used COUNT(DISTINCT ...), which is exactly the dedup it forgot to apply to the average."
+  },
+  {
+    "key": "filip.001__ocg32__agent__iter3",
+    "category": "AGENT_CRASH",
+    "subtype": "empty SQL, zero tool calls",
+    "confidence": 0.97,
+    "reason": "No SQL and no tool calls were produced, so the comparator returned 'Empty or invalid SQL'. Three gold g_order_items columns were missing from the seed, but with zero tool calls the run never reached the point where retrieval coverage could matter."
+  }
+]
